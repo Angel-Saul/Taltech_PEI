@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from 'vue'
+
 const props = defineProps({ name: { type: String, default: 'project' } })
 
 const paths = {
@@ -19,16 +21,22 @@ const paths = {
   arrow: '<path d="M7 17 17 7M7 7h10v10"/>',
   lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5v17M8 7h8"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  edit: '<path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1 1.1-2 1.3-2 3M12 17h.01"/>',
 }
 
 const names = {
   '⌂': 'home', '▦': 'calendar', '▤': 'calendar', '◧': 'catalog', '◇': 'project', '♙': 'people',
   '☷': 'rubric', '◉': 'assign', '◎': 'assign', '↗': 'results', '◷': 'audit',
   '＋': 'plus', '+': 'plus', '✓': 'check', '✦': 'star', '✧': 'star', '⌑': 'shield', '⌁': 'arrow',
-  '▧': 'book', '▣': 'calendar', '◌': 'chart',
+  '▧': 'book', '▣': 'calendar', '◌': 'chart', '☰': 'menu', '⌕': 'search',
+  '✎': 'edit', '⚙': 'settings', '?': 'help',
 }
 
-const iconName = names[props.name] || props.name || 'project'
+const iconName = computed(() => names[props.name] || props.name || 'project')
 </script>
 
 <template>
