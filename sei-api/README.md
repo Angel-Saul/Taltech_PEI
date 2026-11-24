@@ -16,7 +16,7 @@ Backend en Go que integra **MySQL** (fuente de verdad) y **MongoDB** (auditoría
 
 | Herramienta | Versión | Comprobar |
 | --- | --- | --- |
-| Go | 1.22 o superior | `go version` |
+| Go | 1.25 o superior (lo exige `go.mod`) | `go version` |
 | MySQL | 8.0.19 o superior, con `pei_db` migrada a **0004_v4** | `SELECT version FROM schema_migraciones;` |
 | MongoDB | 7 o superior, con `pei_docs` inicializada (`db/mongo/init.js`) | `mongosh --eval "db.runCommand({ping:1})"` |
 
@@ -53,7 +53,7 @@ También puedes abrir cada `.sql` en Workbench (*File → Open SQL Script*) y ej
 En PowerShell, desde la carpeta del proyecto:
 
 ```powershell
-cd $HOME\Documents\PEI\sei-api
+cd $HOME\Documents\Taltech_PEI\sei-api
 
 # 1. Descargar las dependencias (crea go.sum)
 go mod tidy
