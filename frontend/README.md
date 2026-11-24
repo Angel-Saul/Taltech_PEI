@@ -15,7 +15,7 @@ Aplicación web en Vue 3 y Vite. La API se mantiene separada en `../backend`.
 
 3. Abre `http://localhost:5173`.
 
-Para apuntar a otra API local, cambia `VITE_API_URL` en el archivo `.env` y reinicia Vite. La API debe permitir CORS desde `http://localhost:5173`.
+Para apuntar a otra API local, cambia `VITE_API_URL` en el archivo `.env` y reinicia Vite. La API permite CORS desde `http://localhost:5173` y `http://127.0.0.1:5173`.
 
 ## Compilar
 
