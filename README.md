@@ -65,41 +65,26 @@ Las tecnologías definitivas se documentarán conforme a la implementación del 
 | Área | Tecnología |
 |---|---|
 | Frontend | Por definir |
-| Backend | Por definir |
-| Base de datos | Por definir |
+| Backend | Go 1.25 (API REST `sei-api`) |
+| Base de datos | MySQL 8/9 (datos) y MongoDB 7 (auditoría) |
 | Diseño de interfaces | Figma |
 | Control de versiones | Git y GitHub |
 | Gestión del proyecto | Metodología Scrum |
 
 ## ⚙️ Instalación y ejecución
 
-Para ejecutar el proyecto localmente, sigue estos pasos:
+La guía completa para instalar y ejecutar el backend después de clonar está en **[INSTALACION.md](INSTALACION.md)**:
+programas necesarios, creación de las bases de datos, archivo `.env`, arranque, comprobación y problemas comunes.
 
-**1. Clonar el repositorio**
+Resumen (Windows, PowerShell):
 
-```bash
+```powershell
 git clone https://github.com/Angel-Saul/Taltech_PEI.git
+cd Taltech_PEI\sei-api
+# Crear las bases con db/mysql/0003_v3_base.sql, db/mysql/0004_v4.sql y db/mongo/init.js (ver INSTALACION.md)
+Copy-Item .env.example .env   # completar MySQL, MongoDB y SEI_JWT_SECRET
+go run ./cmd/sei-api          # API en http://localhost:8080 · Swagger en http://localhost:8080/docs
 ```
-
-**2. Entrar al directorio**
-
-```bash
-cd Taltech_PEI
-```
-
-**3. Instalar dependencias**
-
-Ejecutar el comando correspondiente al gestor de dependencias y las tecnologías utilizadas en el proyecto.
-
-**4. Configurar las variables de entorno**
-
-Crear el archivo `.env` con los parámetros necesarios para la conexión a la base de datos y la configuración del sistema.
-
-**5. Ejecutar el proyecto**
-
-Utilizar el comando de inicio definido para el entorno de desarrollo.
-
-> Los comandos definitivos de instalación y ejecución se agregarán una vez establecida la configuración técnica del repositorio.
 
 ## 👥 Equipo de desarrollo
 
