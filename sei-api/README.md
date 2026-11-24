@@ -3,10 +3,12 @@
 API REST de **PEI (Plataforma de Evaluación de Integradoras)**, UTXJ.
 Backend en Go que integra **MySQL** (fuente de verdad) y **MongoDB** (auditoría).
 
-> **Estado: fase 3.5.** Infraestructura (configuración, conexiones, errores, `/health`,
-> apagado controlado), **autenticación con permisos RBAC**, **auditoría en MongoDB** y
-> **catálogos** (usuarios, roles, estudiantes, evaluadores, carreras, grupos y ODS). Los módulos de negocio
-> (usuarios, eventos, proyectos, rúbricas, evaluaciones) se agregarán bajo `/api/v1`.
+> **Estado: fase 4.** Infraestructura (configuración, conexiones, errores, `/health`,
+> apagado controlado), **autenticación con permisos RBAC** y **recuperación de contraseña por correo**,
+> **auditoría en MongoDB**, **catálogos** (usuarios, roles, estudiantes, evaluadores, carreras, grupos y ODS),
+> **eventos, proyectos, evidencias y preselección**, **rúbricas, asignación de evaluadores y evaluaciones**
+> (con reapertura), **acceso del evaluador por enlace o QR** y **resultados, ranking y estadísticas**.
+> La matriz de permisos se prueba en las 93 operaciones. Sigue la fase 5 (frontend en Vue 3).
 
 ---
 
@@ -285,7 +287,7 @@ $nuevo.password_temporal     # entrégasela al estudiante: no se vuelve a mostra
   pasan a *descartado* con la lista de motivos. Con `?simular=true` solo informa. Si el registro sigue
   abierto, la respuesta lo advierte.
 - El coordinador puede corregir el estatus a mano; para preseleccionar se exigen los mismos requisitos.
-  *Evaluado* solo lo asignará el módulo de evaluaciones.
+  *Evaluado* solo lo asigna el módulo de evaluaciones.
 
 ```powershell
 # Subir una evidencia (PowerShell 7+)
@@ -294,6 +296,120 @@ Invoke-RestMethod -Method Post "$api/proyectos/1/evidencias" -Headers $h -Form @
 # Simular la preselección del evento 1
 Invoke-RestMethod -Method Post "$api/eventos/1/preseleccion?simular=true" -Headers $h
 ```
+
+## Rúbricas y evaluaciones
+
+| Rutas | Quién | Notas |
+| --- | --- | --- |
+| `GET /api/v1/eventos/{id}/rubricas`, `GET /rubricas/{id}` | `rubricas.gestionar` o `evaluaciones.capturar` | Sin `rubricas.gestionar` no se ven los borradores |
+| `POST /eventos/{id}/rubricas`, `PATCH /rubricas/{id}`, `PUT /rubricas/{id}/criterios`, `DELETE /rubricas/{id}` | `rubricas.gestionar` | Criterios y niveles se envían completos; el orden es el de la lista |
+| `POST /rubricas/{id}/publicar`, `POST /rubricas/{id}/despublicar` | `rubricas.gestionar` | Publicar exige que las ponderaciones sumen 100 |
+| `GET/POST /eventos/{id}/asignaciones`, `DELETE /asignaciones/{id}` | `evaluadores.asignar` | Sin `proyecto_id` la asignación cubre todo el evento |
+| `GET /mis-evaluaciones` | `evaluaciones.capturar` | Proyectos asignados al evaluador con el estado de sus evaluaciones. Filtros `evento_id`, `estatus` |
+| `POST /proyectos/{id}/evaluaciones` | `evaluaciones.capturar` | Inicia (201) o retoma (200) la evaluación propia; `fase` por defecto `final` |
+| `PUT /evaluaciones/{id}/detalles`, `POST /evaluaciones/{id}/completar` | `evaluaciones.capturar` | Solo el evaluador de esa evaluación |
+| `GET /proyectos/{id}/evaluaciones`, `GET /evaluaciones/{id}` | `proyectos.ver_todos` (todas) o `evaluaciones.capturar` (las propias) | |
+| `POST /evaluaciones/{id}/reabrir` | Su evaluador o el coordinador (`evaluadores.asignar`) | Con `motivo`; evento en curso y resultados sin publicar |
+
+**Reglas aplicadas:**
+
+- Una rúbrica por evento y fase (`preseleccion` o `final`). Ciclo **borrador → publicada → bloqueada**:
+  en borrador se editan criterios y niveles; publicada ya no (lo impiden también los triggers) y puede
+  regresar a borrador mientras no tenga evaluaciones; la primera evaluación la **bloquea** para siempre
+  (trigger `trg_evaluaciones_ai`).
+- Cada criterio tiene ponderación mayor que 0 y hasta 100, con dos decimales, y de 2 a 10 niveles con su
+  porcentaje (0 a 100). Para publicar, las ponderaciones deben sumar **exactamente 100** (RN-06); si no, la
+  respuesta da 409 con `detalles.pendientes`. La vista de un borrador incluye `lista_para_publicar` y
+  `pendientes`. Las sumas se hacen en centésimas enteras para evitar errores de redondeo.
+- Las rúbricas se crean y modifican con el evento en borrador o en curso; las evaluaciones se capturan solo
+  con el evento **en curso**.
+- El evaluador asignado debe ser un usuario activo con `evaluaciones.capturar`. No se repite una
+  asignación, ni se asigna a un proyecto a quien ya cubre todo el evento. No se quita una asignación con la
+  que el evaluador ya evaluó.
+- **Solo el evaluador asignado evalúa**, y solo él modifica su evaluación. Un evaluador sin asignación
+  recibe 404 (no se revela el proyecto).
+- La **fase final solo admite proyectos preseleccionados** (RN-02, decisión D3; también *evaluado*, para
+  que los demás evaluadores puedan terminar). La fase de preselección admite proyectos *registrados* o
+  *preseleccionados* y no cambia su estatus ni su puntaje.
+- La captura se puede hacer por partes. Los triggers calculan `puntaje_criterio`
+  (ponderación × porcentaje / 100) y `puntaje_obtenido`. Para completar se deben calificar todos los
+  criterios (409 con `detalles.faltan`). Completada, la evaluación ya no cambia.
+- **Puntaje final:** al completar una evaluación final, el proyecto pasa a *evaluado* y su `puntaje_final`
+  es el **promedio** de sus evaluaciones finales completadas (dos decimales, redondeo hacia arriba en la
+  mitad). Queda en la auditoría como acción `calificar` del proyecto.
+- **Reabrir:** una evaluación completada vuelve a *en proceso* para corregirla (con `motivo`, que queda en la
+  auditoría). Si es de la fase final, el puntaje del proyecto se recalcula sin ella; si era la única, el proyecto
+  vuelve a *preseleccionado* sin puntaje (`descalificar` en la auditoría). No se reabre con los resultados del
+  evento publicados, y no se publican resultados con proyectos que dejaron de estar evaluados.
+
+```powershell
+# Evaluador: proyectos asignados, iniciar, calificar y completar
+$e = Invoke-RestMethod "$api/mis-evaluaciones?evento_id=1" -Headers $h
+$ev = Invoke-RestMethod -Method Post "$api/proyectos/1/evaluaciones" -Headers $h -ContentType "application/json" -Body '{"fase":"final"}'
+$body = @{ detalles = @(@{ criterio_id = 1; nivel_id = 4 }) } | ConvertTo-Json -Depth 4
+Invoke-RestMethod -Method Put "$api/evaluaciones/$($ev.id)/detalles" -Headers $h -ContentType "application/json" -Body $body
+Invoke-RestMethod -Method Post "$api/evaluaciones/$($ev.id)/completar" -Headers $h
+```
+
+## Recuperación de contraseña
+
+| Rutas | Quién | Notas |
+| --- | --- | --- |
+| `POST /api/v1/auth/recuperar` | Público (límite por IP) | `{"email": "..."}`. Siempre 202 con el mismo mensaje |
+| `POST /api/v1/auth/restablecer` | Público (límite por IP) | `{"token": "...", "password": "..."}`. 204 si se cambió |
+
+- Si la cuenta existe y está activa, se envía un correo con el enlace `SEI_FRONTEND_URL/restablecer#token=...`.
+  El token (256 bits) solo se guarda como SHA-256 en `tokens_recuperacion`, sirve **una vez** y vence en
+  `SEI_RESET_TTL` (1 hora). Pedir otro invalida el anterior; dentro del mismo minuto no se manda otro correo.
+- La respuesta es idéntica exista o no el correo, para no revelar qué cuentas hay. La causa queda en la auditoría.
+- Al restablecer: contraseña nueva (misma política que el cambio normal), sin contraseña temporal pendiente, sin
+  bloqueo, correo marcado como verificado (`email_verificado_en`) y **todas las sesiones cerradas**.
+- Correo: SMTP con `SEI_SMTP_*` (587 con STARTTLS o 465 con TLS; no envía credenciales sin cifrar). Sin
+  `SEI_SMTP_HOST`, en desarrollo el correo se **escribe en el log** del servidor (copia de ahí el enlace); en
+  producción la recuperación responde 503 y se usa la contraseña temporal que asigna el administrador.
+
+## Acceso del evaluador por enlace o QR
+
+| Rutas | Quién | Notas |
+| --- | --- | --- |
+| `GET/POST /api/v1/eventos/{id}/enlaces`, `DELETE /enlaces/{id}` | `evaluadores.asignar` | El token solo se entrega al generar el enlace |
+| `POST /api/v1/auth/enlace` | Público (límite por IP, como el login) | Canjea `{"token": "..."}` por una sesión de evaluador |
+
+- El coordinador genera un enlace para un evaluador **asignado** al evento (evento en curso). La respuesta trae
+  `token` y `ruta` (`/evaluar#token=...`), que el frontend convierte en URL o código QR. El token va en el
+  fragmento `#` para que el navegador no lo envíe a ningún servidor ni lo deje en registros.
+- Vale hasta el final del último día del evento (en `SEI_TIMEZONE`) o las `horas` que se indiquen (1 a 720),
+  lo que ocurra antes. Generar uno nuevo **revoca el anterior** del mismo evaluador en el evento.
+- En la base solo se guarda el SHA-256 del token (`sesiones_evaluador.token_hash`).
+- El canje entrega un **access token restringido**: solo `evaluaciones.capturar` (aunque la cuenta tenga más
+  permisos), **sin refresh token** y sin exigir el cambio de contraseña temporal. Cuando expira
+  (`SEI_ACCESS_TOKEN_TTL`), se vuelve a abrir el enlace.
+- Se rechaza (401, siempre con el mismo mensaje) si el enlace no existe, está revocado o vencido, la cuenta
+  está desactivada, el evento ya no está en curso o el evaluador perdió su asignación o su permiso. La causa
+  queda en la auditoría (`login_enlace_rechazado`).
+
+## Resultados y reportes
+
+| Rutas | Quién | Notas |
+| --- | --- | --- |
+| `GET /api/v1/eventos/{id}/ranking` | `reportes.ver` o `resultados.publicar` | Proyectos evaluados por puntaje final; empates comparten lugar (1, 2, 2, 4) |
+| `GET /eventos/{id}/resultados` | Público si están publicados; el borrador, `resultados.publicar` | |
+| `PUT /eventos/{id}/resultados`, `POST …/resultados/desde-ranking` | `resultados.publicar` | Guardar el borrador a mano o con los primeros `lugares` del ranking (3 por defecto) |
+| `POST …/resultados/publicar`, `POST …/resultados/despublicar` | `resultados.publicar` | |
+| `GET /eventos/{id}/estadisticas` | `reportes.ver` | Totales, puntajes y desglose por carrera y por ODS |
+
+**Reglas aplicadas:**
+
+- Solo los proyectos **evaluados** del evento reciben lugar o mención. Cada renglón lleva lugar, mención o ambos;
+  no se repiten proyectos ni lugares (la tabla no admite dos proyectos en el mismo lugar).
+- Si los lugares no siguen el orden del puntaje, la respuesta trae `advertencias`, pero se guardan: el comité
+  puede desempatar o decidir a mano.
+- Generar desde el ranking no decide empates: si dos proyectos empatan dentro de los lugares pedidos, responde
+  409 y hay que asignarlos a mano.
+- Se publica con el evento en curso o concluido, y **no mientras haya evaluaciones finales en proceso**, porque el
+  puntaje todavía puede cambiar. Publicados, ya no se modifican: hay que despublicarlos antes.
+- Las estadísticas cuentan los proyectos no eliminados. Un proyecto cuenta en **cada uno de sus ODS**. Los
+  promedios usan solo proyectos evaluados y se redondean en MySQL a dos decimales.
 
 ## Auditoría (RN-05)
 
@@ -357,8 +473,13 @@ Las pruebas de infraestructura no modifican datos: lo que escriben ocurre en tra
 que se revierten. Las de autenticación usan los usuarios de demostración y dejan el rastro
 normal de uso: sesiones en `tokens_refresh` (revocadas al terminar) y eventos en `bitacora`.
 Las de auditoría publican en MongoDB los eventos pendientes, igual que lo haría el servidor.
-Las de catálogos, eventos y proyectos crean registros de prueba con un sufijo aleatorio y **los borran al terminar**
+Las de catálogos, eventos, proyectos, evaluaciones y resultados crean registros de prueba con un sufijo aleatorio y **los borran al terminar**
 (aunque fallen); solo quedan sus eventos de auditoría.
+
+La prueba unitaria `TestRBACMatrix` (en `internal/server`) recorre **las 93 operaciones** de la API sin sesión,
+con cada rol (administrador, coordinador, docente, estudiante) y con una contraseña temporal pendiente, y comprueba
+que solo se rechace a quien le falta el permiso. `TestRBACMatrixCoversOpenAPI` exige que cada operación de
+`openapi.yaml` tenga su regla en esa matriz: una ruta nueva sin regla hace fallar las pruebas.
 
 Las pruebas de integración comprueban:
 
@@ -382,6 +503,20 @@ Las pruebas de integración comprueban:
   y ODS, estudiante repetido, subida y descarga de evidencias (tipo, tamaño y duplicados), visibilidad para
   un docente sin asignación, preselección simulada y aplicada, borrado lógico y su historial. Las
   evidencias de esta prueba van a una carpeta temporal, no a `uploads/`.
+- El flujo de rúbricas y evaluaciones: rúbrica en borrador con suma incompleta, corrección, publicación,
+  regreso a borrador y bloqueo con la primera evaluación; asignaciones al evento y a un proyecto (repetidas,
+  redundantes y a un estudiante); visibilidad para el evaluador; RN-02 en la fase final; captura por partes,
+  niveles de otro criterio, criterios pendientes, evaluación de otro docente; puntaje final como promedio
+  de dos evaluaciones (90 y 70 → 80) y su auditoría.
+- Los enlaces de evaluador: sin asignación, canje con sesión restringida (no administra usuarios), token
+  inventado, un enlace nuevo revoca el anterior, revocación y rechazos auditados.
+- Los resultados: ranking con empate, borrador invisible al público, generación con y sin empate, bloqueo de la
+  publicación con una evaluación abierta, advertencias, publicación, despublicación y estadísticas por carrera y
+  por ODS con sus promedios.
+- La recuperación de contraseña: misma respuesta exista o no el correo, un solo correo por minuto, token de un uso,
+  sesiones cerradas, la contraseña temporal deja de servir y el correo queda verificado.
+- La reapertura de evaluaciones: permisos, motivo, el proyecto vuelve a preseleccionado y se recalifica, bloqueo con
+  resultados publicados; y que **toda** la auditoría del evento de prueba llegue a MongoDB.
 
 ## Estructura
 
@@ -403,12 +538,18 @@ sei-api/
     ├── usuarios/                  # usuarios, roles, estudiantes y evaluadores
     ├── eventos/                   # eventos, estado visible y convocatorias
     ├── proyectos/                 # proyectos, integrantes, ODS, evidencias y preselección (RN-02)
+    ├── rubricas/                  # rúbricas, criterios y niveles; publicación (RN-06)
+    ├── evaluaciones/              # asignación de evaluadores, captura y puntaje final
+    ├── enlaces/                   # acceso del evaluador por enlace o QR (sesiones_evaluador)
+    ├── resultados/                # ranking, resultados publicados y estadísticas
+    ├── recuperacion/              # recuperación de contraseña por correo (tokens_recuperacion)
     ├── validate/                  # validación por campo (errores 422 con detalle)
     ├── health/                    # comprobaciones de estado
     ├── platform/
     │   ├── mysqldb/               # pool, transacciones y traducción de errores de MySQL
     │   │   └── mysqlerr/          # tabla de errores MySQL → HTTP (sin dependencias)
-    │   └── mongodb/               # cliente de MongoDB
+    │   ├── mongodb/               # cliente de MongoDB
+    │   └── mail/                  # envío de correos (SMTP o log en desarrollo)
     ├── server/                    # rutas, comprobaciones y ciclo de vida del servidor HTTP
     └── integration/               # pruebas contra bases reales (-tags=integration)
 ```
@@ -455,6 +596,10 @@ Todas están documentadas en `.env.example`. Las más importantes:
 | `SEI_TIMEZONE` | `America/Mexico_City` | Zona horaria para "hoy" (periodos de registro y estado visible) |
 | `SEI_UPLOAD_DIR` / `SEI_UPLOAD_MAX_MB` | `uploads` / `10` | Carpeta y tamaño máximo de las evidencias |
 | `SEI_PRESEL_MIN_DESCRIPCION` / `SEI_PRESEL_REQUIERE_EVIDENCIA` | `100` / `true` | Requisitos de la preselección automática (RN-02) |
+| `SEI_SMTP_HOST` / `SEI_SMTP_PORT` | vacío / `587` | Servidor de correo; vacío = correos al log (desarrollo) o recuperación desactivada (producción) |
+| `SEI_SMTP_USER` / `SEI_SMTP_PASSWORD` / `SEI_SMTP_FROM` | vacío | Credenciales y remitente (el remitente es obligatorio con `SEI_SMTP_HOST`) |
+| `SEI_FRONTEND_URL` | `http://localhost:5173` | Base del enlace de recuperación; https obligatorio en producción |
+| `SEI_RESET_TTL` | `1h` | Vigencia del enlace de recuperación (10m a 24h) |
 | `SEI_OUTBOX_INTERVAL` / `SEI_OUTBOX_MAX_BACKOFF` | `2s` / `5m` | Frecuencia de publicación a MongoDB y espera máxima entre reintentos |
 
 ## Problemas comunes

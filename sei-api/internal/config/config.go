@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/mail"
 	"net/url"
 	"strconv"
 	"strings"
@@ -44,7 +45,27 @@ type Config struct {
 	Location *time.Location
 	Uploads  UploadsConfig
 	Presel   PreselConfig
+	// Correo y recuperación de contraseña.
+	Mail MailConfig
 }
+
+// MailConfig configura el envío de correos y la recuperación de contraseña.
+// Sin SMTPHost, en desarrollo los correos se escriben en el log; en producción la
+// recuperación por correo queda desactivada (responde 503).
+type MailConfig struct {
+	SMTPHost     string
+	SMTPPort     int
+	SMTPUser     string
+	SMTPPassword string
+	From         string
+	// FrontendURL es la dirección del frontend; el enlace de recuperación apunta a
+	// FrontendURL + "/restablecer#token=...".
+	FrontendURL string
+	ResetTTL    time.Duration
+}
+
+// Enabled indica si hay servidor SMTP configurado.
+func (m MailConfig) Enabled() bool { return m.SMTPHost != "" }
 
 // UploadsConfig configura el almacenamiento local de evidencias (RNF-C-04: sin infraestructura extra).
 type UploadsConfig struct {
@@ -164,6 +185,15 @@ func Load(getenv func(string) string) (Config, error) {
 			BatchSize:  r.integer("SEI_OUTBOX_BATCH", 100),
 			MaxBackoff: r.duration("SEI_OUTBOX_MAX_BACKOFF", 5*time.Minute),
 		},
+		Mail: MailConfig{
+			SMTPHost:     r.str("SEI_SMTP_HOST", ""),
+			SMTPPort:     r.integer("SEI_SMTP_PORT", 587),
+			SMTPUser:     r.str("SEI_SMTP_USER", ""),
+			SMTPPassword: getenv("SEI_SMTP_PASSWORD"),
+			From:         r.str("SEI_SMTP_FROM", ""),
+			FrontendURL:  strings.TrimRight(r.str("SEI_FRONTEND_URL", "http://localhost:5173"), "/"),
+			ResetTTL:     r.duration("SEI_RESET_TTL", time.Hour),
+		},
 		Auth: AuthConfig{
 			JWTSecret:          strings.TrimSpace(getenv("SEI_JWT_SECRET")),
 			Issuer:             r.str("SEI_JWT_ISSUER", "sei-api"),
@@ -245,6 +275,25 @@ func Load(getenv func(string) string) (Config, error) {
 	if cfg.Auth.LoginRatePerMinute < 1 {
 		r.fail("SEI_LOGIN_RATE_PER_MINUTE", "debe ser mayor que 0")
 	}
+	if u, err := url.Parse(cfg.Mail.FrontendURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		r.fail("SEI_FRONTEND_URL", "debe ser una URL http:// o https:// (p. ej. http://localhost:5173)")
+	} else if cfg.IsProduction() && u.Scheme != "https" {
+		r.fail("SEI_FRONTEND_URL", "debe usar https en producción (el enlace de recuperación viaja en ella)")
+	}
+	if cfg.Mail.ResetTTL < 10*time.Minute || cfg.Mail.ResetTTL > 24*time.Hour {
+		r.fail("SEI_RESET_TTL", "debe estar entre 10m y 24h")
+	}
+	if cfg.Mail.Enabled() {
+		if cfg.Mail.SMTPPort < 1 || cfg.Mail.SMTPPort > 65535 {
+			r.fail("SEI_SMTP_PORT", "debe estar entre 1 y 65535")
+		}
+		if a, err := mail.ParseAddress(cfg.Mail.From); err != nil || !strings.Contains(a.Address, "@") {
+			r.fail("SEI_SMTP_FROM", "es obligatorio con SEI_SMTP_HOST (p. ej. PEI <no-responder@utxj.edu.mx>)")
+		}
+		if cfg.Mail.SMTPUser != "" && cfg.Mail.SMTPPassword == "" {
+			r.fail("SEI_SMTP_PASSWORD", "es obligatoria si hay SEI_SMTP_USER")
+		}
+	}
 	if cfg.IsProduction() && len(cfg.CORSOrigins) == 1 && cfg.CORSOrigins[0] == "*" {
 		r.fail("SEI_CORS_ORIGINS", "no puede ser * en producción")
 	}
@@ -266,6 +315,7 @@ func (c Config) LogValue() slog.Value {
 		slog.String("mongo", RedactURI(c.Mongo.URI)+"/"+c.Mongo.Database),
 		slog.Bool("mongo_obligatorio", c.Mongo.Required),
 		slog.String("jwt", fmt.Sprintf("HS256 acceso=%s refresh=%s", c.Auth.AccessTTL, c.Auth.RefreshTTL)),
+		slog.String("correo", c.mailSummary()),
 	)
 }
 
@@ -364,4 +414,14 @@ func (r *reader) level(key string, def slog.Level) slog.Level {
 		return def
 	}
 	return l
+}
+
+func (c Config) mailSummary() string {
+	if !c.Mail.Enabled() {
+		if c.IsProduction() {
+			return "sin SMTP: recuperación por correo desactivada"
+		}
+		return "sin SMTP: los correos se escriben en el log (desarrollo)"
+	}
+	return fmt.Sprintf("smtp %s:%d", c.Mail.SMTPHost, c.Mail.SMTPPort)
 }
