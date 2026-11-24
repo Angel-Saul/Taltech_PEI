@@ -1,13 +1,14 @@
 openapi: 3.0.3
 info:
   title: sei-api · Plataforma de Evaluación de Integradoras (PEI)
-  version: 0.6.0
+  version: 0.7.0
   description: |
     API REST del proyecto PEI (UTXJ). Integra MySQL (datos oficiales) y MongoDB (auditoría).
 
-    **Estado:** fase 3.7. Infraestructura, autenticación, auditoría, catálogos, eventos, convocatorias,
-    proyectos, evidencias, preselección (RN-02), rúbricas (RN-06), asignación de evaluadores y
-    evaluaciones con puntaje final. Resultados y reportes se agregarán en la fase 3.8.
+    **Estado:** fase 3.8. Infraestructura, autenticación, auditoría, catálogos, eventos, convocatorias,
+    proyectos, evidencias, preselección (RN-02), rúbricas (RN-06), asignación de evaluadores,
+    evaluaciones con puntaje final, acceso del evaluador por enlace o QR, ranking, publicación de
+    resultados y estadísticas por carrera y por ODS.
 
     **Autenticación:** `POST /api/v1/auth/login` devuelve un `access_token` (JWT HS256, 1 hora)
     y un `refresh_token` (7 días, de un solo uso: cada renovación entrega uno nuevo).
@@ -38,6 +39,15 @@ tags:
       Rúbricas por evento y fase (preseleccion o final). Ciclo borrador → publicada → bloqueada
       (se bloquea sola con la primera evaluación). Las ponderaciones deben sumar 100 (RN-06).
       Lectura con rubricas.gestionar (también borradores) o evaluaciones.capturar; cambios con rubricas.gestionar.
+  - name: Enlaces
+    description: |
+      Acceso del evaluador por enlace o QR (sesiones_evaluador). El coordinador genera el enlace
+      (evaluadores.asignar); el frontend canjea el token por un access token restringido a
+      evaluaciones.capturar, sin refresh token.
+  - name: Resultados
+    description: |
+      Ranking (reportes.ver o resultados.publicar), resultados en borrador y publicados (resultados.publicar;
+      los publicados son públicos) y estadísticas por carrera y por ODS (reportes.ver).
   - name: Evaluaciones
     description: |
       Asignación de evaluadores (evaluadores.asignar) y captura de evaluaciones (evaluaciones.capturar),
@@ -1132,6 +1142,142 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Evaluacion" } } } }
         "4XX": { $ref: "#/components/responses/Error" }
 
+  /api/v1/eventos/{id}/enlaces:
+    get:
+      tags: [Enlaces]
+      summary: Enlaces de evaluador del evento
+      description: "Permiso: evaluadores.asignar. Nunca incluye los tokens."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/EnlaceList" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Enlaces]
+      summary: Generar enlace o QR para un evaluador asignado
+      description: "Permiso: evaluadores.asignar; evento en curso. Revoca el enlace vigente anterior del evaluador. El token solo se entrega aquí."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EnlaceInput" }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Enlace" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/enlaces/{id}:
+    delete:
+      tags: [Enlaces]
+      summary: Revocar enlace
+      description: "Permiso: evaluadores.asignar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "204": { description: Sin contenido }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/auth/enlace:
+    post:
+      tags: [Enlaces]
+      summary: Canjear un enlace por una sesión de evaluador
+      description: "Público, con límite por IP. 401 con el mismo mensaje para cualquier rechazo (la causa queda en la auditoría)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [token], properties: { token: { type: string } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SesionEnlace" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/ranking:
+    get:
+      tags: [Resultados]
+      summary: Ranking del evento por puntaje final
+      description: "Permiso: reportes.ver o resultados.publicar. Los empates comparten lugar (1, 2, 2, 4)."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Ranking" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/resultados:
+    get:
+      tags: [Resultados]
+      summary: Resultados del evento
+      description: "Públicos cuando están publicados; el borrador solo con resultados.publicar (404 para los demás)."
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Resultados" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [Resultados]
+      summary: Guardar el borrador de resultados
+      description: "Permiso: resultados.publicar; evento en curso o concluido y sin publicar. Solo proyectos evaluados. Reemplaza el borrador completo."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [resultados], properties: { resultados: { type: array, maxItems: 50, items: { $ref: "#/components/schemas/ResultadoInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Resultados" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/resultados/desde-ranking:
+    post:
+      tags: [Resultados]
+      summary: Generar el borrador con los primeros lugares del ranking
+      description: "Permiso: resultados.publicar. 409 si hay un empate dentro de esos lugares."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { lugares: { type: integer, minimum: 1, maximum: 10, default: 3 } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Resultados" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/resultados/publicar:
+    post:
+      tags: [Resultados]
+      summary: Publicar resultados
+      description: "Permiso: resultados.publicar. 409 si hay evaluaciones finales en proceso."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Resultados" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/resultados/despublicar:
+    post:
+      tags: [Resultados]
+      summary: Retirar la publicación
+      description: "Permiso: resultados.publicar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Resultados" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/estadisticas:
+    get:
+      tags: [Resultados]
+      summary: Estadísticas del evento por carrera y por ODS
+      description: "Permiso: reportes.ver."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Estadisticas" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+
 components:
   parameters:
     ID: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
@@ -1175,6 +1321,118 @@ components:
           schema: { $ref: "#/components/schemas/Session" }
   schemas:
     Object: { type: object, additionalProperties: true }
+    EnlaceInput:
+      type: object
+      required: [evaluador_id]
+      properties:
+        evaluador_id: { type: integer }
+        horas: { type: integer, minimum: 1, maximum: 720, description: "Vigencia; sin ella, hasta el fin del último día del evento" }
+    Enlace:
+      type: object
+      properties:
+        id: { type: integer }
+        evento_id: { type: integer }
+        evaluador_id: { type: integer }
+        evaluador: { type: string }
+        email: { type: string }
+        expira_en: { type: string, format: date-time }
+        revocado: { type: boolean }
+        vigente: { type: boolean }
+        creado_en: { type: string, format: date-time }
+        token: { type: string, description: "Solo al crearlo" }
+        ruta: { type: string, example: "/evaluar#token=...", description: "Solo al crearlo; ruta del frontend para el QR" }
+    EnlaceList: { type: object, properties: { items: { type: array, items: { $ref: "#/components/schemas/Enlace" } } } }
+    SesionEnlace:
+      type: object
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, example: Bearer }
+        expires_in: { type: integer }
+        expira_en: { type: string, format: date-time }
+        enlace_expira_en: { type: string, format: date-time }
+        evento_id: { type: integer }
+        evento: { type: string }
+        restringida: { type: boolean, example: true }
+        usuario:
+          type: object
+          properties:
+            id: { type: integer }
+            nombre: { type: string }
+            apellido: { type: string }
+            email: { type: string }
+            rol: { type: string }
+            permisos: { type: array, items: { type: string }, example: [evaluaciones.capturar] }
+    Ranking:
+      type: object
+      properties:
+        evento_id: { type: integer }
+        evento: { type: string }
+        estado: { type: string }
+        evaluaciones_en_proceso: { type: integer }
+        evaluados:
+          type: array
+          items:
+            type: object
+            properties:
+              posicion: { type: integer }
+              empate: { type: boolean }
+              proyecto_id: { type: integer }
+              nombre: { type: string }
+              carrera_id: { type: integer }
+              carrera_siglas: { type: string }
+              grupo: { type: string }
+              lider: { type: string, nullable: true }
+              puntaje_final: { type: number }
+              evaluaciones_completadas: { type: integer }
+              evaluaciones_en_proceso: { type: integer }
+        pendientes:
+          type: array
+          items: { type: object, properties: { proyecto_id: { type: integer }, nombre: { type: string }, evaluaciones_en_proceso: { type: integer } } }
+    ResultadoInput:
+      type: object
+      required: [proyecto_id]
+      properties:
+        proyecto_id: { type: integer }
+        lugar: { type: integer, minimum: 1, nullable: true }
+        mencion: { type: string, maxLength: 150, nullable: true }
+    Resultados:
+      type: object
+      properties:
+        evento_id: { type: integer }
+        evento: { type: string }
+        publicado: { type: boolean }
+        publicado_en: { type: string, format: date-time, nullable: true }
+        advertencias: { type: array, items: { type: string }, description: "Lugares que no siguen el orden del puntaje" }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              proyecto_id: { type: integer }
+              proyecto: { type: string }
+              carrera_siglas: { type: string }
+              grupo: { type: string }
+              puntaje_final: { type: number, nullable: true }
+              lugar: { type: integer, nullable: true }
+              mencion: { type: string, nullable: true }
+    Estadisticas:
+      type: object
+      properties:
+        evento_id: { type: integer }
+        evento: { type: string }
+        estado: { type: string }
+        proyectos: { type: object, additionalProperties: { type: integer }, example: { total: 3, registrado: 0, preseleccionado: 0, evaluado: 3, descartado: 0 } }
+        estudiantes: { type: integer }
+        evaluadores: { type: integer }
+        evaluaciones: { type: object, additionalProperties: { type: integer }, example: { completadas: 4, en_proceso: 0 } }
+        puntajes: { type: object, properties: { promedio: { type: number, nullable: true }, maximo: { type: number, nullable: true }, minimo: { type: number, nullable: true } } }
+        por_carrera:
+          type: array
+          items: { type: object, properties: { carrera_id: { type: integer }, siglas: { type: string }, nombre: { type: string }, proyectos: { type: integer }, evaluados: { type: integer }, promedio: { type: number, nullable: true }, maximo: { type: number, nullable: true } } }
+        por_ods:
+          type: array
+          items: { type: object, properties: { numero: { type: integer }, nombre: { type: string }, proyectos: { type: integer }, evaluados: { type: integer }, promedio: { type: number, nullable: true } } }
     NivelInput:
       type: object
       required: [nivel, descripcion, porcentaje]

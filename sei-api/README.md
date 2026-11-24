@@ -3,11 +3,11 @@
 API REST de **PEI (Plataforma de Evaluación de Integradoras)**, UTXJ.
 Backend en Go que integra **MySQL** (fuente de verdad) y **MongoDB** (auditoría).
 
-> **Estado: fase 3.7.** Infraestructura (configuración, conexiones, errores, `/health`,
+> **Estado: fase 3.8.** Infraestructura (configuración, conexiones, errores, `/health`,
 > apagado controlado), **autenticación con permisos RBAC**, **auditoría en MongoDB**, **catálogos**
 > (usuarios, roles, estudiantes, evaluadores, carreras, grupos y ODS), **eventos, proyectos, evidencias y
-> preselección**, y **rúbricas, asignación de evaluadores y evaluaciones** con puntaje final.
-> Faltan resultados y reportes (fase 3.8).
+> preselección**, **rúbricas, asignación de evaluadores y evaluaciones** con puntaje final, **acceso del
+> evaluador por enlace o QR** y **resultados, ranking y estadísticas**. Sigue la fase 4 (pruebas finales).
 
 ---
 
@@ -345,6 +345,49 @@ Invoke-RestMethod -Method Put "$api/evaluaciones/$($ev.id)/detalles" -Headers $h
 Invoke-RestMethod -Method Post "$api/evaluaciones/$($ev.id)/completar" -Headers $h
 ```
 
+## Acceso del evaluador por enlace o QR
+
+| Rutas | Quién | Notas |
+| --- | --- | --- |
+| `GET/POST /api/v1/eventos/{id}/enlaces`, `DELETE /enlaces/{id}` | `evaluadores.asignar` | El token solo se entrega al generar el enlace |
+| `POST /api/v1/auth/enlace` | Público (límite por IP, como el login) | Canjea `{"token": "..."}` por una sesión de evaluador |
+
+- El coordinador genera un enlace para un evaluador **asignado** al evento (evento en curso). La respuesta trae
+  `token` y `ruta` (`/evaluar#token=...`), que el frontend convierte en URL o código QR. El token va en el
+  fragmento `#` para que el navegador no lo envíe a ningún servidor ni lo deje en registros.
+- Vale hasta el final del último día del evento (en `SEI_TIMEZONE`) o las `horas` que se indiquen (1 a 720),
+  lo que ocurra antes. Generar uno nuevo **revoca el anterior** del mismo evaluador en el evento.
+- En la base solo se guarda el SHA-256 del token (`sesiones_evaluador.token_hash`).
+- El canje entrega un **access token restringido**: solo `evaluaciones.capturar` (aunque la cuenta tenga más
+  permisos), **sin refresh token** y sin exigir el cambio de contraseña temporal. Cuando expira
+  (`SEI_ACCESS_TOKEN_TTL`), se vuelve a abrir el enlace.
+- Se rechaza (401, siempre con el mismo mensaje) si el enlace no existe, está revocado o vencido, la cuenta
+  está desactivada, el evento ya no está en curso o el evaluador perdió su asignación o su permiso. La causa
+  queda en la auditoría (`login_enlace_rechazado`).
+
+## Resultados y reportes
+
+| Rutas | Quién | Notas |
+| --- | --- | --- |
+| `GET /api/v1/eventos/{id}/ranking` | `reportes.ver` o `resultados.publicar` | Proyectos evaluados por puntaje final; empates comparten lugar (1, 2, 2, 4) |
+| `GET /eventos/{id}/resultados` | Público si están publicados; el borrador, `resultados.publicar` | |
+| `PUT /eventos/{id}/resultados`, `POST …/resultados/desde-ranking` | `resultados.publicar` | Guardar el borrador a mano o con los primeros `lugares` del ranking (3 por defecto) |
+| `POST …/resultados/publicar`, `POST …/resultados/despublicar` | `resultados.publicar` | |
+| `GET /eventos/{id}/estadisticas` | `reportes.ver` | Totales, puntajes y desglose por carrera y por ODS |
+
+**Reglas aplicadas:**
+
+- Solo los proyectos **evaluados** del evento reciben lugar o mención. Cada renglón lleva lugar, mención o ambos;
+  no se repiten proyectos ni lugares (la tabla no admite dos proyectos en el mismo lugar).
+- Si los lugares no siguen el orden del puntaje, la respuesta trae `advertencias`, pero se guardan: el comité
+  puede desempatar o decidir a mano.
+- Generar desde el ranking no decide empates: si dos proyectos empatan dentro de los lugares pedidos, responde
+  409 y hay que asignarlos a mano.
+- Se publica con el evento en curso o concluido, y **no mientras haya evaluaciones finales en proceso**, porque el
+  puntaje todavía puede cambiar. Publicados, ya no se modifican: hay que despublicarlos antes.
+- Las estadísticas cuentan los proyectos no eliminados. Un proyecto cuenta en **cada uno de sus ODS**. Los
+  promedios usan solo proyectos evaluados y se redondean en MySQL a dos decimales.
+
 ## Auditoría (RN-05)
 
 Cada acción importante se guarda primero en la tabla `bitacora` de MySQL, **en la misma
@@ -407,7 +450,7 @@ Las pruebas de infraestructura no modifican datos: lo que escriben ocurre en tra
 que se revierten. Las de autenticación usan los usuarios de demostración y dejan el rastro
 normal de uso: sesiones en `tokens_refresh` (revocadas al terminar) y eventos en `bitacora`.
 Las de auditoría publican en MongoDB los eventos pendientes, igual que lo haría el servidor.
-Las de catálogos, eventos, proyectos y evaluaciones crean registros de prueba con un sufijo aleatorio y **los borran al terminar**
+Las de catálogos, eventos, proyectos, evaluaciones y resultados crean registros de prueba con un sufijo aleatorio y **los borran al terminar**
 (aunque fallen); solo quedan sus eventos de auditoría.
 
 Las pruebas de integración comprueban:
@@ -437,6 +480,11 @@ Las pruebas de integración comprueban:
   redundantes y a un estudiante); visibilidad para el evaluador; RN-02 en la fase final; captura por partes,
   niveles de otro criterio, criterios pendientes, evaluación de otro docente; puntaje final como promedio
   de dos evaluaciones (90 y 70 → 80) y su auditoría.
+- Los enlaces de evaluador: sin asignación, canje con sesión restringida (no administra usuarios), token
+  inventado, un enlace nuevo revoca el anterior, revocación y rechazos auditados.
+- Los resultados: ranking con empate, borrador invisible al público, generación con y sin empate, bloqueo de la
+  publicación con una evaluación abierta, advertencias, publicación, despublicación y estadísticas por carrera y
+  por ODS con sus promedios.
 
 ## Estructura
 
@@ -460,6 +508,8 @@ sei-api/
     ├── proyectos/                 # proyectos, integrantes, ODS, evidencias y preselección (RN-02)
     ├── rubricas/                  # rúbricas, criterios y niveles; publicación (RN-06)
     ├── evaluaciones/              # asignación de evaluadores, captura y puntaje final
+    ├── enlaces/                   # acceso del evaluador por enlace o QR (sesiones_evaluador)
+    ├── resultados/                # ranking, resultados publicados y estadísticas
     ├── validate/                  # validación por campo (errores 422 con detalle)
     ├── health/                    # comprobaciones de estado
     ├── platform/
