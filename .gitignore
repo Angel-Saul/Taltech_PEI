@@ -1,0 +1,48 @@
+# =====================================================================
+# Taltech_PEI · archivos que no se versionan
+# =====================================================================
+
+# Credenciales y configuración local
+.env
+*.env
+!.env.example
+
+# Respaldos privados de la base de datos
+*_respaldo*.sql
+*respaldo*.sql
+*.bak
+*.dump
+trigger_*_original.txt
+
+# Multimedia (video, voz, subtítulos y guiones de locución): se conservan fuera del repositorio
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.wav
+*.mp3
+*.m4a
+*.srt
+video/
+voz/
+Recursos/video/
+Recursos/voz/
+
+# Evidencias subidas a la API
+uploads/
+
+# Binarios y artefactos de Go
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
