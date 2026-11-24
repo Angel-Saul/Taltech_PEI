@@ -65,7 +65,7 @@ Las tecnologías definitivas se documentarán conforme a la implementación del 
 | Área | Tecnología |
 |---|---|
 | Frontend | Por definir |
-| Backend | Go 1.25 (API REST `sei-api`) |
+| Backend | Go 1.25 (API REST `sei-api`, carpeta `backend/`) |
 | Base de datos | MySQL 8/9 (datos) y MongoDB 7 (auditoría) |
 | Diseño de interfaces | Figma |
 | Control de versiones | Git y GitHub |
@@ -80,7 +80,7 @@ Resumen (Windows, PowerShell):
 
 ```powershell
 git clone https://github.com/Angel-Saul/Taltech_PEI.git
-cd Taltech_PEI\sei-api
+cd Taltech_PEI\backend
 # Crear las bases con db/mysql/0003_v3_base.sql, db/mysql/0004_v4.sql y db/mongo/init.js (ver INSTALACION.md)
 Copy-Item .env.example .env   # completar MySQL, MongoDB y SEI_JWT_SECRET
 go run ./cmd/sei-api          # API en http://localhost:8080 · Swagger en http://localhost:8080/docs

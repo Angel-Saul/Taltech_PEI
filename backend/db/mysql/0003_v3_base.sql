@@ -15,7 +15,7 @@
 -- un evento y dos proyectos). Las cuentas demo usan la contraseña
 -- Demo2026! (documentada en el README): cámbiala fuera de desarrollo.
 --
--- Orden de instalación (servidor SIN la base pei_db; desde sei-api/):
+-- Orden de instalación (servidor SIN la base pei_db; desde backend/):
 --   1. mysql -u root -p -P 40343 < db/mysql/0003_v3_base.sql
 --   2. mysql -u root -p -P 40343 < db/mysql/0004_v4.sql
 --   3. mongosh "mongodb://localhost:27017" db/mongo/init.js
