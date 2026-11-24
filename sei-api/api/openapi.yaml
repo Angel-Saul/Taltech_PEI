@@ -1,0 +1,1168 @@
+openapi: 3.0.3
+info:
+  title: sei-api · Plataforma de Evaluación de Integradoras (PEI)
+  version: 0.5.0
+  description: |
+    API REST del proyecto PEI (UTXJ). Integra MySQL (datos oficiales) y MongoDB (auditoría).
+
+    **Estado:** fase 3.6. Infraestructura, autenticación, auditoría, catálogos, eventos, convocatorias,
+    proyectos, evidencias y preselección (RN-02). Rúbricas, evaluaciones y resultados se agregarán después.
+
+    **Autenticación:** `POST /api/v1/auth/login` devuelve un `access_token` (JWT HS256, 1 hora)
+    y un `refresh_token` (7 días, de un solo uso: cada renovación entrega uno nuevo).
+    Envía el access token en `Authorization: Bearer <token>`. Pulsa **Authorize** para probar.
+
+    **Permisos (RBAC):** el JWT y `/auth/me` incluyen `grants`, la máscara de bits de los
+    permisos del usuario. `GET /api/v1/auth/permisos` da el catálogo nombre ↔ bit.
+
+    Todas las respuestas de error usan el esquema `Error`.
+servers:
+  - url: http://localhost:8080
+    description: Desarrollo local
+
+tags:
+  - name: Sistema
+  - name: Autenticación
+  - name: Auditoría
+  - name: Usuarios
+    description: Solo el administrador (usuarios.gestionar). Contraseñas temporales y borrado lógico.
+  - name: Catálogos
+    description: Carreras y grupos (lectura con sesión; escritura con catalogos.gestionar) y ODS (público).
+  - name: Eventos
+    description: Eventos y convocatorias. Consulta pública; cambios con eventos.gestionar.
+  - name: Proyectos
+    description: Proyectos, integrantes, ODS, evidencias y preselección automática (RN-02).
+
+paths:
+  /health:
+    get:
+      tags: [Sistema]
+      summary: Estado del backend y sus dependencias
+      description: |
+        Comprueba MySQL (crítica), MongoDB y la cola de auditoría pendiente (no críticas).
+        - `ok`: todo funciona.
+        - `degradado`: falla una dependencia no crítica; la API sigue operando.
+        - `error`: falla MySQL; la API no puede operar (HTTP 503).
+      responses:
+        "200":
+          description: Estado ok o degradado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthReport" }
+        "503":
+          description: Una dependencia crítica no está disponible
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthReport" }
+  /health/live:
+    get:
+      tags: [Sistema]
+      summary: El proceso está vivo (no consulta dependencias)
+      responses:
+        "200":
+          description: Vivo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado: { type: string, example: ok }
+
+  /api/v1/auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión
+      description: |
+        Correo inexistente y contraseña incorrecta responden igual. Tras 5 intentos fallidos
+        la cuenta se bloquea 15 minutos (429). Límite de 20 peticiones por minuto por IP.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              additionalProperties: false
+              properties:
+                email: { type: string, example: coordinador@pei.demo }
+                password: { type: string, format: password, example: Demo2026! }
+      responses:
+        "200": { $ref: "#/components/responses/Session" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { description: Cuenta desactivada, $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { description: Cuenta bloqueada o demasiadas peticiones, $ref: "#/components/responses/Error" }
+  /api/v1/auth/refresh:
+    post:
+      tags: [Autenticación]
+      summary: Renovar la sesión (rotación del refresh token)
+      description: |
+        Entrega un access token y un refresh token nuevos; el anterior queda revocado.
+        Si se presenta un refresh token ya usado, se cierran TODAS las sesiones del usuario.
+      requestBody: { $ref: "#/components/requestBodies/RefreshToken" }
+      responses:
+        "200": { $ref: "#/components/responses/Session" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/auth/logout:
+    post:
+      tags: [Autenticación]
+      summary: Cerrar esta sesión (idempotente)
+      requestBody: { $ref: "#/components/requestBodies/RefreshToken" }
+      responses:
+        "204": { description: Sesión cerrada }
+  /api/v1/auth/logout-all:
+    post:
+      tags: [Autenticación]
+      summary: Cerrar todas las sesiones del usuario
+      security: [{ bearer: [] }]
+      responses:
+        "200":
+          description: Sesiones cerradas
+          content:
+            application/json:
+              schema: { type: object, properties: { sesiones_cerradas: { type: integer } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/auth/me:
+    get:
+      tags: [Autenticación]
+      summary: Perfil del usuario autenticado
+      security: [{ bearer: [] }]
+      responses:
+        "200":
+          description: Perfil
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+        "401": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Autenticación]
+      summary: Editar nombre, apellido o foto (Manual 11.3)
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                nombre: { type: string, maxLength: 100 }
+                apellido: { type: string, maxLength: 100 }
+                foto_url: { type: string, nullable: true, description: "URL http(s) o ruta /...; null la borra" }
+      responses:
+        "200":
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+        "403": { description: Debe cambiar la contraseña primero, $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/auth/password:
+    put:
+      tags: [Autenticación]
+      summary: Cambiar la contraseña
+      description: |
+        Cierra las demás sesiones y devuelve una sesión nueva para este dispositivo.
+        La nueva contraseña debe tener 8 a 72 caracteres, con al menos una letra y un número.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password_actual, password_nueva]
+              properties:
+                password_actual: { type: string, format: password }
+                password_nueva: { type: string, format: password }
+      responses:
+        "200": { $ref: "#/components/responses/Session" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/auth/permisos:
+    get:
+      tags: [Autenticación]
+      summary: Catálogo de permisos (nombre ↔ bit) para ocultar opciones en el frontend (RN-10)
+      security: [{ bearer: [] }]
+      responses:
+        "200":
+          description: Catálogo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  permisos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        nombre: { type: string, example: eventos.gestionar }
+                        bit_mask: { type: integer, example: 4 }
+
+  /api/v1/auditoria:
+    get:
+      tags: [Auditoría]
+      summary: Consultar la auditoría (RN-05)
+      description: |
+        Requiere el permiso `reportes.ver`. Los datos vienen de MongoDB (`fuente: mongodb`).
+        Si MongoDB no está disponible, responde MySQL con los mismos filtros (`fuente: mysql`).
+        Los eventos llegan a MongoDB unos segundos después de ocurrir; `pendientes_de_publicar`
+        indica cuántos faltan. Orden: del más reciente al más antiguo.
+      security: [{ bearer: [] }]
+      parameters:
+        - $ref: "#/components/parameters/UsuarioID"
+        - { name: entidad, in: query, schema: { type: string }, example: usuarios }
+        - { name: entidad_id, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: evento_id, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: proyecto_id, in: query, schema: { type: integer, minimum: 1 } }
+        - name: categoria
+          in: query
+          schema: { type: string, enum: [autenticacion, usuario, catalogo, evento, proyecto, rubrica, evaluacion, resultado, general] }
+        - { name: accion, in: query, schema: { type: string }, example: login_fallido }
+        - $ref: "#/components/parameters/Desde"
+        - $ref: "#/components/parameters/Hasta"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200": { $ref: "#/components/responses/AuditResult" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/proyectos/{id}/historial:
+    get:
+      tags: [Auditoría]
+      summary: Línea de tiempo de un proyecto
+      description: Eventos cuya entidad es el proyecto o que lo mencionan en su contexto. Requiere `reportes.ver`.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - $ref: "#/components/parameters/Desde"
+        - $ref: "#/components/parameters/Hasta"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200": { $ref: "#/components/responses/AuditResult" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /api/v1/usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Listar usuarios
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: q, in: query, description: "Busca en nombre, apellido, correo o matrícula", schema: { type: string } }
+        - { name: rol, in: query, schema: { type: string, enum: [administrador, coordinador, docente, estudiante] } }
+        - { name: activo, in: query, schema: { type: boolean } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/UsuarioPage" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Usuarios]
+      summary: Crear administrador, coordinador o docente
+      description: "Permiso: usuarios.gestionar. Si no se envía password_temporal se genera una y se devuelve una sola vez."
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsuarioCreate" }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/UsuarioCreado" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/usuarios/{id}:
+    get:
+      tags: [Usuarios]
+      summary: Ver un usuario
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Usuario" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Usuarios]
+      summary: Editar nombre, apellido, correo o rol
+      description: "Permiso: usuarios.gestionar. No permite cambiar hacia o desde estudiante, ni quitarse a uno mismo el rol de administrador."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsuarioUpdate" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Usuario" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/usuarios/{id}/estado:
+    patch:
+      tags: [Usuarios]
+      summary: Activar o desactivar (cierra sus sesiones; activar también desbloquea)
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Estado" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Usuario" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/usuarios/{id}/password-temporal:
+    post:
+      tags: [Usuarios]
+      summary: Reiniciar contraseña (temporal, se muestra una vez)
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/UsuarioCreado" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/usuarios/{id}/permisos:
+    put:
+      tags: [Usuarios]
+      summary: Reemplazar permisos extra del usuario (RN-10)
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Permisos" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Usuario" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/roles:
+    get:
+      tags: [Usuarios]
+      summary: Roles con sus permisos
+      description: "Permiso: sesión."
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/roles/{id}/permisos:
+    put:
+      tags: [Usuarios]
+      summary: Reemplazar permisos de un rol
+      description: "Permiso: usuarios.gestionar. El administrador debe conservar usuarios.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Permisos" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/estudiantes:
+    get:
+      tags: [Usuarios]
+      summary: Listar estudiantes
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: q, in: query, description: "Busca en nombre, apellido, correo o matrícula", schema: { type: string } }
+        - { name: grupo_id, in: query, schema: { type: integer } }
+        - { name: carrera_id, in: query, schema: { type: integer } }
+        - { name: activo, in: query, schema: { type: boolean } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/UsuarioPage" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Usuarios]
+      summary: Registrar estudiante (usuario + matrícula + grupo)
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EstudianteCreate" }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/UsuarioCreado" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/estudiantes/{id}:
+    get:
+      tags: [Usuarios]
+      summary: Ver estudiante
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Usuario" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Usuarios]
+      summary: Editar estudiante (no cambia de grupo si está en un proyecto)
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Object" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Usuario" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/evaluadores:
+    get:
+      tags: [Usuarios]
+      summary: Listar docentes y evaluadores
+      description: "Permiso: usuarios.gestionar o evaluadores.asignar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: q, in: query, description: "Busca en nombre, apellido, correo o matrícula", schema: { type: string } }
+        - { name: activo, in: query, schema: { type: boolean } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/UsuarioPage" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Usuarios]
+      summary: Registrar docente o evaluador externo (RN-16)
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EvaluadorCreate" }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/UsuarioCreado" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/evaluadores/{id}:
+    get:
+      tags: [Usuarios]
+      summary: Ver evaluador
+      description: "Permiso: usuarios.gestionar o evaluadores.asignar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Usuario" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Usuarios]
+      summary: Editar evaluador
+      description: "Permiso: usuarios.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Object" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Usuario" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/carreras:
+    get:
+      tags: [Catálogos]
+      summary: Listar carreras
+      description: "Permiso: sesión."
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: activa, in: query, schema: { type: boolean } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Catálogos]
+      summary: Crear carrera
+      description: "Permiso: catalogos.gestionar."
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CarreraInput" }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/carreras/{id}:
+    get:
+      tags: [Catálogos]
+      summary: Ver carrera
+      description: "Permiso: sesión."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Catálogos]
+      summary: Editar o desactivar carrera
+      description: "Permiso: catalogos.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CarreraInput" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/grupos:
+    get:
+      tags: [Catálogos]
+      summary: Listar grupos
+      description: "Permiso: sesión."
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: carrera_id, in: query, schema: { type: integer } }
+        - { name: periodo, in: query, schema: { type: string, example: "2026-3" } }
+        - { name: activo, in: query, schema: { type: boolean } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Catálogos]
+      summary: Crear grupo
+      description: "Permiso: catalogos.gestionar."
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GrupoInput" }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/grupos/{id}:
+    get:
+      tags: [Catálogos]
+      summary: Ver grupo
+      description: "Permiso: sesión."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Catálogos]
+      summary: Editar o desactivar grupo
+      description: "Permiso: catalogos.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GrupoInput" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/ods:
+    get:
+      tags: [Catálogos]
+      summary: Los 17 ODS con su número de proyectos (Manual 10)
+      description: "Permiso: público."
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/ods/{numero}/proyectos:
+    get:
+      tags: [Catálogos]
+      summary: Proyectos alineados a un ODS
+      description: "Permiso: público."
+      parameters:
+        - { name: numero, in: path, required: true, schema: { type: integer, minimum: 1, maximum: 17 } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+
+  /api/v1/eventos:
+    get:
+      tags: [Eventos]
+      summary: Listar eventos con su estado visible (Manual 7.2)
+      description: "Permiso: público; con eventos.gestionar también borradores."
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: estado, in: query, schema: { type: string, enum: [activo, proximo, finalizado, cancelado, borrador] } }
+        - { name: carrera_id, in: query, schema: { type: integer } }
+        - { name: orden, in: query, schema: { type: string, enum: [fecha_inicio, -fecha_inicio, fecha_cierre, -fecha_cierre, nombre, -nombre] } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Eventos]
+      summary: Crear evento (nace en borrador)
+      description: "Permiso: eventos.gestionar."
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventoInput" }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}:
+    get:
+      tags: [Eventos]
+      summary: Ver evento
+      description: "Permiso: público (borradores: eventos.gestionar)."
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Eventos]
+      summary: Editar evento (no concluido ni cancelado)
+      description: "Permiso: eventos.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventoInput" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Eventos]
+      summary: Eliminar evento en borrador y sin proyectos (borrado lógico)
+      description: "Permiso: eventos.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "204": { description: Sin contenido }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/estado:
+    patch:
+      tags: [Eventos]
+      summary: Cambiar estado (borrador → en_curso | cancelado; en_curso → concluido | cancelado)
+      description: "Permiso: eventos.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { estado: { type: string, enum: [en_curso, concluido, cancelado] } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/convocatoria:
+    get:
+      tags: [Eventos]
+      summary: Ver convocatoria
+      description: "Permiso: público si está publicada; si no, eventos.gestionar."
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [Eventos]
+      summary: Crear o editar la convocatoria
+      description: "Permiso: eventos.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { titulo: { type: string }, descripcion: { type: string }, url_bases: { type: string } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/convocatoria/publicar:
+    post:
+      tags: [Eventos]
+      summary: Publicar convocatoria (evento en curso)
+      description: "Permiso: eventos.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/convocatoria/despublicar:
+    post:
+      tags: [Eventos]
+      summary: Despublicar convocatoria
+      description: "Permiso: eventos.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/proyectos:
+    post:
+      tags: [Proyectos]
+      summary: Registrar proyecto con integrantes y ODS (Manual 8.4)
+      description: "Permiso: proyectos.registrar; evento en curso y dentro del periodo de registro."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProyectoCreate" }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/preseleccion:
+    post:
+      tags: [Proyectos]
+      summary: Preselección automática RN-02 de los proyectos registrados
+      description: "Permiso: proyectos.cambiar_estatus."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+        - { name: simular, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/proyectos:
+    get:
+      tags: [Proyectos]
+      summary: Listar proyectos (Manual 8.2)
+      description: "Permiso: sesión; sin proyectos.ver_todos solo los propios o asignados."
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: q, in: query, description: "Nombre del proyecto, de un integrante o matrícula", schema: { type: string } }
+        - { name: evento_id, in: query, schema: { type: integer } }
+        - { name: carrera_id, in: query, schema: { type: integer } }
+        - { name: estatus, in: query, schema: { type: string, enum: [registrado, preseleccionado, evaluado, descartado] } }
+        - { name: orden, in: query, schema: { type: string, enum: [puntaje, -puntaje, fecha_registro, -fecha_registro, nombre, -nombre] } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/proyectos/{id}:
+    get:
+      tags: [Proyectos]
+      summary: Detalle del proyecto (Manual 8.3)
+      description: "Permiso: sesión; sin proyectos.ver_todos solo los propios o asignados."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Proyectos]
+      summary: Editar nombre, descripción o grupo
+      description: "Permiso: proyectos.registrar; proyecto registrado y periodo abierto."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { nombre: { type: string }, descripcion: { type: string }, grupo_id: { type: integer } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Proyectos]
+      summary: Eliminar proyecto (borrado lógico; no si tiene evaluaciones)
+      description: "Permiso: proyectos.registrar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "204": { description: Sin contenido }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/proyectos/{id}/integrantes:
+    put:
+      tags: [Proyectos]
+      summary: Reemplazar el equipo (1 a 10, un líder)
+      description: "Permiso: proyectos.registrar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { integrantes: { type: array, items: { $ref: "#/components/schemas/Integrante" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/proyectos/{id}/ods:
+    put:
+      tags: [Proyectos]
+      summary: Reemplazar los ODS
+      description: "Permiso: proyectos.registrar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { ods: { type: array, items: { type: integer, minimum: 1, maximum: 17 } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/proyectos/{id}/estatus:
+    patch:
+      tags: [Proyectos]
+      summary: Cambiar estatus a mano
+      description: "Permiso: proyectos.cambiar_estatus."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { estatus: { type: string, enum: [registrado, preseleccionado, descartado] }, motivo: { type: string, description: "Obligatorio para descartar" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/proyectos/{id}/evidencias:
+    get:
+      tags: [Proyectos]
+      summary: Listar evidencias
+      description: "Permiso: sesión con acceso al proyecto."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Proyectos]
+      summary: Subir evidencia (PDF, PNG, JPG, WEBP, MP4, DOCX, PPTX, XLSX)
+      description: "Permiso: proyectos.registrar; 413 si supera SEI_UPLOAD_MAX_MB."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [archivo], properties: { archivo: { type: string, format: binary } } }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/evidencias/{id}/archivo:
+    get:
+      tags: [Proyectos]
+      summary: Descargar o ver el archivo de una evidencia
+      description: "Permiso: sesión con acceso al proyecto."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Archivo, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/evidencias/{id}:
+    delete:
+      tags: [Proyectos]
+      summary: Borrar evidencia
+      description: "Permiso: proyectos.registrar; proyecto registrado y periodo abierto."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "204": { description: Sin contenido }
+        "4XX": { $ref: "#/components/responses/Error" }
+
+components:
+  parameters:
+    ID: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    UsuarioID: { name: usuario_id, in: query, schema: { type: integer, minimum: 1 } }
+    Desde: { name: desde, in: query, description: "AAAA-MM-DD o RFC 3339 (incluido)", schema: { type: string }, example: "2026-12-01" }
+    Hasta: { name: hasta, in: query, description: "AAAA-MM-DD (incluye todo ese día) o RFC 3339 (excluido)", schema: { type: string }, example: "2026-12-05" }
+    Page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  requestBodies:
+    RefreshToken:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [refresh_token]
+            properties:
+              refresh_token: { type: string }
+  responses:
+    Error:
+      description: Error con el formato estándar
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    AuditResult:
+      description: Página de eventos de auditoría
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/AuditResult" }
+    Session:
+      description: Sesión abierta
+      headers:
+        Cache-Control: { schema: { type: string, example: no-store } }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Session" }
+  schemas:
+    Object: { type: object, additionalProperties: true }
+    EventoInput:
+      type: object
+      properties:
+        nombre: { type: string }
+        descripcion: { type: string }
+        organizador: { type: string }
+        carrera_id: { type: integer }
+        fecha_inicio: { type: string, format: date }
+        fecha_cierre: { type: string, format: date }
+        inicio_registro: { type: string, format: date }
+        limite_registro: { type: string, format: date, description: "Entre inicio_registro y fecha_cierre" }
+    Integrante:
+      type: object
+      required: [estudiante_id]
+      properties:
+        estudiante_id: { type: integer }
+        es_lider: { type: boolean, default: false }
+    ProyectoCreate:
+      type: object
+      required: [nombre, descripcion, grupo_id, integrantes, ods]
+      properties:
+        nombre: { type: string }
+        descripcion: { type: string }
+        grupo_id: { type: integer, description: "La carrera se toma del grupo" }
+        integrantes: { type: array, items: { $ref: "#/components/schemas/Integrante" } }
+        ods: { type: array, items: { type: integer, minimum: 1, maximum: 17 }, example: [3, 6] }
+    Estado: { type: object, required: [activo], properties: { activo: { type: boolean } } }
+    Permisos: { type: object, required: [permisos], properties: { permisos: { type: array, items: { type: string }, example: [reportes.ver] } } }
+    UsuarioCreate:
+      type: object
+      required: [nombre, apellido, email, rol]
+      properties:
+        nombre: { type: string }
+        apellido: { type: string }
+        email: { type: string, format: email }
+        rol: { type: string, enum: [administrador, coordinador, docente] }
+        password_temporal: { type: string, description: "Opcional; si falta se genera" }
+    UsuarioUpdate:
+      type: object
+      properties:
+        nombre: { type: string }
+        apellido: { type: string }
+        email: { type: string }
+        rol: { type: string, enum: [administrador, coordinador, docente] }
+    EstudianteCreate:
+      type: object
+      required: [nombre, apellido, email, matricula, grupo_id]
+      properties:
+        nombre: { type: string }
+        apellido: { type: string }
+        email: { type: string }
+        matricula: { type: string, example: ITI2026010 }
+        grupo_id: { type: integer }
+        password_temporal: { type: string }
+    EvaluadorCreate:
+      type: object
+      required: [nombre, apellido, email]
+      properties:
+        nombre: { type: string }
+        apellido: { type: string }
+        email: { type: string }
+        tipo: { type: string, enum: [interno, externo], default: interno }
+        institucion: { type: string, description: "Obligatoria si es externo" }
+        especialidad: { type: string }
+        password_temporal: { type: string }
+    CarreraInput:
+      type: object
+      properties:
+        nombre: { type: string }
+        siglas: { type: string, example: ITI }
+        activa: { type: boolean }
+    GrupoInput:
+      type: object
+      properties:
+        nombre: { type: string, example: ITI-7A }
+        cuatrimestre: { type: integer, minimum: 1, maximum: 12 }
+        periodo: { type: string, example: "2026-3", description: "AAAA-N; N = cuatrimestre del año (1, 2 o 3)" }
+        carrera_id: { type: integer }
+        activo: { type: boolean }
+    Usuario:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        apellido: { type: string }
+        email: { type: string }
+        rol: { type: string }
+        activo: { type: boolean }
+        bloqueado: { type: boolean }
+        debe_cambiar_password: { type: boolean }
+        permisos_extra: { type: array, items: { type: string } }
+        estudiante: { type: object, nullable: true }
+        evaluador: { type: object, nullable: true }
+    UsuarioPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Usuario" } }
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+    UsuarioCreado:
+      type: object
+      properties:
+        usuario: { $ref: "#/components/schemas/Usuario" }
+        password_temporal: { type: string, description: "Solo si se generó; no se vuelve a mostrar" }
+        aviso: { type: string }
+    AuditResult:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+        fuente: { type: string, enum: [mongodb, mysql] }
+        pendientes_de_publicar: { type: integer }
+        aviso: { type: string }
+    AuditEvent:
+      type: object
+      properties:
+        event_id: { type: string, format: uuid }
+        ocurrido_en: { type: string, format: date-time }
+        categoria: { type: string, example: autenticacion }
+        accion: { type: string, example: login }
+        actor:
+          type: object
+          nullable: true
+          properties:
+            usuario_id: { type: integer, nullable: true }
+            email: { type: string }
+            rol: { type: string }
+        entidad:
+          type: object
+          properties:
+            tipo: { type: string, example: usuarios }
+            id: { type: integer, nullable: true }
+        contexto: { type: object, additionalProperties: true, description: "Referencias como evento_id, proyecto_id o motivo" }
+        cambios:
+          type: object
+          properties:
+            antes: {}
+            despues: {}
+        request: { type: object, additionalProperties: true, description: "request_id, ip, user_agent, metodo, ruta" }
+    Session:
+      type: object
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, example: Bearer }
+        expires_in: { type: integer, example: 3600 }
+        expira_en: { type: string, format: date-time }
+        refresh_token: { type: string }
+        refresh_expires_in: { type: integer, example: 604800 }
+        usuario: { $ref: "#/components/schemas/Profile" }
+    Profile:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        apellido: { type: string }
+        email: { type: string }
+        foto_url: { type: string, nullable: true }
+        rol: { type: string, enum: [administrador, coordinador, docente, estudiante] }
+        permisos: { type: array, items: { type: string }, example: [eventos.gestionar, rubricas.gestionar] }
+        grants: { type: integer, description: Máscara de bits de los permisos, example: 1788 }
+        debe_cambiar_password: { type: boolean }
+        ultimo_acceso: { type: string, format: date-time, nullable: true }
+    HealthReport:
+      type: object
+      required: [estado, servicio, version, entorno, dependencias]
+      properties:
+        estado: { type: string, enum: [ok, degradado, error] }
+        servicio: { type: string, example: sei-api }
+        version: { type: string, example: 0.1.0-dev }
+        entorno: { type: string, enum: [development, test, production] }
+        iniciado_en: { type: string, format: date-time }
+        activo_segundos: { type: integer }
+        comprobado_en: { type: string, format: date-time }
+        dependencias:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/CheckResult" }
+          example:
+            mysql:
+              estado: ok
+              critica: true
+              latencia_ms: 3
+              detalles: { esquema: 0004_v4, esquema_esperado: 0004_v4, conexiones_abiertas: 1, conexiones_en_uso: 0 }
+            mongodb:
+              estado: ok
+              critica: false
+              latencia_ms: 2
+              detalles: { base: pei_docs, coleccion_auditoria: true }
+            outbox_auditoria:
+              estado: ok
+              critica: false
+              latencia_ms: 1
+              detalles: { pendientes: 1, umbral: 1000 }
+    CheckResult:
+      type: object
+      properties:
+        estado: { type: string, enum: [ok, error] }
+        critica: { type: boolean }
+        latencia_ms: { type: integer }
+        detalles: { type: object, additionalProperties: true }
+        error: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [codigo, mensaje]
+          properties:
+            codigo:
+              type: string
+              enum: [validacion, no_encontrado, conflicto, regla_de_negocio, no_autenticado,
+                     sin_permiso, solicitud_invalida, solicitud_demasiado_grande,
+                     metodo_no_permitido, servicio_no_disponible, error_interno,
+                     demasiados_intentos, cambio_password_requerido]
+            mensaje: { type: string, example: La ruta solicitada no existe. }
+            detalles: {}
+            request_id: { type: string }
