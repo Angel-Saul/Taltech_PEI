@@ -2,6 +2,7 @@
 import { computed, defineComponent, h, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, apiUrl, listOf, query, readSession, saveSession } from './api'
+import AppIcon from './components/AppIcon.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -277,7 +278,7 @@ const modalTitle=computed(()=>({event:selectedRecord.value?.id?'Editar evento':'
 const eventQuickActions=[{key:'rubricas',label:'Rúbricas'},{key:'asignaciones',label:'Asignar evaluadores'},{key:'resultados',label:'Resultados y reportes'}]
 const EmptyState=defineComponent({props:{title:String,text:String},setup(p){return()=>h('div',{class:'empty-state'},[h('span',{class:'empty-icon'},'◇'),h('b',p.title),h('p',p.text)])}})
 const PageHeading=defineComponent({props:{title:String,text:String},setup(p,{slots}){return()=>h('div',{class:'page-heading'},[h('div',[h('span',{class:'eyebrow'},'ESPACIO DE TRABAJO'),h('h1',p.title),h('p',p.text)]),h('div',{class:'heading-actions'},slots.default?.()||[])])}})
-const MetricCard=defineComponent({props:{label:String,value:[String,Number],icon:String},setup(p){return()=>h('article',{class:'metric-card'},[h('span',{class:'metric-icon'},p.icon),h('div',[h('b',p.value),h('small',p.label)])])}})
+const MetricCard=defineComponent({props:{label:String,value:[String,Number],icon:String},setup(p){return()=>h('article',{class:'metric-card'},[h('span',{class:'metric-icon'},[h(AppIcon,{name:p.icon})]),h('div',[h('b',p.value),h('small',p.label)])])}})
 const PublicFooter=defineComponent({setup(){return()=>h('footer',{class:'public-footer'},[h('div',{class:'wrap footer-inner'},[h('span','PEI · Universidad Tecnológica de Xicotepec de Juárez'),h('span','Plataforma de Evaluación de Proyectos Integradores')])])}})
 
 watch(() => [route.fullPath, filters.search], () => { if (privateView.value) load(); else if(!['/','/login','/recuperar','/restablecer'].includes(currentPath.value)) loadPublic() })
