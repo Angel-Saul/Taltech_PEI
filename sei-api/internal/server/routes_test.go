@@ -13,10 +13,12 @@ import (
 	"sei-api/internal/auth"
 	"sei-api/internal/catalogos"
 	"sei-api/internal/config"
+	"sei-api/internal/evaluaciones"
 	"sei-api/internal/eventos"
 	"sei-api/internal/health"
 	"sei-api/internal/httpx"
 	"sei-api/internal/proyectos"
+	"sei-api/internal/rubricas"
 	"sei-api/internal/server"
 	"sei-api/internal/usuarios"
 )
@@ -41,6 +43,8 @@ func TestAllModulesRegister(t *testing.T) {
 			usuarios.NewHandler(usuarios.Service{}, guard, quiet),
 			eventos.NewHandler(eventos.Service{}, guard, quiet),
 			proyectos.NewHandler(proyectos.Service{}, guard, quiet),
+			rubricas.NewHandler(rubricas.Service{}, guard, quiet),
+			evaluaciones.NewHandler(evaluaciones.Service{}, guard, quiet),
 		},
 	})
 
@@ -50,6 +54,8 @@ func TestAllModulesRegister(t *testing.T) {
 		"/api/v1/carreras", "/api/v1/grupos", "/api/v1/usuarios", "/api/v1/roles",
 		"/api/v1/estudiantes", "/api/v1/evaluadores",
 		"/api/v1/proyectos", "/api/v1/proyectos/1", "/api/v1/proyectos/1/evidencias", "/api/v1/evidencias/1/archivo",
+		"/api/v1/eventos/1/rubricas", "/api/v1/rubricas/1", "/api/v1/eventos/1/asignaciones",
+		"/api/v1/mis-evaluaciones", "/api/v1/proyectos/1/evaluaciones", "/api/v1/evaluaciones/1",
 	} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
