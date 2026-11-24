@@ -30,10 +30,10 @@ Si `mysql` no se reconoce, agrega a la variable PATH la carpeta `bin` de MySQL
 ```powershell
 cd $HOME\Documents
 git clone https://github.com/Angel-Saul/Taltech_PEI.git
-cd Taltech_PEI\sei-api
+cd Taltech_PEI\backend
 ```
 
-Todos los comandos siguientes se ejecutan **dentro de `Taltech_PEI\sei-api`**.
+Todos los comandos siguientes se ejecutan **dentro de `Taltech_PEI\backend`**.
 
 ---
 
@@ -195,5 +195,5 @@ openssl rand -base64 48        # secreto para SEI_JWT_SECRET
 go run ./cmd/sei-api
 ```
 
-Más detalles de la API (rutas, permisos, auditoría y ejemplos) en [`sei-api/README.md`](sei-api/README.md)
+Más detalles de la API (rutas, permisos, auditoría y ejemplos) en [`backend/README.md`](backend/README.md)
 y en Swagger (`http://localhost:8080/docs`).

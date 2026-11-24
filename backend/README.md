@@ -25,7 +25,7 @@ Backend en Go que integra **MySQL** (fuente de verdad) y **MongoDB** (auditoría
 Solo para un servidor **sin** la base `pei_db` (por ejemplo, otro equipo del proyecto).
 Si ya tienes `pei_db` en la versión 0004_v4, **no ejecutes estos scripts**.
 
-Ejecuta en este orden, desde `sei-api/` (usa el puerto de tu MySQL; aquí, 40343):
+Ejecuta en este orden, desde `backend/` (usa el puerto de tu MySQL; aquí, 40343):
 
 | Paso | Script | Qué hace |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ También puedes abrir cada `.sql` en Workbench (*File → Open SQL Script*) y ej
 En PowerShell, desde la carpeta del proyecto:
 
 ```powershell
-cd $HOME\Documents\Taltech_PEI\sei-api
+cd $HOME\Documents\Taltech_PEI\backend
 
 # 1. Descargar las dependencias (crea go.sum)
 go mod tidy
@@ -521,7 +521,7 @@ Las pruebas de integración comprueban:
 ## Estructura
 
 ```text
-sei-api/
+backend/
 ├── cmd/sei-api/main.go            # arranque, señales y apagado controlado
 ├── api/                           # openapi.yaml + página de Swagger (incrustados en el binario)
 ├── db/
