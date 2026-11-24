@@ -213,3 +213,43 @@ func TestLoadDotEnvMissingFile(t *testing.T) {
 		t.Fatalf("un archivo inexistente no es error: loaded=%v err=%v", loaded, err)
 	}
 }
+
+func TestMailConfig(t *testing.T) {
+	cfg, err := Load(env(map[string]string{"MYSQL_USER": "u"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Mail.Enabled() || cfg.Mail.FrontendURL != "http://localhost:5173" || cfg.Mail.ResetTTL != time.Hour {
+		t.Errorf("valores por defecto del correo: %+v", cfg.Mail)
+	}
+
+	cfg, err = Load(env(map[string]string{"MYSQL_USER": "u", "SEI_SMTP_HOST": "smtp.utxj.edu.mx",
+		"SEI_SMTP_FROM": "PEI <no-responder@utxj.edu.mx>", "SEI_SMTP_USER": "pei", "SEI_SMTP_PASSWORD": "SmtpSecreta1",
+		"SEI_FRONTEND_URL": "https://pei.utxj.edu.mx/"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.Mail.Enabled() || cfg.Mail.SMTPPort != 587 || cfg.Mail.FrontendURL != "https://pei.utxj.edu.mx" {
+		t.Errorf("SMTP configurado: %+v", cfg.Mail)
+	}
+	if out := fmt.Sprint(cfg.LogValue().Resolve()); strings.Contains(out, "SmtpSecreta1") {
+		t.Errorf("el log expone la contraseña SMTP: %s", out)
+	}
+
+	cases := []struct {
+		vars map[string]string
+		want string
+	}{
+		{map[string]string{"SEI_SMTP_HOST": "smtp.x.mx"}, "SEI_SMTP_FROM"},
+		{map[string]string{"SEI_SMTP_HOST": "smtp.x.mx", "SEI_SMTP_FROM": "a@x.mx", "SEI_SMTP_USER": "a"}, "SEI_SMTP_PASSWORD"},
+		{map[string]string{"SEI_FRONTEND_URL": "localhost:5173"}, "SEI_FRONTEND_URL"},
+		{map[string]string{"SEI_ENV": "production", "SEI_FRONTEND_URL": "http://pei.utxj.edu.mx"}, "SEI_FRONTEND_URL"},
+		{map[string]string{"SEI_RESET_TTL": "5m"}, "SEI_RESET_TTL"},
+	}
+	for _, c := range cases {
+		c.vars["MYSQL_USER"] = "u"
+		if _, err := Load(env(c.vars)); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%v: se esperaba error en %s, se obtuvo %v", c.vars, c.want, err)
+		}
+	}
+}
