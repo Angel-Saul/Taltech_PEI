@@ -13,11 +13,13 @@ import (
 	"sei-api/internal/auth"
 	"sei-api/internal/catalogos"
 	"sei-api/internal/config"
+	"sei-api/internal/enlaces"
 	"sei-api/internal/evaluaciones"
 	"sei-api/internal/eventos"
 	"sei-api/internal/health"
 	"sei-api/internal/httpx"
 	"sei-api/internal/proyectos"
+	"sei-api/internal/resultados"
 	"sei-api/internal/rubricas"
 	"sei-api/internal/server"
 	"sei-api/internal/usuarios"
@@ -45,6 +47,8 @@ func TestAllModulesRegister(t *testing.T) {
 			proyectos.NewHandler(proyectos.Service{}, guard, quiet),
 			rubricas.NewHandler(rubricas.Service{}, guard, quiet),
 			evaluaciones.NewHandler(evaluaciones.Service{}, guard, quiet),
+			enlaces.NewHandler(enlaces.Service{Tokens: tm}, guard, httpx.NewRateLimiter(10), quiet),
+			resultados.NewHandler(resultados.Service{}, guard, quiet),
 		},
 	})
 
@@ -56,6 +60,7 @@ func TestAllModulesRegister(t *testing.T) {
 		"/api/v1/proyectos", "/api/v1/proyectos/1", "/api/v1/proyectos/1/evidencias", "/api/v1/evidencias/1/archivo",
 		"/api/v1/eventos/1/rubricas", "/api/v1/rubricas/1", "/api/v1/eventos/1/asignaciones",
 		"/api/v1/mis-evaluaciones", "/api/v1/proyectos/1/evaluaciones", "/api/v1/evaluaciones/1",
+		"/api/v1/eventos/1/enlaces", "/api/v1/eventos/1/ranking", "/api/v1/eventos/1/estadisticas",
 	} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))

@@ -28,6 +28,7 @@ import (
 	"sei-api/internal/auth"
 	"sei-api/internal/catalogos"
 	"sei-api/internal/config"
+	"sei-api/internal/enlaces"
 	"sei-api/internal/evaluaciones"
 	"sei-api/internal/eventos"
 	"sei-api/internal/health"
@@ -35,13 +36,14 @@ import (
 	"sei-api/internal/platform/mongodb"
 	"sei-api/internal/platform/mysqldb"
 	"sei-api/internal/proyectos"
+	"sei-api/internal/resultados"
 	"sei-api/internal/rubricas"
 	"sei-api/internal/server"
 	"sei-api/internal/usuarios"
 )
 
 // version se puede fijar al compilar: go build -ldflags "-X main.version=0.3.0"
-var version = "0.6.0-dev"
+var version = "0.7.0-dev"
 
 func main() {
 	if err := run(os.Args[1:], os.Stdout); err != nil {
@@ -188,6 +190,9 @@ func serve(ctx context.Context, cfg config.Config, db *sql.DB, mongo *mongodb.Cl
 		}, guard, log),
 		rubricas.NewHandler(rubricas.Service{DB: db}, guard, log),
 		evaluaciones.NewHandler(evaluaciones.Service{DB: db}, guard, log),
+		enlaces.NewHandler(enlaces.Service{DB: db, Tokens: tokens, Loc: cfg.Location}, guard,
+			httpx.NewRateLimiter(cfg.Auth.LoginRatePerMinute), log),
+		resultados.NewHandler(resultados.Service{DB: db}, guard, log),
 	}
 	handler := server.NewRouter(server.Deps{Config: cfg, Log: log, Health: hs, Modules: modules})
 	srv := server.New(cfg, handler, log)
