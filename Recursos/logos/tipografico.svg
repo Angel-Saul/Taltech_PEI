@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 140" width="464" height="280" role="img" aria-labelledby="t">
+  <title id="t">PEI — logotipo tipográfico</title>
+  <g transform="translate(20 20)">
+    <path fill-rule="evenodd" fill="#12325A" d="M0 0H46A32 32 0 0 1 46 64H24V100H0Z M24 20H45A12 12 0 0 1 45 44H24Z"/>
+    <path fill="#12325A" d="M88 0H154V20H112V80H154V100H88Z"/>
+    <rect x="116" y="40" width="34" height="20" fill="#2561A7"/>
+    <rect x="168" y="0" width="24" height="100" fill="#12325A"/>
+  </g>
+</svg>
