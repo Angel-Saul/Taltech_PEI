@@ -1,12 +1,13 @@
 openapi: 3.0.3
 info:
   title: sei-api · Plataforma de Evaluación de Integradoras (PEI)
-  version: 0.5.0
+  version: 0.6.0
   description: |
     API REST del proyecto PEI (UTXJ). Integra MySQL (datos oficiales) y MongoDB (auditoría).
 
-    **Estado:** fase 3.6. Infraestructura, autenticación, auditoría, catálogos, eventos, convocatorias,
-    proyectos, evidencias y preselección (RN-02). Rúbricas, evaluaciones y resultados se agregarán después.
+    **Estado:** fase 3.7. Infraestructura, autenticación, auditoría, catálogos, eventos, convocatorias,
+    proyectos, evidencias, preselección (RN-02), rúbricas (RN-06), asignación de evaluadores y
+    evaluaciones con puntaje final. Resultados y reportes se agregarán en la fase 3.8.
 
     **Autenticación:** `POST /api/v1/auth/login` devuelve un `access_token` (JWT HS256, 1 hora)
     y un `refresh_token` (7 días, de un solo uso: cada renovación entrega uno nuevo).
@@ -32,6 +33,17 @@ tags:
     description: Eventos y convocatorias. Consulta pública; cambios con eventos.gestionar.
   - name: Proyectos
     description: Proyectos, integrantes, ODS, evidencias y preselección automática (RN-02).
+  - name: Rúbricas
+    description: |
+      Rúbricas por evento y fase (preseleccion o final). Ciclo borrador → publicada → bloqueada
+      (se bloquea sola con la primera evaluación). Las ponderaciones deben sumar 100 (RN-06).
+      Lectura con rubricas.gestionar (también borradores) o evaluaciones.capturar; cambios con rubricas.gestionar.
+  - name: Evaluaciones
+    description: |
+      Asignación de evaluadores (evaluadores.asignar) y captura de evaluaciones (evaluaciones.capturar),
+      solo sobre lo asignado. La fase final es solo para proyectos preseleccionados (RN-02). Al completar
+      una evaluación final, el proyecto pasa a evaluado y su puntaje_final es el promedio de sus
+      evaluaciones finales completadas.
 
 paths:
   /health:
@@ -903,6 +915,223 @@ paths:
         "204": { description: Sin contenido }
         "4XX": { $ref: "#/components/responses/Error" }
 
+  /api/v1/eventos/{id}/rubricas:
+    get:
+      tags: [Rúbricas]
+      summary: Rúbricas del evento
+      description: "Permiso: rubricas.gestionar (ve borradores) o evaluaciones.capturar (solo publicadas y bloqueadas)."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/RubricaList" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Rúbricas]
+      summary: Crear rúbrica en borrador
+      description: "Permiso: rubricas.gestionar; evento en borrador o en curso; una por fase (409 si ya existe)."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RubricaCreate" }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Rubrica" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/rubricas/{id}:
+    get:
+      tags: [Rúbricas]
+      summary: Detalle con criterios y niveles
+      description: "Permiso: rubricas.gestionar o evaluaciones.capturar (los borradores dan 404 sin rubricas.gestionar)."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Rubrica" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Rúbricas]
+      summary: Cambiar nombre o descripción
+      description: "Permiso: rubricas.gestionar; no en rúbricas bloqueadas."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { nombre: { type: string }, descripcion: { type: string } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Rubrica" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Rúbricas]
+      summary: Eliminar rúbrica sin evaluaciones
+      description: "Permiso: rubricas.gestionar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "204": { description: Sin contenido }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/rubricas/{id}/criterios:
+    put:
+      tags: [Rúbricas]
+      summary: Reemplazar criterios y niveles
+      description: "Permiso: rubricas.gestionar; solo en borrador. El orden es el de la lista."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [criterios], properties: { criterios: { type: array, items: { $ref: "#/components/schemas/CriterioInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Rubrica" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/rubricas/{id}/publicar:
+    post:
+      tags: [Rúbricas]
+      summary: Publicar (borrador → publicada)
+      description: "Permiso: rubricas.gestionar. 409 con detalles.pendientes si la suma no es 100 o faltan criterios."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Rubrica" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/rubricas/{id}/despublicar:
+    post:
+      tags: [Rúbricas]
+      summary: Regresar a borrador
+      description: "Permiso: rubricas.gestionar; solo si aún no tiene evaluaciones."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Rubrica" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/eventos/{id}/asignaciones:
+    get:
+      tags: [Evaluaciones]
+      summary: Evaluadores asignados al evento
+      description: "Permiso: evaluadores.asignar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AsignacionList" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Evaluaciones]
+      summary: Asignar evaluador al evento o a un proyecto
+      description: "Permiso: evaluadores.asignar. Sin proyecto_id cubre todo el evento. El evaluador necesita evaluaciones.capturar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AsignacionInput" }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Asignacion" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/asignaciones/{id}:
+    delete:
+      tags: [Evaluaciones]
+      summary: Quitar asignación
+      description: "Permiso: evaluadores.asignar; 409 si el evaluador ya evaluó con ella."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "204": { description: Sin contenido }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/mis-evaluaciones:
+    get:
+      tags: [Evaluaciones]
+      summary: Proyectos asignados al evaluador, con sus evaluaciones (Manual 9.1)
+      description: "Permiso: evaluaciones.capturar."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: evento_id, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: estatus, in: query, schema: { type: string, enum: [registrado, preseleccionado, evaluado, descartado] } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/proyectos/{id}/evaluaciones:
+    get:
+      tags: [Evaluaciones]
+      summary: Evaluaciones del proyecto
+      description: "Permiso: proyectos.ver_todos (todas) o evaluaciones.capturar (solo las propias, con el proyecto asignado)."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Object" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Evaluaciones]
+      summary: Iniciar o retomar la evaluación propia
+      description: "Permiso: evaluaciones.capturar y estar asignado. Evento en curso y rúbrica publicada de la fase."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { fase: { type: string, enum: [preseleccion, final], default: final } } }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Evaluacion" } } } }
+        "200": { description: "Ya existía: se retoma", content: { application/json: { schema: { $ref: "#/components/schemas/Evaluacion" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/evaluaciones/{id}:
+    get:
+      tags: [Evaluaciones]
+      summary: Detalle de una evaluación
+      description: "Permiso: proyectos.ver_todos o ser su evaluador."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Evaluacion" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/evaluaciones/{id}/detalles:
+    put:
+      tags: [Evaluaciones]
+      summary: Calificar criterios (se puede por partes)
+      description: "Permiso: evaluaciones.capturar; solo su evaluador y en_proceso. Los puntajes los calculan los triggers."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CapturaInput" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Evaluacion" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/evaluaciones/{id}/completar:
+    post:
+      tags: [Evaluaciones]
+      summary: Completar la evaluación
+      description: "Permiso: evaluaciones.capturar; 409 con detalles.faltan si quedan criterios. En fase final actualiza puntaje_final (promedio) y estatus evaluado."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Evaluacion" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+
 components:
   parameters:
     ID: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
@@ -946,6 +1175,131 @@ components:
           schema: { $ref: "#/components/schemas/Session" }
   schemas:
     Object: { type: object, additionalProperties: true }
+    NivelInput:
+      type: object
+      required: [nivel, descripcion, porcentaje]
+      properties:
+        nivel: { type: string, example: Excelente }
+        descripcion: { type: string }
+        porcentaje: { type: number, minimum: 0, maximum: 100, description: "% de la ponderación que otorga; dos decimales" }
+    CriterioInput:
+      type: object
+      required: [nombre, ponderacion, niveles]
+      properties:
+        nombre: { type: string }
+        descripcion: { type: string }
+        ponderacion: { type: number, exclusiveMinimum: true, minimum: 0, maximum: 100, description: "Dos decimales; todas deben sumar 100 para publicar" }
+        niveles: { type: array, minItems: 2, maxItems: 10, items: { $ref: "#/components/schemas/NivelInput" } }
+    RubricaCreate:
+      type: object
+      required: [nombre]
+      properties:
+        fase: { type: string, enum: [preseleccion, final], default: final }
+        nombre: { type: string }
+        descripcion: { type: string }
+        criterios: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/CriterioInput" } }
+    Rubrica:
+      type: object
+      properties:
+        id: { type: integer }
+        evento_id: { type: integer }
+        fase: { type: string, enum: [preseleccion, final] }
+        nombre: { type: string }
+        descripcion: { type: string, nullable: true }
+        estado: { type: string, enum: [borrador, publicada, bloqueada] }
+        total_ponderacion: { type: number, example: 100 }
+        suma_ponderacion: { type: number }
+        lista_para_publicar: { type: boolean }
+        pendientes: { type: array, items: { type: string }, description: "Solo en borrador: lo que falta para publicar" }
+        evaluaciones: { type: integer }
+        criterios:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              orden: { type: integer }
+              nombre: { type: string }
+              descripcion: { type: string, nullable: true }
+              ponderacion: { type: number }
+              niveles:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer }
+                    nivel: { type: string }
+                    descripcion: { type: string }
+                    porcentaje: { type: number }
+                    puntaje: { type: number, description: "ponderación × porcentaje / 100" }
+    RubricaList: { type: object, properties: { items: { type: array, items: { $ref: "#/components/schemas/Rubrica" } } } }
+    AsignacionInput:
+      type: object
+      required: [evaluador_id]
+      properties:
+        evaluador_id: { type: integer }
+        proyecto_id: { type: integer, nullable: true, description: "null o ausente = todo el evento" }
+    Asignacion:
+      type: object
+      properties:
+        id: { type: integer }
+        evento_id: { type: integer }
+        evaluador_id: { type: integer }
+        evaluador: { type: string }
+        email: { type: string }
+        tipo: { type: string, enum: [interno, externo], nullable: true }
+        alcance: { type: string, enum: [evento, proyecto] }
+        proyecto_id: { type: integer, nullable: true }
+        proyecto: { type: string, nullable: true }
+        asignado_por: { type: integer, nullable: true }
+        asignado_en: { type: string, format: date-time }
+        evaluaciones: { type: integer }
+    AsignacionList: { type: object, properties: { items: { type: array, items: { $ref: "#/components/schemas/Asignacion" } } } }
+    CapturaInput:
+      type: object
+      properties:
+        detalles:
+          type: array
+          items:
+            type: object
+            required: [criterio_id, nivel_id]
+            properties:
+              criterio_id: { type: integer }
+              nivel_id: { type: integer }
+              observacion: { type: string }
+        observaciones: { type: string, description: "Comentario general; vacío lo borra" }
+    Evaluacion:
+      type: object
+      properties:
+        id: { type: integer }
+        proyecto_id: { type: integer }
+        proyecto: { type: string }
+        evento_id: { type: integer }
+        evaluador_id: { type: integer }
+        evaluador: { type: string }
+        rubrica_id: { type: integer }
+        fase: { type: string, enum: [preseleccion, final] }
+        estado: { type: string, enum: [en_proceso, completada] }
+        puntaje_obtenido: { type: number }
+        observaciones: { type: string, nullable: true }
+        fecha_evaluacion: { type: string, format: date-time }
+        fecha_completada: { type: string, format: date-time, nullable: true }
+        criterios_total: { type: integer }
+        criterios_calificados: { type: integer }
+        detalles:
+          type: array
+          items:
+            type: object
+            properties:
+              criterio_id: { type: integer }
+              criterio: { type: string }
+              orden: { type: integer }
+              ponderacion: { type: number }
+              nivel_id: { type: integer }
+              nivel: { type: string }
+              porcentaje: { type: number }
+              puntaje: { type: number }
+              observacion: { type: string, nullable: true }
     EventoInput:
       type: object
       properties:

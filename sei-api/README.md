@@ -3,10 +3,11 @@
 API REST de **PEI (Plataforma de Evaluación de Integradoras)**, UTXJ.
 Backend en Go que integra **MySQL** (fuente de verdad) y **MongoDB** (auditoría).
 
-> **Estado: fase 3.5.** Infraestructura (configuración, conexiones, errores, `/health`,
-> apagado controlado), **autenticación con permisos RBAC**, **auditoría en MongoDB** y
-> **catálogos** (usuarios, roles, estudiantes, evaluadores, carreras, grupos y ODS). Los módulos de negocio
-> (usuarios, eventos, proyectos, rúbricas, evaluaciones) se agregarán bajo `/api/v1`.
+> **Estado: fase 3.7.** Infraestructura (configuración, conexiones, errores, `/health`,
+> apagado controlado), **autenticación con permisos RBAC**, **auditoría en MongoDB**, **catálogos**
+> (usuarios, roles, estudiantes, evaluadores, carreras, grupos y ODS), **eventos, proyectos, evidencias y
+> preselección**, y **rúbricas, asignación de evaluadores y evaluaciones** con puntaje final.
+> Faltan resultados y reportes (fase 3.8).
 
 ---
 
@@ -285,7 +286,7 @@ $nuevo.password_temporal     # entrégasela al estudiante: no se vuelve a mostra
   pasan a *descartado* con la lista de motivos. Con `?simular=true` solo informa. Si el registro sigue
   abierto, la respuesta lo advierte.
 - El coordinador puede corregir el estatus a mano; para preseleccionar se exigen los mismos requisitos.
-  *Evaluado* solo lo asignará el módulo de evaluaciones.
+  *Evaluado* solo lo asigna el módulo de evaluaciones.
 
 ```powershell
 # Subir una evidencia (PowerShell 7+)
@@ -293,6 +294,55 @@ Invoke-RestMethod -Method Post "$api/proyectos/1/evidencias" -Headers $h -Form @
 
 # Simular la preselección del evento 1
 Invoke-RestMethod -Method Post "$api/eventos/1/preseleccion?simular=true" -Headers $h
+```
+
+## Rúbricas y evaluaciones
+
+| Rutas | Quién | Notas |
+| --- | --- | --- |
+| `GET /api/v1/eventos/{id}/rubricas`, `GET /rubricas/{id}` | `rubricas.gestionar` o `evaluaciones.capturar` | Sin `rubricas.gestionar` no se ven los borradores |
+| `POST /eventos/{id}/rubricas`, `PATCH /rubricas/{id}`, `PUT /rubricas/{id}/criterios`, `DELETE /rubricas/{id}` | `rubricas.gestionar` | Criterios y niveles se envían completos; el orden es el de la lista |
+| `POST /rubricas/{id}/publicar`, `POST /rubricas/{id}/despublicar` | `rubricas.gestionar` | Publicar exige que las ponderaciones sumen 100 |
+| `GET/POST /eventos/{id}/asignaciones`, `DELETE /asignaciones/{id}` | `evaluadores.asignar` | Sin `proyecto_id` la asignación cubre todo el evento |
+| `GET /mis-evaluaciones` | `evaluaciones.capturar` | Proyectos asignados al evaluador con el estado de sus evaluaciones. Filtros `evento_id`, `estatus` |
+| `POST /proyectos/{id}/evaluaciones` | `evaluaciones.capturar` | Inicia (201) o retoma (200) la evaluación propia; `fase` por defecto `final` |
+| `PUT /evaluaciones/{id}/detalles`, `POST /evaluaciones/{id}/completar` | `evaluaciones.capturar` | Solo el evaluador de esa evaluación |
+| `GET /proyectos/{id}/evaluaciones`, `GET /evaluaciones/{id}` | `proyectos.ver_todos` (todas) o `evaluaciones.capturar` (las propias) | |
+
+**Reglas aplicadas:**
+
+- Una rúbrica por evento y fase (`preseleccion` o `final`). Ciclo **borrador → publicada → bloqueada**:
+  en borrador se editan criterios y niveles; publicada ya no (lo impiden también los triggers) y puede
+  regresar a borrador mientras no tenga evaluaciones; la primera evaluación la **bloquea** para siempre
+  (trigger `trg_evaluaciones_ai`).
+- Cada criterio tiene ponderación mayor que 0 y hasta 100, con dos decimales, y de 2 a 10 niveles con su
+  porcentaje (0 a 100). Para publicar, las ponderaciones deben sumar **exactamente 100** (RN-06); si no, la
+  respuesta da 409 con `detalles.pendientes`. La vista de un borrador incluye `lista_para_publicar` y
+  `pendientes`. Las sumas se hacen en centésimas enteras para evitar errores de redondeo.
+- Las rúbricas se crean y modifican con el evento en borrador o en curso; las evaluaciones se capturan solo
+  con el evento **en curso**.
+- El evaluador asignado debe ser un usuario activo con `evaluaciones.capturar`. No se repite una
+  asignación, ni se asigna a un proyecto a quien ya cubre todo el evento. No se quita una asignación con la
+  que el evaluador ya evaluó.
+- **Solo el evaluador asignado evalúa**, y solo él modifica su evaluación. Un evaluador sin asignación
+  recibe 404 (no se revela el proyecto).
+- La **fase final solo admite proyectos preseleccionados** (RN-02, decisión D3; también *evaluado*, para
+  que los demás evaluadores puedan terminar). La fase de preselección admite proyectos *registrados* o
+  *preseleccionados* y no cambia su estatus ni su puntaje.
+- La captura se puede hacer por partes. Los triggers calculan `puntaje_criterio`
+  (ponderación × porcentaje / 100) y `puntaje_obtenido`. Para completar se deben calificar todos los
+  criterios (409 con `detalles.faltan`). Completada, la evaluación ya no cambia.
+- **Puntaje final:** al completar una evaluación final, el proyecto pasa a *evaluado* y su `puntaje_final`
+  es el **promedio** de sus evaluaciones finales completadas (dos decimales, redondeo hacia arriba en la
+  mitad). Queda en la auditoría como acción `calificar` del proyecto.
+
+```powershell
+# Evaluador: proyectos asignados, iniciar, calificar y completar
+$e = Invoke-RestMethod "$api/mis-evaluaciones?evento_id=1" -Headers $h
+$ev = Invoke-RestMethod -Method Post "$api/proyectos/1/evaluaciones" -Headers $h -ContentType "application/json" -Body '{"fase":"final"}'
+$body = @{ detalles = @(@{ criterio_id = 1; nivel_id = 4 }) } | ConvertTo-Json -Depth 4
+Invoke-RestMethod -Method Put "$api/evaluaciones/$($ev.id)/detalles" -Headers $h -ContentType "application/json" -Body $body
+Invoke-RestMethod -Method Post "$api/evaluaciones/$($ev.id)/completar" -Headers $h
 ```
 
 ## Auditoría (RN-05)
@@ -357,7 +407,7 @@ Las pruebas de infraestructura no modifican datos: lo que escriben ocurre en tra
 que se revierten. Las de autenticación usan los usuarios de demostración y dejan el rastro
 normal de uso: sesiones en `tokens_refresh` (revocadas al terminar) y eventos en `bitacora`.
 Las de auditoría publican en MongoDB los eventos pendientes, igual que lo haría el servidor.
-Las de catálogos, eventos y proyectos crean registros de prueba con un sufijo aleatorio y **los borran al terminar**
+Las de catálogos, eventos, proyectos y evaluaciones crean registros de prueba con un sufijo aleatorio y **los borran al terminar**
 (aunque fallen); solo quedan sus eventos de auditoría.
 
 Las pruebas de integración comprueban:
@@ -382,6 +432,11 @@ Las pruebas de integración comprueban:
   y ODS, estudiante repetido, subida y descarga de evidencias (tipo, tamaño y duplicados), visibilidad para
   un docente sin asignación, preselección simulada y aplicada, borrado lógico y su historial. Las
   evidencias de esta prueba van a una carpeta temporal, no a `uploads/`.
+- El flujo de rúbricas y evaluaciones: rúbrica en borrador con suma incompleta, corrección, publicación,
+  regreso a borrador y bloqueo con la primera evaluación; asignaciones al evento y a un proyecto (repetidas,
+  redundantes y a un estudiante); visibilidad para el evaluador; RN-02 en la fase final; captura por partes,
+  niveles de otro criterio, criterios pendientes, evaluación de otro docente; puntaje final como promedio
+  de dos evaluaciones (90 y 70 → 80) y su auditoría.
 
 ## Estructura
 
@@ -403,6 +458,8 @@ sei-api/
     ├── usuarios/                  # usuarios, roles, estudiantes y evaluadores
     ├── eventos/                   # eventos, estado visible y convocatorias
     ├── proyectos/                 # proyectos, integrantes, ODS, evidencias y preselección (RN-02)
+    ├── rubricas/                  # rúbricas, criterios y niveles; publicación (RN-06)
+    ├── evaluaciones/              # asignación de evaluadores, captura y puntaje final
     ├── validate/                  # validación por campo (errores 422 con detalle)
     ├── health/                    # comprobaciones de estado
     ├── platform/
