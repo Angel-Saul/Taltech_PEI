@@ -104,7 +104,7 @@ $b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create
 ```
 
 - Si una contraseña tiene `#` o espacios, escríbela entre comillas: `MYSQL_PASSWORD="ab#c d"`.
-- Deja `SEI_CORS_ORIGINS=http://localhost:5173`: es la dirección donde correrá el frontend.
+- Deja `SEI_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173`: son las direcciones locales permitidas para el frontend.
 - La recuperación de contraseña por correo es opcional. Sin `SEI_SMTP_HOST`, en desarrollo el enlace aparece en la terminal del servidor.
 
 ---
