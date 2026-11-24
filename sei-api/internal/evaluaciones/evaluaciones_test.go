@@ -124,6 +124,9 @@ func TestPermissions(t *testing.T) {
 		{"capturar vacío", "PUT", "/api/v1/evaluaciones/1/detalles", docente, `{"detalles":[]}`, 422},
 		{"capturar campo desconocido", "PUT", "/api/v1/evaluaciones/1/detalles", docente, `{"puntaje_obtenido":100}`, 400},
 		{"completar como coordinador", "POST", "/api/v1/evaluaciones/1/completar", coord, "", 403},
+		{"reabrir como estudiante", "POST", "/api/v1/evaluaciones/1/reabrir", estudiante, `{"motivo":"Corrección"}`, 403},
+		{"reabrir sin motivo", "POST", "/api/v1/evaluaciones/1/reabrir", docente, `{"motivo":""}`, 422},
+		{"reabrir con motivo corto (coordinador)", "POST", "/api/v1/evaluaciones/1/reabrir", coord, `{"motivo":"x"}`, 422},
 		{"id no numérico", "GET", "/api/v1/evaluaciones/abc", docente, "", 404},
 	}
 	for _, c := range cases {

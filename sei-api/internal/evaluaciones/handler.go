@@ -30,6 +30,7 @@ func NewHandler(svc Service, guard *auth.Guard, log *slog.Logger) *Handler {
 // Register registra las rutas.
 //   - Asignaciones: evaluadores.asignar (coordinador y administrador, Manual 12.3).
 //   - Captura: evaluaciones.capturar, y solo sobre lo asignado al propio evaluador (Manual 9).
+//   - Reabrir una completada: su evaluador (evaluaciones.capturar) o el coordinador (evaluadores.asignar).
 //   - Consulta de evaluaciones de un proyecto: proyectos.ver_todos (todas) o
 //     evaluaciones.capturar (solo las propias).
 func (h *Handler) Register(mux *http.ServeMux) {
@@ -52,6 +53,8 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.Handle("GET /api/v1/evaluaciones/{id}", read(h.get))
 	mux.Handle("PUT /api/v1/evaluaciones/{id}/detalles", capture(h.capturar))
 	mux.Handle("POST /api/v1/evaluaciones/{id}/completar", capture(h.completar))
+	mux.Handle("POST /api/v1/evaluaciones/{id}/reabrir",
+		with(h.reabrir, h.guard.RequireAny, auth.PermEvaluacionesCapturar, auth.PermEvaluadoresAsignar))
 }
 
 func (h *Handler) fail(w http.ResponseWriter, r *http.Request, err error) {
@@ -224,6 +227,26 @@ func (h *Handler) completar(w http.ResponseWriter, r *http.Request) {
 	}
 	p, _ := auth.PrincipalFrom(r.Context())
 	out, err := h.svc.Completar(r.Context(), p, id, httpx.AuditMeta(r))
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, out)
+}
+
+func (h *Handler) reabrir(w http.ResponseWriter, r *http.Request) {
+	id, err := httpx.PathID(r, "id")
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	var in ReabrirInput
+	if err := httpx.DecodeJSON(w, r, &in, maxBody); err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	p, _ := auth.PrincipalFrom(r.Context())
+	out, err := h.svc.Reabrir(r.Context(), p, id, in, httpx.AuditMeta(r))
 	if err != nil {
 		h.fail(w, r, err)
 		return

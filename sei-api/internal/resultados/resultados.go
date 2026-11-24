@@ -348,6 +348,14 @@ func (s Service) Publish(ctx context.Context, p auth.Principal, eventoID int64, 
 		if abiertas > 0 {
 			return apperr.BusinessRule(fmt.Sprintf("Hay %d evaluación(es) final(es) en proceso: complétalas antes de publicar.", abiertas))
 		}
+		var noEvaluados int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM resultados r JOIN proyectos p ON p.id = r.proyecto_id
+			WHERE r.evento_id = ? AND (p.estatus <> 'evaluado' OR p.eliminado_en IS NOT NULL)`, eventoID).Scan(&noEvaluados); err != nil {
+			return err
+		}
+		if noEvaluados > 0 {
+			return apperr.BusinessRule(fmt.Sprintf("%d proyecto(s) del borrador ya no están evaluados (se reabrió su evaluación): corrige el borrador.", noEvaluados))
+		}
 		if _, err := tx.ExecContext(ctx, `UPDATE resultados SET publicado_en = UTC_TIMESTAMP() WHERE evento_id = ?`, eventoID); err != nil {
 			return err
 		}

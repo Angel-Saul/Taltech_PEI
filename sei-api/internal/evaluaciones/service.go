@@ -681,23 +681,98 @@ func (s Service) recalcular(ctx context.Context, tx *sql.Tx, p auth.Principal, m
 		return err
 	}
 	prom := Promedio(puntajes)
-	if prom == nil {
-		return nil
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE proyectos SET puntaje_final = ?, estatus = 'evaluado' WHERE id = ?`, *prom, proyectoID); err != nil {
-		return err
-	}
 	before := map[string]any{"estatus": estatus, "puntaje_final": nil}
 	if pf.Valid {
 		before["puntaje_final"] = pf.Float64
 	}
+	action, after := "calificar", map[string]any{}
+	if prom == nil {
+		// Ya no queda ninguna evaluación final completada (se reabrió la única): el proyecto
+		// vuelve a preseleccionado y sin puntaje, hasta que se complete de nuevo.
+		if estatus != proyectos.StEvaluado {
+			return nil
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE proyectos SET puntaje_final = NULL, estatus = 'preseleccionado' WHERE id = ?`, proyectoID); err != nil {
+			return err
+		}
+		action = "descalificar"
+		after = map[string]any{"estatus": proyectos.StPreseleccionado, "puntaje_final": nil, "evaluaciones_promediadas": 0}
+	} else {
+		if _, err := tx.ExecContext(ctx, `UPDATE proyectos SET puntaje_final = ?, estatus = 'evaluado' WHERE id = ?`, *prom, proyectoID); err != nil {
+			return err
+		}
+		after = map[string]any{"estatus": proyectos.StEvaluado, "puntaje_final": *prom, "evaluaciones_promediadas": len(puntajes)}
+	}
 	_, err = audit.Insert(ctx, tx, audit.Event{
-		Category: audit.CatProyecto, Action: "calificar", Entity: "proyectos", EntityID: audit.Int64(proyectoID),
+		Category: audit.CatProyecto, Action: action, Entity: "proyectos", EntityID: audit.Int64(proyectoID),
 		Actor: p.Actor(), Meta: meta, Extra: map[string]any{"evento_id": eventoID, "proyecto_id": proyectoID},
-		Before: before,
-		After:  map[string]any{"estatus": proyectos.StEvaluado, "puntaje_final": *prom, "evaluaciones_promediadas": len(puntajes)},
+		Before: before, After: after,
 	})
 	return err
+}
+
+// ReabrirInput explica por qué se reabre una evaluación (queda en la auditoría).
+type ReabrirInput struct {
+	Motivo string `json:"motivo"`
+}
+
+// Reabrir regresa una evaluación completada a en_proceso para corregirla. Lo puede hacer su
+// evaluador o quien asigna evaluadores (coordinador). No se permite con los resultados del
+// evento publicados. Si es de la fase final, el puntaje del proyecto se recalcula sin ella.
+func (s Service) Reabrir(ctx context.Context, p auth.Principal, id int64, in ReabrirInput, meta audit.Meta) (*Evaluacion, error) {
+	v := validate.New()
+	motivo := v.Text("motivo", in.Motivo, true, 5, 500)
+	if err := v.Err(); err != nil {
+		return nil, err
+	}
+	var out *Evaluacion
+	err := mysqldb.WithTx(ctx, s.DB, func(tx *sql.Tx) error {
+		before, err := s.load(ctx, tx, id, true)
+		if err != nil {
+			return err
+		}
+		propia := before.EvaluadorID == p.UserID
+		if !propia && !p.Grants.Has(auth.PermEvaluadoresAsignar) {
+			if canRead(before, p) {
+				return apperr.Forbidden("Solo su evaluador o el coordinador pueden reabrir esta evaluación.")
+			}
+			return apperr.NotFound("La evaluación no existe.")
+		}
+		if before.Estado != EstCompletada {
+			return apperr.BusinessRule("La evaluación no está completada.")
+		}
+		estado, err := eventoEstado(ctx, tx, before.EventoID, true)
+		if err != nil {
+			return err
+		}
+		if err := requireEventoEnCurso(estado); err != nil {
+			return err
+		}
+		var publicados int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM resultados WHERE evento_id = ? AND publicado_en IS NOT NULL`,
+			before.EventoID).Scan(&publicados); err != nil {
+			return err
+		}
+		if publicados > 0 {
+			return apperr.BusinessRule("Los resultados del evento ya están publicados: despublícalos antes de reabrir una evaluación.")
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE evaluaciones SET estado = 'en_proceso' WHERE id = ?`, id); err != nil {
+			return err
+		}
+		if out, err = s.load(ctx, tx, id, false); err != nil {
+			return err
+		}
+		if err := recordEvaluacion(ctx, tx, p, meta, "reabrir", out,
+			map[string]any{"estado": before.Estado, "puntaje_obtenido": before.PuntajeObtenido},
+			map[string]any{"estado": out.Estado, "motivo": motivo}); err != nil {
+			return err
+		}
+		if out.Fase == rubricas.FaseFinal {
+			return s.recalcular(ctx, tx, p, meta, out.ProyectoID, out.RubricaID)
+		}
+		return nil
+	})
+	return out, err
 }
 
 // ---------------------------------------------------------------- Auditoría
