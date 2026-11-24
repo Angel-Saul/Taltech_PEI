@@ -33,9 +33,11 @@ import (
 	"sei-api/internal/eventos"
 	"sei-api/internal/health"
 	"sei-api/internal/httpx"
+	"sei-api/internal/platform/mail"
 	"sei-api/internal/platform/mongodb"
 	"sei-api/internal/platform/mysqldb"
 	"sei-api/internal/proyectos"
+	"sei-api/internal/recuperacion"
 	"sei-api/internal/resultados"
 	"sei-api/internal/rubricas"
 	"sei-api/internal/server"
@@ -43,7 +45,7 @@ import (
 )
 
 // version se puede fijar al compilar: go build -ldflags "-X main.version=0.3.0"
-var version = "0.7.0-dev"
+var version = "0.8.0-dev"
 
 func main() {
 	if err := run(os.Args[1:], os.Stdout); err != nil {
@@ -193,6 +195,10 @@ func serve(ctx context.Context, cfg config.Config, db *sql.DB, mongo *mongodb.Cl
 		enlaces.NewHandler(enlaces.Service{DB: db, Tokens: tokens, Loc: cfg.Location}, guard,
 			httpx.NewRateLimiter(cfg.Auth.LoginRatePerMinute), log),
 		resultados.NewHandler(resultados.Service{DB: db}, guard, log),
+		recuperacion.NewHandler(recuperacion.Service{
+			DB: db, Hasher: hasher, Mailer: newMailer(cfg, log),
+			FrontendURL: cfg.Mail.FrontendURL, TTL: cfg.Mail.ResetTTL, Log: log,
+		}, httpx.NewRateLimiter(cfg.Auth.LoginRatePerMinute), log),
 	}
 	handler := server.NewRouter(server.Deps{Config: cfg, Log: log, Health: hs, Modules: modules})
 	srv := server.New(cfg, handler, log)
@@ -240,6 +246,24 @@ func auditReplay(ctx context.Context, db *sql.DB, mongo *mongodb.Client, out io.
 	fmt.Fprintf(out, "Listo: %d eventos revisados; %s pasó de %d a %d documentos (sin duplicados).\n",
 		n, mongodb.AuditCollection, before, after)
 	return nil
+}
+
+// newMailer elige cómo enviar correos: SMTP si está configurado; si no, en desarrollo se
+// escriben en el log y en producción la recuperación por correo queda desactivada (nil).
+func newMailer(cfg config.Config, log *slog.Logger) mail.Sender {
+	switch {
+	case cfg.Mail.Enabled():
+		return mail.NewSMTP(mail.SMTPConfig{
+			Host: cfg.Mail.SMTPHost, Port: cfg.Mail.SMTPPort,
+			User: cfg.Mail.SMTPUser, Password: cfg.Mail.SMTPPassword, From: cfg.Mail.From,
+		})
+	case cfg.IsProduction():
+		log.Warn("sin SEI_SMTP_HOST: la recuperación de contraseña por correo está desactivada")
+		return nil
+	default:
+		log.Warn("sin SEI_SMTP_HOST: los correos de recuperación se escriben en este log (solo desarrollo)")
+		return mail.LogSender{Log: log}
+	}
 }
 
 func newLogger(cfg config.Config, out io.Writer) *slog.Logger {

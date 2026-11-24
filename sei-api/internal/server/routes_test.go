@@ -19,6 +19,7 @@ import (
 	"sei-api/internal/health"
 	"sei-api/internal/httpx"
 	"sei-api/internal/proyectos"
+	"sei-api/internal/recuperacion"
 	"sei-api/internal/resultados"
 	"sei-api/internal/rubricas"
 	"sei-api/internal/server"
@@ -49,6 +50,7 @@ func TestAllModulesRegister(t *testing.T) {
 			evaluaciones.NewHandler(evaluaciones.Service{}, guard, quiet),
 			enlaces.NewHandler(enlaces.Service{Tokens: tm}, guard, httpx.NewRateLimiter(10), quiet),
 			resultados.NewHandler(resultados.Service{}, guard, quiet),
+			recuperacion.NewHandler(recuperacion.Service{}, httpx.NewRateLimiter(10), quiet),
 		},
 	})
 
