@@ -1,4 +1,4 @@
-# 🎓 PEI – Plataforma de Evaluación de Proyectos Integradores
+# 🎓 PEI – Plataforma de Evaluación de Integradoras
 
 <p align="center">
   <strong>Universidad Tecnológica de Xicotepec de Juárez</strong>
