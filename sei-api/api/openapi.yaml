@@ -1,14 +1,14 @@
 openapi: 3.0.3
 info:
   title: sei-api · Plataforma de Evaluación de Integradoras (PEI)
-  version: 0.7.0
+  version: 0.8.0
   description: |
     API REST del proyecto PEI (UTXJ). Integra MySQL (datos oficiales) y MongoDB (auditoría).
 
     **Estado:** fase 3.8. Infraestructura, autenticación, auditoría, catálogos, eventos, convocatorias,
     proyectos, evidencias, preselección (RN-02), rúbricas (RN-06), asignación de evaluadores,
-    evaluaciones con puntaje final, acceso del evaluador por enlace o QR, ranking, publicación de
-    resultados y estadísticas por carrera y por ODS.
+    evaluaciones con puntaje final (y su reapertura), acceso del evaluador por enlace o QR, ranking,
+    publicación de resultados, estadísticas por carrera y por ODS, y recuperación de contraseña por correo.
 
     **Autenticación:** `POST /api/v1/auth/login` devuelve un `access_token` (JWT HS256, 1 hora)
     y un `refresh_token` (7 días, de un solo uso: cada renovación entrega uno nuevo).
@@ -1276,6 +1276,49 @@ paths:
         - { $ref: "#/components/parameters/ID" }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Estadisticas" } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+
+  /api/v1/auth/recuperar:
+    post:
+      tags: [Autenticación]
+      summary: Pedir un enlace para restablecer la contraseña
+      description: "Público, con límite por IP. Responde 202 con el mismo mensaje exista o no el correo. 503 si no hay SMTP en producción."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [email], properties: { email: { type: string, format: email } } }
+      responses:
+        "202": { description: Solicitud recibida, content: { application/json: { schema: { type: object, properties: { mensaje: { type: string } } } } } }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/auth/restablecer:
+    post:
+      tags: [Autenticación]
+      summary: Elegir una contraseña nueva con el token del correo
+      description: "Público, con límite por IP. El token sirve una vez y vence en SEI_RESET_TTL. Cierra todas las sesiones de la cuenta."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [token, password], properties: { token: { type: string }, password: { type: string, minLength: 8 } } }
+      responses:
+        "204": { description: Contraseña cambiada }
+        "4XX": { $ref: "#/components/responses/Error" }
+  /api/v1/evaluaciones/{id}/reabrir:
+    post:
+      tags: [Evaluaciones]
+      summary: Reabrir una evaluación completada
+      description: "Permiso: su evaluador (evaluaciones.capturar) o el coordinador (evaluadores.asignar). Evento en curso y resultados sin publicar. En fase final recalcula el puntaje; si no queda ninguna completada, el proyecto vuelve a preseleccionado."
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [motivo], properties: { motivo: { type: string, minLength: 5, maxLength: 500 } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Evaluacion" } } } }
         "4XX": { $ref: "#/components/responses/Error" }
 
 components:

@@ -3,11 +3,12 @@
 API REST de **PEI (Plataforma de Evaluación de Integradoras)**, UTXJ.
 Backend en Go que integra **MySQL** (fuente de verdad) y **MongoDB** (auditoría).
 
-> **Estado: fase 3.8.** Infraestructura (configuración, conexiones, errores, `/health`,
-> apagado controlado), **autenticación con permisos RBAC**, **auditoría en MongoDB**, **catálogos**
-> (usuarios, roles, estudiantes, evaluadores, carreras, grupos y ODS), **eventos, proyectos, evidencias y
-> preselección**, **rúbricas, asignación de evaluadores y evaluaciones** con puntaje final, **acceso del
-> evaluador por enlace o QR** y **resultados, ranking y estadísticas**. Sigue la fase 4 (pruebas finales).
+> **Estado: fase 4.** Infraestructura (configuración, conexiones, errores, `/health`,
+> apagado controlado), **autenticación con permisos RBAC** y **recuperación de contraseña por correo**,
+> **auditoría en MongoDB**, **catálogos** (usuarios, roles, estudiantes, evaluadores, carreras, grupos y ODS),
+> **eventos, proyectos, evidencias y preselección**, **rúbricas, asignación de evaluadores y evaluaciones**
+> (con reapertura), **acceso del evaluador por enlace o QR** y **resultados, ranking y estadísticas**.
+> La matriz de permisos se prueba en las 93 operaciones. Sigue la fase 5 (frontend en Vue 3).
 
 ---
 
@@ -308,6 +309,7 @@ Invoke-RestMethod -Method Post "$api/eventos/1/preseleccion?simular=true" -Heade
 | `POST /proyectos/{id}/evaluaciones` | `evaluaciones.capturar` | Inicia (201) o retoma (200) la evaluación propia; `fase` por defecto `final` |
 | `PUT /evaluaciones/{id}/detalles`, `POST /evaluaciones/{id}/completar` | `evaluaciones.capturar` | Solo el evaluador de esa evaluación |
 | `GET /proyectos/{id}/evaluaciones`, `GET /evaluaciones/{id}` | `proyectos.ver_todos` (todas) o `evaluaciones.capturar` (las propias) | |
+| `POST /evaluaciones/{id}/reabrir` | Su evaluador o el coordinador (`evaluadores.asignar`) | Con `motivo`; evento en curso y resultados sin publicar |
 
 **Reglas aplicadas:**
 
@@ -335,6 +337,10 @@ Invoke-RestMethod -Method Post "$api/eventos/1/preseleccion?simular=true" -Heade
 - **Puntaje final:** al completar una evaluación final, el proyecto pasa a *evaluado* y su `puntaje_final`
   es el **promedio** de sus evaluaciones finales completadas (dos decimales, redondeo hacia arriba en la
   mitad). Queda en la auditoría como acción `calificar` del proyecto.
+- **Reabrir:** una evaluación completada vuelve a *en proceso* para corregirla (con `motivo`, que queda en la
+  auditoría). Si es de la fase final, el puntaje del proyecto se recalcula sin ella; si era la única, el proyecto
+  vuelve a *preseleccionado* sin puntaje (`descalificar` en la auditoría). No se reabre con los resultados del
+  evento publicados, y no se publican resultados con proyectos que dejaron de estar evaluados.
 
 ```powershell
 # Evaluador: proyectos asignados, iniciar, calificar y completar
@@ -344,6 +350,23 @@ $body = @{ detalles = @(@{ criterio_id = 1; nivel_id = 4 }) } | ConvertTo-Json -
 Invoke-RestMethod -Method Put "$api/evaluaciones/$($ev.id)/detalles" -Headers $h -ContentType "application/json" -Body $body
 Invoke-RestMethod -Method Post "$api/evaluaciones/$($ev.id)/completar" -Headers $h
 ```
+
+## Recuperación de contraseña
+
+| Rutas | Quién | Notas |
+| --- | --- | --- |
+| `POST /api/v1/auth/recuperar` | Público (límite por IP) | `{"email": "..."}`. Siempre 202 con el mismo mensaje |
+| `POST /api/v1/auth/restablecer` | Público (límite por IP) | `{"token": "...", "password": "..."}`. 204 si se cambió |
+
+- Si la cuenta existe y está activa, se envía un correo con el enlace `SEI_FRONTEND_URL/restablecer#token=...`.
+  El token (256 bits) solo se guarda como SHA-256 en `tokens_recuperacion`, sirve **una vez** y vence en
+  `SEI_RESET_TTL` (1 hora). Pedir otro invalida el anterior; dentro del mismo minuto no se manda otro correo.
+- La respuesta es idéntica exista o no el correo, para no revelar qué cuentas hay. La causa queda en la auditoría.
+- Al restablecer: contraseña nueva (misma política que el cambio normal), sin contraseña temporal pendiente, sin
+  bloqueo, correo marcado como verificado (`email_verificado_en`) y **todas las sesiones cerradas**.
+- Correo: SMTP con `SEI_SMTP_*` (587 con STARTTLS o 465 con TLS; no envía credenciales sin cifrar). Sin
+  `SEI_SMTP_HOST`, en desarrollo el correo se **escribe en el log** del servidor (copia de ahí el enlace); en
+  producción la recuperación responde 503 y se usa la contraseña temporal que asigna el administrador.
 
 ## Acceso del evaluador por enlace o QR
 
@@ -453,6 +476,11 @@ Las de auditoría publican en MongoDB los eventos pendientes, igual que lo harí
 Las de catálogos, eventos, proyectos, evaluaciones y resultados crean registros de prueba con un sufijo aleatorio y **los borran al terminar**
 (aunque fallen); solo quedan sus eventos de auditoría.
 
+La prueba unitaria `TestRBACMatrix` (en `internal/server`) recorre **las 93 operaciones** de la API sin sesión,
+con cada rol (administrador, coordinador, docente, estudiante) y con una contraseña temporal pendiente, y comprueba
+que solo se rechace a quien le falta el permiso. `TestRBACMatrixCoversOpenAPI` exige que cada operación de
+`openapi.yaml` tenga su regla en esa matriz: una ruta nueva sin regla hace fallar las pruebas.
+
 Las pruebas de integración comprueban:
 
 - La versión del esquema, y que haya 28 tablas y 19 triggers.
@@ -485,6 +513,10 @@ Las pruebas de integración comprueban:
 - Los resultados: ranking con empate, borrador invisible al público, generación con y sin empate, bloqueo de la
   publicación con una evaluación abierta, advertencias, publicación, despublicación y estadísticas por carrera y
   por ODS con sus promedios.
+- La recuperación de contraseña: misma respuesta exista o no el correo, un solo correo por minuto, token de un uso,
+  sesiones cerradas, la contraseña temporal deja de servir y el correo queda verificado.
+- La reapertura de evaluaciones: permisos, motivo, el proyecto vuelve a preseleccionado y se recalifica, bloqueo con
+  resultados publicados; y que **toda** la auditoría del evento de prueba llegue a MongoDB.
 
 ## Estructura
 
@@ -510,12 +542,14 @@ sei-api/
     ├── evaluaciones/              # asignación de evaluadores, captura y puntaje final
     ├── enlaces/                   # acceso del evaluador por enlace o QR (sesiones_evaluador)
     ├── resultados/                # ranking, resultados publicados y estadísticas
+    ├── recuperacion/              # recuperación de contraseña por correo (tokens_recuperacion)
     ├── validate/                  # validación por campo (errores 422 con detalle)
     ├── health/                    # comprobaciones de estado
     ├── platform/
     │   ├── mysqldb/               # pool, transacciones y traducción de errores de MySQL
     │   │   └── mysqlerr/          # tabla de errores MySQL → HTTP (sin dependencias)
-    │   └── mongodb/               # cliente de MongoDB
+    │   ├── mongodb/               # cliente de MongoDB
+    │   └── mail/                  # envío de correos (SMTP o log en desarrollo)
     ├── server/                    # rutas, comprobaciones y ciclo de vida del servidor HTTP
     └── integration/               # pruebas contra bases reales (-tags=integration)
 ```
@@ -562,6 +596,10 @@ Todas están documentadas en `.env.example`. Las más importantes:
 | `SEI_TIMEZONE` | `America/Mexico_City` | Zona horaria para "hoy" (periodos de registro y estado visible) |
 | `SEI_UPLOAD_DIR` / `SEI_UPLOAD_MAX_MB` | `uploads` / `10` | Carpeta y tamaño máximo de las evidencias |
 | `SEI_PRESEL_MIN_DESCRIPCION` / `SEI_PRESEL_REQUIERE_EVIDENCIA` | `100` / `true` | Requisitos de la preselección automática (RN-02) |
+| `SEI_SMTP_HOST` / `SEI_SMTP_PORT` | vacío / `587` | Servidor de correo; vacío = correos al log (desarrollo) o recuperación desactivada (producción) |
+| `SEI_SMTP_USER` / `SEI_SMTP_PASSWORD` / `SEI_SMTP_FROM` | vacío | Credenciales y remitente (el remitente es obligatorio con `SEI_SMTP_HOST`) |
+| `SEI_FRONTEND_URL` | `http://localhost:5173` | Base del enlace de recuperación; https obligatorio en producción |
+| `SEI_RESET_TTL` | `1h` | Vigencia del enlace de recuperación (10m a 24h) |
 | `SEI_OUTBOX_INTERVAL` / `SEI_OUTBOX_MAX_BACKOFF` | `2s` / `5m` | Frecuencia de publicación a MongoDB y espera máxima entre reintentos |
 
 ## Problemas comunes
