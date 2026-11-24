@@ -27,8 +27,9 @@ import (
 	"sei-api/internal/usuarios"
 )
 
-// apiCompleta arma el servidor con todos los módulos de negocio, incluidos los de la 3.7b y 3.8.
-func apiCompleta(t *testing.T) *httptest.Server {
+// apiCompleta arma el servidor con todos los módulos de negocio, incluidos los de la 3.7b y 3.8,
+// más los módulos extra que pida la prueba.
+func apiCompleta(t *testing.T, extra ...server.Module) *httptest.Server {
 	t.Helper()
 	tokens := auth.NewTokenManager(cfg.Auth.JWTSecret, cfg.Auth.Issuer, cfg.Auth.Audience, cfg.Auth.AccessTTL)
 	hasher := auth.BcryptHasher{Cost: cfg.Auth.BcryptCost}
@@ -40,7 +41,7 @@ func apiCompleta(t *testing.T) *httptest.Server {
 	guard := auth.NewGuard(tokens, log)
 	srv := httptest.NewServer(server.NewRouter(server.Deps{
 		Config: cfg, Log: log, Health: health.New("integration", cfg.Env, 0, false),
-		Modules: []server.Module{
+		Modules: append([]server.Module{
 			auth.NewHandler(authSvc, guard, httpx.NewRateLimiter(1000), log),
 			catalogos.NewHandler(catalogos.Service{DB: db}, guard, log),
 			usuarios.NewHandler(usuarios.Service{DB: db, Hasher: hasher}, guard, log),
@@ -54,7 +55,7 @@ func apiCompleta(t *testing.T) *httptest.Server {
 			evaluaciones.NewHandler(evaluaciones.Service{DB: db}, guard, log),
 			enlaces.NewHandler(enlaces.Service{DB: db, Tokens: tokens, Loc: cfg.Location}, guard, httpx.NewRateLimiter(1000), log),
 			resultados.NewHandler(resultados.Service{DB: db}, guard, log),
-		},
+		}, extra...),
 	}))
 	t.Cleanup(srv.Close)
 	return srv
