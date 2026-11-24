@@ -64,7 +64,7 @@ Las tecnologías definitivas se documentarán conforme a la implementación del 
 
 | Área | Tecnología |
 |---|---|
-| Frontend | Por definir |
+| Frontend | Vue 3 y Vite 6 (aplicación en `frontend/`) |
 | Backend | Go 1.25 (API REST `sei-api`, carpeta `backend/`) |
 | Base de datos | MySQL 8/9 (datos) y MongoDB 7 (auditoría) |
 | Diseño de interfaces | Figma |
@@ -85,6 +85,8 @@ cd Taltech_PEI\backend
 Copy-Item .env.example .env   # completar MySQL, MongoDB y SEI_JWT_SECRET
 go run ./cmd/sei-api          # API en http://localhost:8080 · Swagger en http://localhost:8080/docs
 ```
+
+En otra terminal, inicia el frontend desde `frontend/` con `npm install`, copia `.env.example` a `.env` y ejecuta `npm run dev`. La interfaz abre en http://localhost:5173. Consulta [frontend/README.md](frontend/README.md) y [frontend/COBERTURA.md](frontend/COBERTURA.md) para los pasos y las pantallas disponibles.
 
 ## 👥 Equipo de desarrollo
 
