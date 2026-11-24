@@ -37,8 +37,7 @@ INSERT IGNORE INTO `schema_migraciones` (`version`, `descripcion`)
 VALUES ('0003_v3', 'Esquema corregido v3 (línea base)');
 
 -- Falla con "Duplicate entry '0004_v4'" si ya se aplicó: el cliente mysql se detiene aquí.
-INSERT INTO `schema_migraciones` (`version`, `descripcion`)
-VALUES ('0004_v4', 'Roles según RN-09, preselección RN-02, ponderación 100, grants por usuario, foto, outbox');
+
 
 -- ---------------------------------------------------------------------
 -- D1. Roles según RN-09 y el manual de usuario (los IDs no cambian)
@@ -193,3 +192,8 @@ SELECT COUNT(*) AS triggers FROM information_schema.triggers WHERE trigger_schem
 
 -- La fila de demostración de bitacora debe tener UUID y publicado_en NULL (pendiente)
 SELECT id, evento_uuid, categoria, accion, publicado_en FROM bitacora;
+
+
+-- Registrar la migración después de aplicar todos los cambios
+INSERT INTO `schema_migraciones` (`version`, `descripcion`)
+VALUES ('0004_v4', 'Roles según RN-09, preselección RN-02, ponderación 100, grants por usuario, foto, outbox');
