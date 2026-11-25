@@ -584,3 +584,8 @@ td:has(> .icon-button) { white-space: nowrap; }
 .workspace-footer a { display: inline-flex; align-items: center; min-height: 28px; }
 .event-card-actions { flex-wrap: wrap; row-gap: 8px; }
 .logout-button { min-height: 36px; }
+.public-login-cta { grid-column: 1 / -1; justify-self: center; display: flex; width: max-content; margin: 0 auto 24px; }
+/* «Inicio» (/) solo se marca activo en la portada, no como prefijo de todas las rutas. */
+.public-nav a[href="/"].router-link-active:not(.router-link-exact-active) { color: inherit; }
+.public-nav a[href="/"].router-link-active:not(.router-link-exact-active):after { right: 100%; }
+.mobile-public-nav a[href="/"].router-link-active:not(.router-link-exact-active) { background: transparent; color: inherit; font-weight: inherit; }

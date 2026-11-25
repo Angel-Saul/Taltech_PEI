@@ -1,5 +1,6 @@
 const STORAGE_KEY = 'pei.session.v1'
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '')
+// VITE_API_URL vacío = mismo origen (proxy de Vite en desarrollo); sin definir = http://localhost:8080.
+const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8080').replace(/\/$/, '')
 
 export function readSession() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') } catch { return null }
