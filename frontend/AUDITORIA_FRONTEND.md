@@ -238,3 +238,17 @@ Para que el navegador integrado alcanzara la API se agregó un proxy de Vite (`/
 **Cambio de backend, aprobado por el usuario y pendiente de compilar:** consultar estudiantes (`GET /estudiantes` y `GET /estudiantes/{id}`) ahora permite `usuarios.gestionar` **o** `proyectos.registrar`. Así el coordinador puede armar equipos al registrar proyectos. Crear y editar estudiantes sigue siendo solo del administrador.
 
 Archivos modificados: `internal/usuarios/handler.go`, la matriz RBAC (`internal/server/rbac_test.go`), `api/openapi.yaml` y `backend/README.md`. Falta ejecutar `go vet ./...` y `go test ./...` en el equipo del usuario.
+
+## 11. Rediseño de la portada (2026-11-24)
+
+La portada pasó al componente `src/components/PublicHome.vue`; `HomeEventShowcase.vue` se eliminó porque ya no se usaba. Todo el contenido sale de endpoints públicos: `GET /eventos`, `GET /ods` y `GET /eventos/{id}/resultados`. La portada ya no llama a `/proyectos`, que da 401 a los visitantes.
+
+- **Héroe:** muestra las etapas reales del evento destacado (registro, preselección, evaluación y resultados) con sus fechas, y marca la etapa de hoy con el punto menta de la marca. El estado se calcula con las fechas en la zona local, por ejemplo «Registro abierto hasta el 30 nov».
+- **Cifras:** el texto fijo «En línea» se sustituyó por el estado real del registro. Se agregó «ODS con proyectos». Si no hay conexión, las cifras muestran «—».
+- **Qué puedes hacer en PEI:** acciones concretas para estudiantes, evaluadores y visitantes. Reemplaza la lista «01/02/03», que no era una secuencia.
+- **Resultados:** podio con los resultados publicados más recientes.
+- **ODS:** mosaico de los 17 con sus colores oficiales, sin íconos, y el número de proyectos de cada uno. En cada cuadro se usa la tinta de mayor contraste. Un cuadro 18 enlaza a /ods, de modo que la cuadrícula queda completa en 6, 3 y 2 columnas.
+
+**Verificación:** con datos reales en el navegador integrado a 1280, 768 y 375 px, sin solapes, contenido fuera de pantalla ni desbordamiento. Sin API, el estado de error se ve correcto. El único movimiento es el llenado de la línea de etapas al cargar, y respeta `prefers-reduced-motion`.
+
+**Pendiente:** queda CSS sin uso de la portada anterior (`.hero`, `.feature-section`, `.home-showcase`) en `style.css` y `design-system.css`.
