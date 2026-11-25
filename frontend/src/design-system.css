@@ -3,7 +3,7 @@
   color-scheme: light;
   --ink: #171526;
   --ink-soft: #3f3b50;
-  --muted: #777487;
+  --muted: #6e6b7d; /* antes #777487: 4.11:1 sobre canvas; ahora ≥4.68:1 (WCAG AA) */
   --muted-strong: #5d596e;
   --line: #e5e1ef;
   --line-strong: #d5cfe4;
@@ -17,7 +17,7 @@
   --mint: #dff5ec;
   --mint-ink: #18745f;
   --amber: #fff0d4;
-  --amber-ink: #9a6510;
+  --amber-ink: #96620f; /* antes #9a6510: 4.40:1 sobre amber; ahora 4.61:1 */
   --rose: #ffe6e8;
   --rose-ink: #b34353;
   --sky: #e5f2ff;
@@ -478,3 +478,69 @@ td b { color: var(--ink); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ── Retroalimentación global: avisos y confirmaciones (FeedbackHost.vue) ── */
+.toast-region { position: fixed; z-index: 70; top: 88px; right: 18px; display: grid; gap: 10px; width: min(380px, calc(100vw - 24px)); pointer-events: none; }
+.toast-item { pointer-events: auto; display: grid; grid-template-columns: auto 1fr auto auto; align-items: start; gap: 10px; padding: 12px 12px 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-float); color: var(--ink); font-size: 13px; }
+.toast-body { display: grid; gap: 2px; line-height: 1.4; }
+.toast-body b { font-size: 13px; }
+.toast-body span { color: var(--ink-soft); }
+.toast-icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
+.toast-icon svg { width: 15px; height: 15px; }
+.toast-success { border-left-color: var(--mint-ink); } .toast-success .toast-icon { background: var(--mint); color: var(--mint-ink); }
+.toast-error { border-left-color: var(--rose-ink); } .toast-error .toast-icon { background: var(--rose); color: var(--rose-ink); }
+.toast-warning { border-left-color: var(--amber-ink); } .toast-warning .toast-icon { background: var(--amber); color: var(--amber-ink); }
+.toast-info { border-left-color: var(--sky-ink); } .toast-info .toast-icon { background: var(--sky); color: var(--sky-ink); }
+.toast-close, .toast-action { min-height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-strong); cursor: pointer; font: inherit; }
+.toast-close { display: grid; place-items: center; width: 28px; padding: 0; }
+.toast-close svg { width: 14px; height: 14px; }
+.toast-action { padding: 0 8px; color: var(--primary-strong); font-weight: 700; }
+.toast-close:hover, .toast-action:hover { background: var(--surface-tint); }
+.toast-enter-active, .toast-leave-active { transition: opacity .18s ease, transform .18s ease; }
+.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(-6px); }
+
+.confirm-backdrop { z-index: 80; }
+.confirm-card { width: min(440px, 100%); display: grid; gap: 10px; text-align: left; }
+.confirm-card h2 { margin: 4px 0 0; font-size: 20px; }
+.confirm-card p { margin: 0; line-height: 1.5; }
+.confirm-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--amber); color: var(--amber-ink); }
+.confirm-icon svg { width: 22px; height: 22px; }
+.confirm-danger .confirm-icon { background: var(--rose); color: var(--rose-ink); }
+.confirm-info .confirm-icon { background: var(--sky); color: var(--sky-ink); }
+.confirm-input { display: grid; gap: 6px; font-weight: 600; font-size: 13px; }
+.confirm-input textarea { width: 100%; resize: vertical; font: inherit; font-weight: 400; }
+.confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.button-danger { border: 0; background: var(--rose-ink); color: #fff; }
+.button-danger:hover { background: #962f3f; }
+.field-error { color: var(--rose-ink); font-weight: 600; }
+
+/* Estados de carga y vacío reutilizables */
+.skeleton { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--surface-tint) 25%, var(--line) 50%, var(--surface-tint) 75%); background-size: 200% 100%; animation: skeleton 1.2s ease-in-out infinite; }
+@keyframes skeleton { to { background-position: -200% 0; } }
+.button[aria-busy="true"] { cursor: progress; opacity: .75; }
+
+@media (max-width: 760px) {
+  .toast-region { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; }
+  .confirm-actions .button { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter-active, .toast-leave-active { transition: none; }
+  .skeleton { animation: none; }
+}
+
+/* ── Marca PEI (BrandLogo.vue) ── */
+.brand-logo { --brand-size: 40px; display: inline-flex; align-items: center; gap: calc(var(--brand-size) * .3); color: var(--ink); line-height: 1; }
+.brand-logo-iso { flex: none; width: var(--brand-size); height: var(--brand-size); }
+.brand-logo-text { display: grid; gap: 5px; }
+.brand-logo-word { display: block; height: calc(var(--brand-size) * .5); width: auto; aspect-ratio: 101 / 40; }
+.brand-logo-subtitle, .brand-logo-descriptor { color: var(--muted-strong); font-size: 11.5px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.brand-logo-dark { color: #fff; }
+.brand-logo-dark .brand-logo-subtitle, .brand-logo-dark .brand-logo-descriptor { color: #cfc8f5; }
+.brand-logo-vertical { flex-direction: column; text-align: center; }
+.brand-logo-vertical .brand-logo-text { justify-items: center; }
+.brand-logo-logotipo .brand-logo-word { height: var(--brand-size); }
+.brand:has(.brand-logo) { text-decoration: none; }
+.footer-brand { display: inline-flex; align-items: center; gap: 12px; }
+.weight-live { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13px; }
+.weight-live.is-ok { background: var(--mint); color: var(--mint-ink); }
+.weight-live.is-off { background: var(--amber); color: var(--amber-ink); }

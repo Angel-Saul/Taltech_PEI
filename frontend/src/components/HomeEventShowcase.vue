@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 
-const props = defineProps({ events: { type: Array, default: () => [] } })
+const props = defineProps({ events: { type: Array, default: () => [] }, unavailable: { type: Boolean, default: false } })
 const formatter = new Intl.DateTimeFormat('es-MX', { day: '2-digit', month: 'short' })
 const visibleEvents = computed(() => props.events.slice(0, 3))
 
@@ -41,8 +41,8 @@ function stateName(event) {
     </div>
     <div v-else class="showcase-empty">
       <span class="showcase-empty-mark"><AppIcon name="calendar" /></span>
-      <b>Un espacio para nuevas ideas</b>
-      <p>Las convocatorias publicadas aparecerán aquí.</p>
+      <b>{{ unavailable ? 'Convocatorias no disponibles' : 'Un espacio para nuevas ideas' }}</b>
+      <p>{{ unavailable ? 'No pudimos conectar con el servidor. Intenta de nuevo en unos minutos.' : 'Las convocatorias publicadas aparecerán aquí.' }}</p>
       <RouterLink to="/eventos" class="text-link">Explorar eventos <span>→</span></RouterLink>
     </div>
     <div class="showcase-footer"><span>Universidad Tecnológica</span><b>Xicotepec de Juárez</b></div>

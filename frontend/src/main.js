@@ -11,3 +11,8 @@ const router = createRouter({
 })
 
 createApp(App).use(router).mount('#app')
+
+// RN-18: interfaz disponible con conectividad intermitente (solo en producción; ver public/sw.js).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
+}
