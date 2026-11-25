@@ -86,10 +86,10 @@ Integrantes y responsabilidades reproducidos de la documentación inicial del pr
 ## Documentación
 
 - [Instalación general](INSTALACION.md)
-- [API y contrato OpenAPI](backend/api/README.md)
+- [Contrato API OpenAPI](backend/api/openapi.yaml)
 - [Backend](backend/README.md)
 - [Frontend](frontend/README.md) · [cobertura de pantallas](frontend/COBERTURA.md)
 - [Documentación institucional y requisitos](Documentacion/)
-- [Contexto técnico y handoff](docs/context/00_CONTEXTO_ACTUAL.md)
+- [Reglas de negocio](<Documentacion/Reglas de Negocio.pdf>)
 
 Proyecto académico desarrollado para la Universidad Tecnológica de Xicotepec de Juárez.
