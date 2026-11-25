@@ -544,3 +544,43 @@ td b { color: var(--ink); font-weight: 700; }
 .weight-live { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13px; }
 .weight-live.is-ok { background: var(--mint); color: var(--mint-ink); }
 .weight-live.is-off { background: var(--amber); color: var(--amber-ink); }
+
+/* ── Ajustes de espaciado y áreas táctiles (revisión 2026-11-24) ── */
+.menu-toggle { min-width: 44px; min-height: 44px; padding: 10px; line-height: 0; border-radius: var(--radius-sm); color: var(--ink); }
+.menu-toggle .app-icon { width: 22px; height: 22px; }
+.menu-toggle:hover { background: var(--surface-tint); }
+.back-link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 2px; }
+.auth-benefits span { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
+.auth-benefits span i { flex: none; }
+.toast-close { width: 32px; min-height: 32px; }
+.toast-action { min-height: 32px; }
+.public-header .menu-toggle { width: 44px; flex: 0 0 44px; }
+@media (max-width: 760px) {
+  .auth-benefits { grid-template-columns: 1fr; }
+}
+td > .icon-button + .icon-button { margin-left: 6px; }
+td:has(> .icon-button) { white-space: nowrap; }
+.app-toolbar { flex-wrap: wrap; row-gap: 10px; }
+.app-toolbar > * { min-width: 0; }
+
+/* style.css heredado usa «Manrope» y «DM Sans» sin cargarlas ni dar respaldo: en Windows caían en una serif.
+   Se asignan a las fuentes locales del sistema de diseño (sin descargas). */
+@font-face { font-family: Manrope; font-weight: 100 600; src: local("Trebuchet MS"), local("TrebuchetMS"), local("Segoe UI"), local("Helvetica Neue"), local("Arial"); }
+@font-face { font-family: Manrope; font-weight: 700 900; src: local("Trebuchet MS Bold"), local("TrebuchetMS-Bold"), local("Segoe UI Bold"), local("SegoeUI-Bold"), local("Helvetica Neue Bold"), local("Arial Bold"), local("Arial-BoldMT"); }
+@font-face { font-family: "DM Sans"; font-weight: 100 500; src: local("Segoe UI"), local("Aptos"), local("Helvetica Neue"), local("Arial"); }
+@font-face { font-family: "DM Sans"; font-weight: 600 900; src: local("Segoe UI Bold"), local("SegoeUI-Bold"), local("Aptos Bold"), local("Helvetica Neue Bold"), local("Arial Bold"), local("Arial-BoldMT"); }
+.avatar, .small-avatar, .table-mark, .list-icon, .metric-icon, .activity-symbol { flex: none; }
+.sidebar { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.side-nav button { white-space: nowrap; }
+.sidebar-bottom { padding-top: 16px; }
+/* Tablas de 4 columnas o menos se adaptan al contenedor; las anchas conservan el scroll horizontal. */
+.table-wrap table:not(:has(th:nth-child(5))) { min-width: 0; }
+.table-wrap + h2, .table-wrap + h3, .table-wrap + .table-wrap { margin-top: 20px; }
+.table-wrap table:not(:has(th:nth-child(5))) :is(th, td) { padding-inline: 10px; }
+.activity-list { grid-template-columns: minmax(0, 1fr); }
+.activity-row { min-width: 0; }
+.activity-row .status-pill { flex: none; }
+.help-card a { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+.workspace-footer a { display: inline-flex; align-items: center; min-height: 28px; }
+.event-card-actions { flex-wrap: wrap; row-gap: 8px; }
+.logout-button { min-height: 36px; }
