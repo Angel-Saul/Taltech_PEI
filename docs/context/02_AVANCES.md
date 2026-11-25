@@ -25,3 +25,30 @@ Público: inicio, eventos, proyectos, ODS, ranking/resultados, login/recuperaci�
 API: backend/api/README.md. Backend: backend/README.md actualizado con estado UI/link API (resto conserva guía existente). Frontend: frontend/README.md, frontend/DESIGN_SYSTEM.md, frontend/PALETA_COLORES.html. Contexto: CLAUDE.md y docs/context/00–06. README general se guardó en main y llegó a Luis.
 
 El contexto previo de 23-nov sigue útil para reglas de negocio históricas, pero su afirmación de UI inexistente y sus pendientes de enlaces/resultados/reapertura ya no aplican. El detalle de reglas necesita cotejo de requisitos oficiales.
+
+## Frontend · auditoría e implementación (2026-11-24, rama Luis)
+
+Detalle y evidencia: frontend/AUDITORIA_FRONTEND.md y docs/evidencias/frontend-2026-11-24/.
+
+- **P0 corregidos:**
+  - Renovación de sesión única ante 401 en paralelo. Antes, el backend revocaba todas las sesiones al vencer el token.
+  - Carga inicial después de `router.isReady()`. Antes aparecía un error falso en /login.
+- **Reglas de negocio:**
+  - RN-10: menú por permisos específicos y guardia de secciones.
+  - RN-06: suma de ponderaciones en vivo.
+  - RN-08: puntaje en vivo con la fórmula del trigger.
+  - RN-18: manifest, iconos y service worker que solo guarda la interfaz estática.
+  - RN-02: la preselección maneja errores y pide confirmación.
+- **Experiencia de uso:**
+  - Avisos y diálogos centralizados, sin confirm/prompt nativos.
+  - Mensajes por código HTTP, sin detalles internos en 5xx.
+  - Debounce en buscadores y descarte de respuestas obsoletas.
+  - La portada distingue el estado vacío del error de conexión.
+  - Contraste AA en --muted y --amber-ink.
+- **Marca:** identidad PEI («P» con hito) con todas sus variantes, favicon, ICO, PNG, WebP, maskable y BrandLogo.vue. Ver frontend/BRAND_GUIDELINES.md.
+- **Verificado:**
+  - `npm test`: 4/4.
+  - Compilación SFC + esbuild.
+  - Chrome headless: diálogos 14/14, navegación 6/6 y PWA 5/5.
+  - Sin desbordamiento a 390, 768, 1280 y 1440 px.
+- **No verificado:** `npm run build` con Vite y flujos contra la API real (bloqueados en el entorno de Claude).

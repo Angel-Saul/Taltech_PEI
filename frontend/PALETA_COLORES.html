@@ -10,12 +10,12 @@
     *{box-sizing:border-box}body{margin:0;padding:32px 18px 64px}
     main{max-width:1120px;margin:auto}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif;line-height:1.15}
     h1{font-size:clamp(30px,5vw,48px);margin:0 0 8px}h2{margin:38px 0 14px}
-    p{color:#777487}.notice{background:#fff;border-left:4px solid #6242d4;padding:14px 18px;border-radius:10px}
+    p{color:#6e6b7d}.notice{background:#fff;border-left:4px solid #6242d4;padding:14px 18px;border-radius:10px}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
     .swatch{background:#fff;border:1px solid #e5e1ef;border-radius:14px;overflow:hidden}
     .paint{height:76px;border-bottom:1px solid #e5e1ef}.meta{padding:12px 14px}
     .meta strong,.meta code,.meta small{display:block}.meta strong{font-size:14px}.meta code{font-size:12px;color:#5d596e}
-    .meta small{font-size:12px;color:#777487;margin-top:4px}
+    .meta small{font-size:12px;color:#6e6b7d;margin-top:4px}
     .sample-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
     .button{border:0;border-radius:11px;padding:12px 18px;font:700 14px "Segoe UI",Arial,sans-serif}
     .primary{background:#6242d4;color:#fff}.primary:hover{background:#4e30be}
@@ -28,7 +28,7 @@
     .type-sample{background:#fff;border:1px solid #e5e1ef;border-radius:14px;padding:20px}
     .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
     .pair article{border-radius:12px;padding:18px;font-weight:700}.institution{background:#12325a;color:white}
-    .institution span{color:#7ea9d4}.muted{background:#fff;color:#777487;border:1px solid #e5e1ef}
+    .institution span{color:#7ea9d4}.muted{background:#fff;color:#6e6b7d;border:1px solid #e5e1ef}
     footer{margin-top:36px;font-size:13px;color:#5d596e}
     @media(max-width:520px){body{padding:24px 12px}.grid{grid-template-columns:1fr}}
   </style>
@@ -43,7 +43,7 @@
   <div class="grid">
     <article class="swatch" data-name="Tinta principal · --ink" data-hex="#171526" data-use="Texto y encabezados · design-system.css:4"></article>
     <article class="swatch" data-name="Tinta suave · --ink-soft" data-hex="#3F3B50" data-use="Texto enfatizado · :5"></article>
-    <article class="swatch" data-name="Texto secundario · --muted" data-hex="#777487" data-use="Ayuda y descripción · :6"></article>
+    <article class="swatch" data-name="Texto secundario · --muted" data-hex="#6e6b7d" data-use="Ayuda y descripción · :6"></article>
     <article class="swatch" data-name="Texto secundario fuerte · --muted-strong" data-hex="#5D596E" data-use="Navegación · :7"></article>
     <article class="swatch" data-name="Borde · --line" data-hex="#E5E1EF" data-use="Divisores · :8"></article>
     <article class="swatch" data-name="Borde fuerte · --line-strong" data-hex="#D5CFE4" data-use="Controles · :9"></article>
@@ -57,7 +57,7 @@
     <article class="swatch" data-name="Éxito · --mint" data-hex="#DFF5EC" data-use="Fondo positivo · :17"></article>
     <article class="swatch" data-name="Texto de éxito · --mint-ink" data-hex="#18745F" data-use="Texto de estado · :18"></article>
     <article class="swatch" data-name="Advertencia · --amber" data-hex="#FFF0D4" data-use="Fondo de atención · :19"></article>
-    <article class="swatch" data-name="Texto de advertencia · --amber-ink" data-hex="#9A6510" data-use="Texto de estado · :20"></article>
+    <article class="swatch" data-name="Texto de advertencia · --amber-ink" data-hex="#96620F" data-use="Texto de estado · :20"></article>
     <article class="swatch" data-name="Error · --rose" data-hex="#FFE6E8" data-use="Fondo de error · :21"></article>
     <article class="swatch" data-name="Texto de error · --rose-ink" data-hex="#B34353" data-use="Texto de estado · :22"></article>
     <article class="swatch" data-name="Informativo · --sky" data-hex="#E5F2FF" data-use="Fondo informativo · :23"></article>
@@ -96,6 +96,10 @@
   <h3>Combinaciones observadas</h3>
   <div class="pair"><article style="background:#6242d4;color:#fff">Primario sobre blanco</article><article style="background:#fff;color:#171526;border:1px solid #e5e1ef">Tinta sobre superficie</article><article style="background:#dff5ec;color:#18745f">Éxito</article><article style="background:#fff0d4;color:#9a6510">Advertencia · contraste a revisar</article></div>
   <div class="pair" style="margin-top:12px"><article class="institution">Azul institucional <span>acento azul claro</span></article><article class="muted">Texto secundario sobre blanco</article></div>
+  <h3>Marca PEI (2026-11-24)</h3>
+  <div class="pair"><article style="background:#6242d4;color:#fff">Violeta PEI #6242D4 · isotipo</article><article style="background:#171526;color:#7be3c0">Menta hito #7BE3C0 sobre tinta #171526</article></div>
+  <div class="pair" style="margin-top:12px"><article style="background:#fff;color:#18a57a;border:1px solid #e5e1ef">Menta acento #18A57A · punto del logotipo (gráfico, 3.13:1)</article><article style="background:#f5f2ff;color:#6e6b7d;border:1px solid #e5e1ef">--muted #6E6B7D sobre canvas · 4.68:1</article></div>
+  <p>Variantes y uso: BRAND_GUIDELINES.md y BRAND_PREVIEW.html.</p>
   <footer>Fuente del tema: frontend/src/design-system.css. Esta muestra es autónoma y no carga fuentes, imágenes ni scripts de terceros. No existe un tema oscuro configurado.</footer>
 </main>
 <script>

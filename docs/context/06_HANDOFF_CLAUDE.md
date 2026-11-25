@@ -4,7 +4,25 @@
 
 Repo Taltech_PEI, rama Luis. Fetch realizado. main avanzó a decc9c8, guardó README en 0c80df2 y corrigió sus referencias en 4d07a68; Luis integró main por fast-forward hasta 4d07a68, 16 commits ahead de origin/Luis antes del commit documental especializado. No hubo conflictos ni push. Revisa git status antes de iniciar: PEI_estado_y_siguientes_pasos.md es untracked preexistente y debe conservarse.
 
-## Qué leer
+## Último corte: frontend (2026-11-24)
+
+Rama Luis, sobre 4ea62e8, con commits locales sin publicar. Empieza por frontend/AUDITORIA_FRONTEND.md, que reúne el inventario, la trazabilidad RN-01..18, las pruebas y los pendientes.
+
+**Cambios principales:**
+
+- api.js: renovación única (single-flight) del token.
+- useFeedback y FeedbackHost: avisos y diálogos.
+- BrandLogo y la marca en public/brand.
+- PWA: manifest y sw.js.
+- RN-06, RN-08 y RN-10 en App.vue.
+
+**Atención:**
+
+- `.git/info/exclude` de este equipo contiene `frontend/`, una regla antigua de cuando el frontend no se versionaba. Los archivos nuevos del frontend se agregan con `git add -f`. No borres esa regla sin consultarlo, porque protege los archivos legacy locales (views/, stores/, router/, api/, styles/, AppHeader.vue).
+- En Windows la copia de trabajo usa CRLF (autocrlf) y Git guarda LF.
+
+**Siguiente paso:** §6 de la auditoría (build con Vite y recorrido con la API real). Después, dividir App.vue en vistas con carga diferida.
+
 
 - Global: docs/context/00_CONTEXTO_ACTUAL.md.
 - API rutas/ejemplos: backend/api/README.md; detalles autoritativos backend/api/openapi.yaml.
@@ -15,7 +33,7 @@ Repo Taltech_PEI, rama Luis. Fetch realizado. main avanzó a decc9c8, guardó RE
 
 ## Arquitectura y código activo
 
-Backend Go en backend/, MySQL negocio + Outbox y MongoDB auditoría. No ejecutar SQL. Frontend versionado está en frontend/src/App.vue, api.js, components y hojas CSS. Router captura rutas en App.vue. No hay Pinia ni tests frontend. Archivos anteriores bajo views/stores/api/client.js son locales excluidos por .git/info/exclude; no borrarlos ni asumirlos como fuente activa.
+Backend Go en backend/, MySQL negocio + Outbox y MongoDB auditoría. No ejecutar SQL. Frontend versionado está en frontend/src/App.vue, api.js, composables/, components (AppIcon, HomeEventShowcase, FeedbackHost, BrandLogo) y hojas CSS; tests/ con node --test. Router captura rutas en App.vue. No hay Pinia; tests frontend mínimos en frontend/tests (npm test). Archivos anteriores bajo views/stores/api/client.js son locales excluidos por .git/info/exclude; no borrarlos ni asumirlos como fuente activa.
 
 La interfaz cubre muchos recorridos según COBERTURA.md, pero falta prueba E2E verificable. No declarar funcionalidad probada por aparecer en README.
 

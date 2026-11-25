@@ -2,6 +2,8 @@
 
 Corte: 2026-11-24 · Rama de trabajo Luis · main local con punto de guardado 0c80df2.
 
+> Actualización 2026-11-24 (frontend): auditoría, correcciones P0, RN-06/08/10/18, sistema de avisos, nueva marca PEI y PWA. Ver frontend/AUDITORIA_FRONTEND.md y 06_HANDOFF_CLAUDE.md.
+
 ## Estado y flujo Git
 
 - Raíz del repo: Taltech_PEI. Se ejecutó git fetch origin con éxito.
