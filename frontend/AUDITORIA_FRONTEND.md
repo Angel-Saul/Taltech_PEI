@@ -213,3 +213,28 @@ Las pantallas privadas se dibujaron con **respuestas de la API simuladas en la p
 - En móvil, la tabla de Proyectos obliga a desplazarse para llegar a las acciones. Una vista de tarjetas sería mejor para RN-16.
 - Los campos del editor de criterios solo tienen placeholder, sin etiqueta visible.
 - La revisión con datos reales queda para cuando el backend esté en marcha.
+
+## 10. Prueba con el backend real por rol (2026-11-24)
+
+Backend `sei-api` 0.8.0-dev con MySQL (`0004_v4`), MongoDB y Outbox en estado `ok`. Usuarios de demostración: administrador, coordinador (organizador), docente (evaluador) y estudiante.
+
+Primero se probaron las peticiones de cada sección directamente contra la API. Después se recorrió la interfaz en el navegador integrado: login con el formulario, cada sección del menú, primer detalle o modal de solo lectura, perfil y cierre de sesión. No se crearon, editaron ni borraron datos.
+
+Para que el navegador integrado alcanzara la API se agregó un proxy de Vite (`/api` → `localhost:8080`). Ese navegador bloquea las peticiones entre orígenes locales.
+
+**Defectos encontrados y corregidos:**
+
+| Rol | Defecto | Corrección |
+|---|---|---|
+| Coordinador | **Alerta de permiso al entrar:** el Resumen pedía `/usuarios` (403, sin `usuarios.gestionar`) y el `Promise.all` vaciaba el panel | Solo se pide con ese permiso; el indicador cambia a «Eventos en el catálogo» |
+| Evaluador | Indicadores y tabla «Mis evaluaciones» leían `estado` y `evaluaciones_completadas`, que la API no envía; las evaluaciones completadas salían como «0 completas · En proceso» | Se calculan desde `evaluaciones[]` (`completedCount`, `evaluationState`, `evaluationDone`) |
+| Todos | «Roles disponibles: 3» fijo | 4 roles (RN-09) |
+| Evaluador y estudiante | El detalle del proyecto pedía `/estudiantes` (403 silencioso) | Solo con `usuarios.gestionar` o `proyectos.registrar` |
+| Visitante | **Datos privados tras cerrar sesión:** `/proyectos` exige sesión (401) y la página pública mostraba los proyectos cargados por la sesión anterior | `clearPrivateData()` al cerrar o expirar la sesión; los visitantes ven «Inicia sesión para consultar proyectos» sin llamar a la API |
+| Visitante | «Inicio» marcado como activo en todas las páginas públicas | Solo se marca en la ruta exacta `/` |
+
+**Resultado en la interfaz:** 0 alertas y 0 peticiones fallidas en todas las secciones de los 4 roles. El cierre de sesión borra la sesión y los datos en memoria. Las páginas públicas (inicio, eventos y su detalle, ODS, resultados) cargan datos reales.
+
+**Cambio de backend, aprobado por el usuario y pendiente de compilar:** consultar estudiantes (`GET /estudiantes` y `GET /estudiantes/{id}`) ahora permite `usuarios.gestionar` **o** `proyectos.registrar`. Así el coordinador puede armar equipos al registrar proyectos. Crear y editar estudiantes sigue siendo solo del administrador.
+
+Archivos modificados: `internal/usuarios/handler.go`, la matriz RBAC (`internal/server/rbac_test.go`), `api/openapi.yaml` y `backend/README.md`. Falta ejecutar `go vet ./...` y `go test ./...` en el equipo del usuario.
