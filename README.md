@@ -1,134 +1,95 @@
-# 🎓 PEI – Plataforma de Evaluación de Integradoras
+# PEI · Plataforma de Evaluación de Proyectos Integradores
 
-<p align="center">
-  <strong>Universidad Tecnológica de Xicotepec de Juárez</strong>
-</p>
+Plataforma web del equipo TALTECH para apoyar la gestión, seguimiento y evaluación de los Proyectos Integradores de la Universidad Tecnológica de Xicotepec de Juárez (UTXJ).
 
-<p align="center">
-  Plataforma web para la gestión, seguimiento y evaluación de Proyectos Integradores.
-</p>
+## Problemática y propósito
 
----
+El registro, revisión, preselección y evaluación de proyectos se realizaba con información dispersa, hojas de cálculo y formatos separados. PEI busca centralizar esos procesos, dar trazabilidad a los proyectos y ofrecer acceso a la información según las responsabilidades de cada usuario.
 
-## 📌 Descripción del proyecto
+### Objetivo general
 
-**PEI (Plataforma de Evaluación de Proyectos Integradores)** es un sistema web desarrollado por el equipo TALTECH para la Universidad Tecnológica de Xicotepec de Juárez.
+Desarrollar una plataforma web que gestione de forma organizada los Proyectos Integradores, desde su registro y seguimiento hasta su evaluación y consulta de resultados.
 
-El proyecto surge de la necesidad de centralizar y mejorar los procesos relacionados con los Proyectos Integradores, debido a que actividades como el registro, consulta, preselección, evaluación y administración se realizan mediante herramientas dispersas, hojas de cálculo y formatos independientes.
+### Objetivos específicos
 
-La plataforma busca ofrecer un espacio centralizado que facilite la gestión de la información, optimice los procesos administrativos y permita dar seguimiento a los proyectos durante sus diferentes etapas.
+- Centralizar la información de proyectos, eventos y participantes.
+- Facilitar el registro, consulta y seguimiento de proyectos.
+- Apoyar la preselección y evaluación con criterios definidos.
+- Proporcionar herramientas de administración y publicación de resultados.
+- Controlar el acceso conforme a roles y permisos.
 
-## 🎯 Objetivo general
+## Alcance y funcionalidades
 
-Desarrollar una plataforma web que permita gestionar de manera organizada los Proyectos Integradores de la Universidad Tecnológica de Xicotepec de Juárez, facilitando su registro, consulta, preselección, evaluación y administración mediante herramientas digitales.
+El repositorio contiene una API REST en Go y una aplicación web Vue 3. El sistema contempla gestión de usuarios y catálogos, eventos y convocatorias, proyectos y evidencias, preselección, rúbricas, asignación y evaluación, ranking, estadísticas, resultados y auditoría. La UI incluye sitio público, operaciones de administración y vistas diferenciadas para estudiantes y evaluadores. La cobertura concreta se documenta en [`frontend/COBERTURA.md`](frontend/COBERTURA.md) y el estado técnico en los README de cada componente.
 
-## 🎯 Objetivos específicos
+## Tipos de usuario
 
-- Centralizar la información de los Proyectos Integradores.
-- Facilitar el registro y consulta de proyectos.
-- Optimizar los procesos de preselección y evaluación.
-- Proporcionar herramientas para la administración de proyectos.
-- Mejorar el seguimiento de las actividades y resultados.
-- Facilitar el acceso a la información de acuerdo con los permisos de cada usuario.
+- **Administrador:** administra cuentas, permisos, catálogos y configuración.
+- **Coordinador:** gestiona eventos, proyectos, evaluadores y resultados.
+- **Docente/evaluador:** atiende proyectos asignados y captura evaluaciones.
+- **Estudiante:** consulta y da seguimiento a sus proyectos.
+- **Visitante:** consulta información y resultados publicados.
 
-## 🚀 Funcionalidades principales
+Los permisos efectivos se verifican en el backend. Las capacidades de cada rol pueden depender de la configuración almacenada.
 
-La plataforma contempla los siguientes módulos:
+## Tecnologías y arquitectura
 
-| Módulo | Descripción |
+Aplicación cliente-servidor: el navegador consume la API por HTTP/JSON; solo el backend accede a las bases de datos.
+
+| Componente | Tecnología |
 |---|---|
-| Gestión de usuarios | Administración de cuentas y accesos. |
-| Registro de proyectos | Captura y almacenamiento de información de proyectos integradores. |
-| Consulta de proyectos | Visualización de proyectos registrados. |
-| Preselección | Organización y revisión de propuestas. |
-| Evaluación | Gestión del proceso de evaluación de proyectos. |
-| Administración | Control y gestión general de la plataforma. |
-| Seguimiento | Consulta del avance y estado de los proyectos. |
+| Frontend | Vue 3, Vite 6, JavaScript |
+| API y backend | Go 1.25, `net/http`, API REST y OpenAPI 3.0.3 |
+| Datos transaccionales | MySQL |
+| Auditoría | MongoDB, alimentado mediante Outbox desde MySQL |
+| Versionamiento | Git y GitHub |
+| Gestión del proyecto | Scrum (según documentación del equipo) |
 
-*Nota: Los módulos descritos representan el alcance funcional del proyecto y su implementación dependerá de la etapa de desarrollo.*
+MySQL es la fuente de verdad de los datos de negocio. La auditoría se registra primero en MySQL y se replica de forma asíncrona a MongoDB. La UI y API están en directorios separados.
 
-## 🏗️ Arquitectura del proyecto
+## Organización del repositorio
 
-PEI se desarrolla como una plataforma web con una estructura orientada a facilitar la administración de información y la interacción entre los diferentes tipos de usuarios.
+- [`frontend/`](frontend/): SPA, vistas, componentes, estado y cliente HTTP.
+- [`backend/`](backend/): API Go, módulos, OpenAPI, migraciones SQL, inicialización Mongo y pruebas.
+- [`Documentacion/`](Documentacion/): requisitos y documentos académicos del proyecto.
+- [`Recursos/`](Recursos/): recursos gráficos y materiales del equipo.
+- [`docs/context/`](docs/context/): diagnóstico técnico y handoff para herramientas de desarrollo asistido.
 
-Sus principales áreas de trabajo son:
+## Requisitos generales
 
-- **Interfaz de usuario:** presentación de información y herramientas de interacción.
-- **Lógica del sistema:** procesamiento de operaciones y reglas de negocio.
-- **Gestión de datos:** almacenamiento, consulta y administración de información.
-- **Control de acceso:** administración de usuarios y permisos.
+- Go 1.25 o superior.
+- Node.js según `frontend/package.json` y npm.
+- MySQL con el esquema requerido por backend (por defecto `0004_v4`).
+- MongoDB para la proyección de auditoría; su obligatoriedad se configura.
+- Variables locales de entorno creadas a partir de los `.env.example`; no versionar secretos.
 
-## 🛠️ Tecnologías utilizadas
+Para instalar y arrancar servicios consulta [`INSTALACION.md`](INSTALACION.md), [`backend/README.md`](backend/README.md) y [`frontend/README.md`](frontend/README.md). La API publica Swagger/OpenAPI durante la ejecución.
 
-Las tecnologías definitivas se documentarán conforme a la implementación del proyecto.
+## Estado del proyecto
 
-| Área | Tecnología |
-|---|---|
-| Frontend | Vue 3 y Vite 6 (aplicación en `frontend/`) |
-| Backend | Go 1.25 (API REST `sei-api`, carpeta `backend/`) |
-| Base de datos | MySQL 8/9 (datos) y MongoDB 7 (auditoría) |
-| Diseño de interfaces | Figma |
-| Control de versiones | Git y GitHub |
-| Gestión del proyecto | Metodología Scrum |
+**En desarrollo.** La rama principal contiene backend/API y una interfaz web con flujos públicos, administrativos, de estudiante y evaluación. El proyecto aún requiere validación integral en el entorno objetivo, revisión de cobertura frente a los requisitos institucionales y evolución de sus módulos. No se afirma aquí que las pruebas se hayan ejecutado en este punto de guardado.
 
-## ⚙️ Instalación y ejecución
+## Equipo TALTECH · Equipo #1
 
-La guía completa para instalar y ejecutar el backend después de clonar está en **[INSTALACION.md](INSTALACION.md)**:
-programas necesarios, creación de las bases de datos, archivo `.env`, arranque, comprobación y problemas comunes.
+Integrantes y responsabilidades reproducidos de la documentación inicial del proyecto:
 
-Resumen (Windows, PowerShell):
-
-```powershell
-git clone https://github.com/Angel-Saul/Taltech_PEI.git
-cd Taltech_PEI\backend
-# Crear las bases con db/mysql/0003_v3_base.sql, db/mysql/0004_v4.sql y db/mongo/init.js (ver INSTALACION.md)
-Copy-Item .env.example .env   # completar MySQL, MongoDB y SEI_JWT_SECRET
-go run ./cmd/sei-api          # API en http://localhost:8080 · Swagger en http://localhost:8080/docs
-```
-
-En otra terminal, inicia el frontend desde `frontend/` con `npm install`, copia `.env.example` a `.env` y ejecuta `npm run dev`. La interfaz abre en http://localhost:5173. Consulta [frontend/README.md](frontend/README.md) y [frontend/COBERTURA.md](frontend/COBERTURA.md) para los pasos y las pantallas disponibles.
-
-## 👥 Equipo de desarrollo
-
-**Equipo #1 – TALTECH**
-
-| Integrante | Responsabilidad |
+| Integrante | Responsabilidad documentada |
 |---|---|
 | Angel Saúl Barrios Martínez | Líder del equipo / SysAdmin |
-| Luis Felipe Cázarez Márquez | DNSAdmin |
+| Luis Felipe Cázares Márquez | DNSAdmin |
 | Carlos Rene Morales Santos | Desarrollo |
 | Juan Pablo Reyes Cruz | Desarrollo |
 | Aylin Esteban Luna | Desarrollo |
 | Jonhy Neri Hernandez | Desarrollo |
 | Erick Uriel Perez Valenzuela | Desarrollo |
 
-## 📋 Metodología de trabajo
+## Documentación
 
-El desarrollo del proyecto se organiza mediante la metodología ágil **Scrum**, que permite distribuir las actividades en iteraciones o sprints, establecer objetivos de trabajo y dar seguimiento al avance del equipo.
-
-## 🌐 Información del proyecto
-
-- **Nombre del proyecto:** Plataforma de Evaluación de Proyectos Integradores.
-- **Nombre corto:** PEI.
-- **Equipo de desarrollo:** TALTECH.
-- **Equipo:** #1.
-- **Institución:** Universidad Tecnológica de Xicotepec de Juárez.
-- **Tipo de alojamiento:** Propio.
-- **Repositorio:** [Taltech_PEI](https://github.com/Angel-Saul/Taltech_PEI).
-
-## 📈 Estado del proyecto
-
-**En desarrollo.**
-
-El proyecto se encuentra en proceso de construcción, integración y documentación de sus diferentes componentes.
-
-## 📄 Licencia
+- [Instalación general](INSTALACION.md)
+- [API y contrato OpenAPI](backend/api/README.md)
+- [Backend](backend/README.md)
+- [Frontend](frontend/README.md) · [cobertura de pantallas](frontend/COBERTURA.md)
+- [Documentación institucional y requisitos](Documentacion/)
+- [Contexto técnico y handoff](docs/context/00_CONTEXTO_ACTUAL.md)
 
 Proyecto académico desarrollado para la Universidad Tecnológica de Xicotepec de Juárez.
-
----
-
-<p align="center">
-  <strong>PEI – TALTECH</strong><br>
-  Transformando la gestión de los Proyectos Integradores mediante soluciones digitales.
-</p>
