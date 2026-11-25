@@ -183,3 +183,33 @@ El aumento de unos 7 KiB gzip viene de los avisos, las transiciones, la marca en
 - Las etiquetas de algunos `select` dependen de su `placeholder`.
 - El indicador «API local» siempre está en verde, aunque la API no esté disponible.
 - La métrica fija «En línea» en la portada.
+
+## 9. Revisión de espaciado y maquetación (2026-11-24, navegador integrado en Windows)
+
+Se recorrieron las 6 pantallas públicas, las 3 de acceso y las 11 secciones privadas a 375, 768 y 1280 px. Se usó un script que detecta solapes entre elementos, contenido fuera del viewport, texto recortado, botones a menos de 6 px y áreas táctiles pequeñas.
+
+Las pantallas privadas se dibujaron con **respuestas de la API simuladas en la pestaña** (fetch reemplazado temporalmente), porque el backend no estaba en marcha. Esto valida la maquetación, no el funcionamiento. El cálculo del puntaje en vivo (RN-08) dio 45 = 30 + 25 × 0.60.
+
+| Pantalla | Problema | Corrección (`design-system.css` / `App.vue`) |
+|---|---|---|
+| Tablas de Proyectos y Evaluadores | Botones de ícono apilados y pegados (0 px) | `td > .icon-button + .icon-button` con 6 px y `nowrap` |
+| Auditoría | Filtros «Hasta» y «Aplicar» fuera del ancho a 1280 px | `.app-toolbar` con salto de línea |
+| Personas | El avatar se encogía y se cortaba con nombres largos | `flex: none` en avatares e íconos |
+| Barra lateral | Con 10 secciones, la tarjeta de ayuda chocaba con el menú | Scroll interno delgado, `nowrap` y separación |
+| Resultados | Las tablas de estadísticas se forzaban a 680 px y su scroll chocaba con el título siguiente | Las tablas de 4 columnas o menos se adaptan; margen entre tabla y título |
+| Resumen (móvil) | Las filas de actividad medían 474 px en una tarjeta de 320 y se cortaba la insignia de estado | `minmax(0, 1fr)` en `.activity-list` |
+| Eventos (768 px) | Los botones de la tarjeta se salían por la derecha | `.event-card-actions` con salto de línea |
+| Títulos (`h3`, cifras, avatares) | Se veían en serif: `style.css` usa Manrope y DM Sans sin cargarlas | `@font-face` local con Trebuchet MS y Segoe UI, sin descargas |
+| Login (móvil) | Los beneficios en 3 columnas pasaban el texto por debajo de la palomita | Una columna con el ícono alineado |
+| Encabezado (móvil) | Botón de menú de 34×22 px; «Volver al inicio» de 14 px de alto | 44×44 px y 32 px de alto; cerrar aviso a 32 px |
+| Portada, Eventos y Proyectos públicos | «No hay eventos» o «Sin resultados» aparecían con la API caída | Mensaje de «no disponible» cuando hay error de conexión |
+| Navegación | El título «Proyectos asignados» aparecía al administrador; la guardia bloqueaba `/app/evaluaciones` aunque tuviera el permiso | `isEvaluator` excluye al rol administrativo; sección «Mis evaluaciones» por permiso |
+| Accesibilidad | 15 botones de solo ícono sin `aria-label` | `aria-label` agregado |
+
+**Resultado:** 0 solapes, 0 contenido fuera del viewport y 0 desbordamiento horizontal de página en todas las pantallas y anchos revisados. Las tablas anchas (5 columnas o más) conservan el scroll horizontal dentro de su contenedor, a propósito.
+
+**Pendiente:**
+
+- En móvil, la tabla de Proyectos obliga a desplazarse para llegar a las acciones. Una vista de tarjetas sería mejor para RN-16.
+- Los campos del editor de criterios solo tienen placeholder, sin etiqueta visible.
+- La revisión con datos reales queda para cuando el backend esté en marcha.
