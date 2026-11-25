@@ -565,10 +565,10 @@ td:has(> .icon-button) { white-space: nowrap; }
 
 /* style.css heredado usa «Manrope» y «DM Sans» sin cargarlas ni dar respaldo: en Windows caían en una serif.
    Se asignan a las fuentes locales del sistema de diseño (sin descargas). */
-@font-face { font-family: Manrope; font-weight: 100 600; src: local("Trebuchet MS"), local("TrebuchetMS"), local("Segoe UI"), local("Helvetica Neue"), local("Arial"); }
-@font-face { font-family: Manrope; font-weight: 700 900; src: local("Trebuchet MS Bold"), local("TrebuchetMS-Bold"), local("Segoe UI Bold"), local("SegoeUI-Bold"), local("Helvetica Neue Bold"), local("Arial Bold"), local("Arial-BoldMT"); }
-@font-face { font-family: "DM Sans"; font-weight: 100 500; src: local("Segoe UI"), local("Aptos"), local("Helvetica Neue"), local("Arial"); }
-@font-face { font-family: "DM Sans"; font-weight: 600 900; src: local("Segoe UI Bold"), local("SegoeUI-Bold"), local("Aptos Bold"), local("Helvetica Neue Bold"), local("Arial Bold"), local("Arial-BoldMT"); }
+@font-face { font-family: Manrope; font-weight: 100 600; src: local("Trebuchet MS"), local("TrebuchetMS"), local("Segoe UI"), local("Helvetica Neue"), local("Arial"), local("Inter"), local("Liberation Sans"), local("DejaVu Sans"); }
+@font-face { font-family: Manrope; font-weight: 700 900; src: local("Trebuchet MS Bold"), local("TrebuchetMS-Bold"), local("Segoe UI Bold"), local("SegoeUI-Bold"), local("Helvetica Neue Bold"), local("Arial Bold"), local("Arial-BoldMT"), local("Inter Bold"), local("Inter-Bold"), local("Liberation Sans Bold"), local("DejaVu Sans Bold"); }
+@font-face { font-family: "DM Sans"; font-weight: 100 500; src: local("Segoe UI"), local("Aptos"), local("Helvetica Neue"), local("Arial"), local("Inter"), local("Liberation Sans"), local("DejaVu Sans"); }
+@font-face { font-family: "DM Sans"; font-weight: 600 900; src: local("Segoe UI Bold"), local("SegoeUI-Bold"), local("Aptos Bold"), local("Helvetica Neue Bold"), local("Arial Bold"), local("Arial-BoldMT"), local("Inter Bold"), local("Inter-Bold"), local("Liberation Sans Bold"), local("DejaVu Sans Bold"); }
 .avatar, .small-avatar, .table-mark, .list-icon, .metric-icon, .activity-symbol { flex: none; }
 .sidebar { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 .side-nav button { white-space: nowrap; }
