@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>PEI · Paleta de colores actual</title>
+  <style>
+    :root{font-family:"Segoe UI",Arial,sans-serif;color:#171526;background:#f5f2ff;line-height:1.5}
+    *{box-sizing:border-box}body{margin:0;padding:32px 18px 64px}
+    main{max-width:1120px;margin:auto}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif;line-height:1.15}
+    h1{font-size:clamp(30px,5vw,48px);margin:0 0 8px}h2{margin:38px 0 14px}
+    p{color:#777487}.notice{background:#fff;border-left:4px solid #6242d4;padding:14px 18px;border-radius:10px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
+    .swatch{background:#fff;border:1px solid #e5e1ef;border-radius:14px;overflow:hidden}
+    .paint{height:76px;border-bottom:1px solid #e5e1ef}.meta{padding:12px 14px}
+    .meta strong,.meta code,.meta small{display:block}.meta strong{font-size:14px}.meta code{font-size:12px;color:#5d596e}
+    .meta small{font-size:12px;color:#777487;margin-top:4px}
+    .sample-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .button{border:0;border-radius:11px;padding:12px 18px;font:700 14px "Segoe UI",Arial,sans-serif}
+    .primary{background:#6242d4;color:#fff}.primary:hover{background:#4e30be}
+    .dark{background:#171526;color:#fff}.soft{background:#ebe6ff;color:#5941b8;border:1px solid #e5e0f3}
+    .card{max-width:390px;background:#fff;border:1px solid #e5e1ef;border-radius:16px;padding:20px;box-shadow:0 8px 26px rgba(39,29,81,.055)}
+    .card .pill{display:inline-block;border-radius:999px;background:#dff5ec;color:#18745f;padding:4px 10px;font-size:12px;font-weight:700}
+    .form{max-width:420px;background:#fff;border:1px solid #e5e1ef;border-radius:16px;padding:20px;display:grid;gap:12px}
+    label{font-size:13px;font-weight:650}input{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid #d5cfe4;border-radius:10px;font:14px "Segoe UI",Arial,sans-serif;color:#171526}
+    input:focus{border-color:#8b73e5;outline:3px solid rgba(105,77,214,.13)}
+    .type-sample{background:#fff;border:1px solid #e5e1ef;border-radius:14px;padding:20px}
+    .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+    .pair article{border-radius:12px;padding:18px;font-weight:700}.institution{background:#12325a;color:white}
+    .institution span{color:#7ea9d4}.muted{background:#fff;color:#777487;border:1px solid #e5e1ef}
+    footer{margin-top:36px;font-size:13px;color:#5d596e}
+    @media(max-width:520px){body{padding:24px 12px}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Paleta actual de PEI</h1>
+  <p>Inventario visual independiente de dependencias externas. Valores tomados del CSS y de Recursos/logos versionados.</p>
+  <p class="notice"><strong>Estado del diseño:</strong> la interfaz usa tema claro lavanda/violeta. El azul institucional se registra aparte desde los logos; no se ha declarado como tema web. Esta página documenta el estado existente, no propone ni aplica rediseños.</p>
+
+  <h2>Tokens del tema</h2>
+  <div class="grid">
+    <article class="swatch" data-name="Tinta principal · --ink" data-hex="#171526" data-use="Texto y encabezados · design-system.css:4"></article>
+    <article class="swatch" data-name="Tinta suave · --ink-soft" data-hex="#3F3B50" data-use="Texto enfatizado · :5"></article>
+    <article class="swatch" data-name="Texto secundario · --muted" data-hex="#777487" data-use="Ayuda y descripción · :6"></article>
+    <article class="swatch" data-name="Texto secundario fuerte · --muted-strong" data-hex="#5D596E" data-use="Navegación · :7"></article>
+    <article class="swatch" data-name="Borde · --line" data-hex="#E5E1EF" data-use="Divisores · :8"></article>
+    <article class="swatch" data-name="Borde fuerte · --line-strong" data-hex="#D5CFE4" data-use="Controles · :9"></article>
+    <article class="swatch" data-name="Fondo · --canvas" data-hex="#F5F2FF" data-use="Lienzo principal · :10"></article>
+    <article class="swatch" data-name="Fondo suave · --canvas-soft" data-hex="#FBFAFF" data-use="Fondo alterno · :11"></article>
+    <article class="swatch" data-name="Superficie · --surface" data-hex="#FFFFFF" data-use="Tarjetas y formularios · :12"></article>
+    <article class="swatch" data-name="Superficie tintada · --surface-tint" data-hex="#F7F5FC" data-use="Paneles · :13"></article>
+    <article class="swatch" data-name="Primario · --primary" data-hex="#6242D4" data-use="Acciones/enlaces · :14"></article>
+    <article class="swatch" data-name="Primario fuerte · --primary-strong" data-hex="#4E30BE" data-use="Hover · :15"></article>
+    <article class="swatch" data-name="Primario suave · --primary-soft" data-hex="#EBE6FF" data-use="Selección/iconos · :16"></article>
+    <article class="swatch" data-name="Éxito · --mint" data-hex="#DFF5EC" data-use="Fondo positivo · :17"></article>
+    <article class="swatch" data-name="Texto de éxito · --mint-ink" data-hex="#18745F" data-use="Texto de estado · :18"></article>
+    <article class="swatch" data-name="Advertencia · --amber" data-hex="#FFF0D4" data-use="Fondo de atención · :19"></article>
+    <article class="swatch" data-name="Texto de advertencia · --amber-ink" data-hex="#9A6510" data-use="Texto de estado · :20"></article>
+    <article class="swatch" data-name="Error · --rose" data-hex="#FFE6E8" data-use="Fondo de error · :21"></article>
+    <article class="swatch" data-name="Texto de error · --rose-ink" data-hex="#B34353" data-use="Texto de estado · :22"></article>
+    <article class="swatch" data-name="Informativo · --sky" data-hex="#E5F2FF" data-use="Fondo informativo · :23"></article>
+    <article class="swatch" data-name="Texto informativo · --sky-ink" data-hex="#2864A7" data-use="Texto de estado · :24"></article>
+  </div>
+
+  <h2>Activos de identidad institucional</h2>
+  <p>Colores leídos de Recursos/logos. Se muestran aparte de los tokens del tema de interfaz.</p>
+  <div class="grid">
+    <article class="swatch" data-name="Azul marino del isotipo" data-hex="#12325A" data-use="Fondos y logotipo · SVG"></article>
+    <article class="swatch" data-name="Azul de logotipo" data-hex="#2561A7" data-use="Acento tipográfico · SVG"></article>
+    <article class="swatch" data-name="Azul claro del isotipo" data-hex="#7EA9D4" data-use="Trazos y acento · SVG"></article>
+    <article class="swatch" data-name="Blanco de marca" data-hex="#FFFFFF" data-use="Contraste del isotipo · SVG"></article>
+  </div>
+
+  <h2>Estados adicionales de componentes</h2>
+  <div class="grid">
+    <article class="swatch" data-name="Neutral" data-hex="#EFEDF4" data-use="Fondo pill; texto #625E6E · design-system.css:195–204"></article>
+    <article class="swatch" data-name="Texto neutral" data-hex="#625E6E" data-use="Texto sobre fondo neutral · design-system.css"></article>
+    <article class="swatch" data-name="Error alert" data-hex="#FFF0F1" data-use="Fondo; texto #973B48 · :202"></article>
+    <article class="swatch" data-name="Texto error alert" data-hex="#973B48" data-use="Texto sobre #FFF0F1 · design-system.css"></article>
+    <article class="swatch" data-name="Success alert" data-hex="#EDFAF4" data-use="Fondo; texto #286F5C · :203"></article>
+    <article class="swatch" data-name="Texto success alert" data-hex="#286F5C" data-use="Texto sobre #EDFAF4 · design-system.css"></article>
+    <article class="swatch" data-name="Warning alert" data-hex="#FFF8E9" data-use="Fondo; texto #845B12 · :204"></article>
+    <article class="swatch" data-name="Texto warning alert" data-hex="#845B12" data-use="Texto sobre #FFF8E9 · design-system.css"></article>
+  </div>
+
+  <h2>Ejemplos de interfaz</h2>
+  <div class="sample-row"><button class="button primary">Acción principal</button><button class="button dark">Acción oscura</button><button class="button soft">Acción secundaria</button></div>
+  <h3>Tarjeta</h3>
+  <article class="card"><span class="pill">Estado positivo</span><h3>Proyecto integrador</h3><p>Superficie blanca con borde y sombra suave sobre el lienzo lavanda.</p></article>
+  <h3>Formulario</h3>
+  <form class="form"><label>Correo institucional<input type="email" placeholder="nombre@utxj.edu.mx"></label><label>Nombre del proyecto<input type="text" placeholder="Escribe un nombre"></label><button class="button primary" type="button">Guardar</button></form>
+  <h3>Tipografía</h3>
+  <div class="type-sample"><h2 style="font-family:'Trebuchet MS','Segoe UI',sans-serif">Trebuchet MS · encabezado</h2><p style="font-family:'Segoe UI',Aptos,sans-serif">Segoe UI / Aptos · texto de interfaz</p><small>Las familias dependen de las fuentes instaladas en el equipo.</small></div>
+  <h3>Combinaciones observadas</h3>
+  <div class="pair"><article style="background:#6242d4;color:#fff">Primario sobre blanco</article><article style="background:#fff;color:#171526;border:1px solid #e5e1ef">Tinta sobre superficie</article><article style="background:#dff5ec;color:#18745f">Éxito</article><article style="background:#fff0d4;color:#9a6510">Advertencia · contraste a revisar</article></div>
+  <div class="pair" style="margin-top:12px"><article class="institution">Azul institucional <span>acento azul claro</span></article><article class="muted">Texto secundario sobre blanco</article></div>
+  <footer>Fuente del tema: frontend/src/design-system.css. Esta muestra es autónoma y no carga fuentes, imágenes ni scripts de terceros. No existe un tema oscuro configurado.</footer>
+</main>
+<script>
+  document.querySelectorAll('.swatch').forEach(function(card){
+    var hex=card.dataset.hex.replace('#','');
+    var normalized=hex.length===3?hex.split('').map(function(c){return c+c}).join(''):hex;
+    var rgb=[0,2,4].map(function(i){return parseInt(normalized.slice(i,i+2),16)}).join(', ');
+    var paint=document.createElement('div');paint.className='paint';paint.style.backgroundColor=card.dataset.hex;
+    var meta=document.createElement('div');meta.className='meta';
+    var name=document.createElement('strong');name.textContent=card.dataset.name;
+    var code=document.createElement('code');code.textContent=card.dataset.hex+' · RGB('+rgb+')';
+    var use=document.createElement('small');use.textContent=card.dataset.use;
+    meta.append(name,code,use);card.append(paint,meta);
+  });
+</script>
+</body>
+</html>

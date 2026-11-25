@@ -1,14 +1,10 @@
-# sei-api
+# Backend y API sei-api
 
-API REST de **PEI (Plataforma de Evaluación de Integradoras)**, UTXJ.
-Backend en Go que integra **MySQL** (fuente de verdad) y **MongoDB** (auditoría).
+API REST de PEI (Plataforma de Evaluación de Proyectos Integradores), UTXJ. Servicio Go que integra MySQL como fuente de verdad y MongoDB como destino de auditoría.
 
-> **Estado: fase 4.** Infraestructura (configuración, conexiones, errores, `/health`,
-> apagado controlado), **autenticación con permisos RBAC** y **recuperación de contraseña por correo**,
-> **auditoría en MongoDB**, **catálogos** (usuarios, roles, estudiantes, evaluadores, carreras, grupos y ODS),
-> **eventos, proyectos, evidencias y preselección**, **rúbricas, asignación de evaluadores y evaluaciones**
-> (con reapertura), **acceso del evaluador por enlace o QR** y **resultados, ranking y estadísticas**.
-> La matriz de permisos se prueba en las 93 operaciones. Sigue la fase 5 (frontend en Vue 3).
+El backend implementa infraestructura/health, JWT y RBAC, recuperación de contraseña, auditoría Outbox, usuarios/catálogos, eventos, proyectos/evidencias/preselección, rúbricas/evaluaciones/reapertura, acceso evaluador por enlace, ranking/estadísticas/resultados. La interfaz Vue está separada en ../frontend/.
+
+Contrato REST y operaciones por módulo: [api/README.md](api/README.md). Contrato normativo: [api/openapi.yaml](api/openapi.yaml). Hay suites unitarias, de integración y matriz RBAC en el repositorio; su mera presencia no indica que se hayan ejecutado en esta sesión.
 
 ---
 
