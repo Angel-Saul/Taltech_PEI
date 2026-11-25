@@ -589,3 +589,17 @@ td:has(> .icon-button) { white-space: nowrap; }
 .public-nav a[href="/"].router-link-active:not(.router-link-exact-active) { color: inherit; }
 .public-nav a[href="/"].router-link-active:not(.router-link-exact-active):after { right: 100%; }
 .mobile-public-nav a[href="/"].router-link-active:not(.router-link-exact-active) { background: transparent; color: inherit; font-weight: inherit; }
+
+/* Franja de cifras de la portada: las 4 tarjetas iguales (anula :first-child sin relleno y :last-child sin borde de style.css). */
+.stats-strip > article:nth-child(n) { padding: 18px 20px; border: 1px solid #e8e3f3; border-radius: 14px; }
+.stats-strip > article:after { display: none; }
+.stat-icon { grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: #efebfc; color: var(--primary); font-style: normal; }
+.stat-icon .app-icon { width: 22px; height: 22px; }
+.stats-strip > article:nth-child(2) .stat-icon { background: #e2f6ed; color: var(--mint-ink); }
+.stats-strip > article:nth-child(3) .stat-icon { background: #fff1da; color: var(--amber-ink); }
+.stats-strip > article:nth-child(4) .stat-icon { background: #e8f2ff; color: var(--sky-ink); }
+@media (max-width: 760px) {
+  .stats-strip > article:nth-child(n) { padding: 12px; }
+  .stat-icon { width: 36px; height: 36px; border-radius: 11px; }
+  .stat-icon .app-icon { width: 18px; height: 18px; }
+}
