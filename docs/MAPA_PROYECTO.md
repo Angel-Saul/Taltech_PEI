@@ -9,7 +9,7 @@
 | backend/ | API Go, contrato, SQL/Mongo, pruebas |
 | frontend/ | SPA Vue/Vite, CSS y documentos UI |
 | Documentacion/ | Requisitos y material académico PDF/DOCX |
-| Recursos/logos/ | Activos de identidad |
+| Recursos/ | Logotipos y videos finales |
 | docs/ | Arquitectura, mapa y reglas de negocio |
 
 ## Backend
