@@ -48,7 +48,7 @@ $PuertoMySQL = 3306
 mysql -u root -p -P $PuertoMySQL -e "SELECT version FROM pei_db.schema_migraciones;"
 ```
 
-Si la consulta muestra `0003_v3` y `0004_v4`, la base ya está lista. Si la base todavía no existe, crea el esquema desde la raíz del repositorio. Al cambiar el puerto, modifica el valor de `$PuertoMySQL` y úsalo también en el paso 5:
+Si la consulta muestra `0003_v3` y `0004_v4`, la base ya está lista. Si la base todavía no existe, crea el esquema desde la raíz del repositorio. Al cambiar el puerto, modifica el valor de `$PuertoMySQL` y úsalo también en el paso 4:
 
 ```powershell
 $PuertoMySQL = 3306
