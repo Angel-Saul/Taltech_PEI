@@ -53,7 +53,7 @@ MySQL es la fuente de verdad de los datos de negocio. La auditoría se registra 
 - [`backend/`](backend/): API Go, módulos, OpenAPI, migraciones SQL, inicialización Mongo y pruebas.
 - [`Documentacion/`](Documentacion/): requisitos y documentos académicos del proyecto.
 - [`Recursos/`](Recursos/): recursos gráficos y materiales del equipo.
-- [`docs/context/`](docs/context/): diagnóstico técnico y handoff para herramientas de desarrollo asistido.
+- [`docs/`](docs/): documentación técnica de arquitectura, mapa del repositorio y reglas de negocio.
 
 ## Requisitos generales
 

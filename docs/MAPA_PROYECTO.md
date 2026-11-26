@@ -10,8 +10,7 @@
 | frontend/ | SPA Vue/Vite, CSS y documentos UI |
 | Documentacion/ | Requisitos y material académico PDF/DOCX |
 | Recursos/logos/ | Activos de identidad |
-| docs/context/ | Diagnóstico y handoff |
-| PEI_estado_y_siguientes_pasos.md | Documento histórico preexistente, conservado sin modificar |
+| docs/ | Arquitectura, mapa y reglas de negocio |
 
 ## Backend
 
@@ -35,7 +34,5 @@
 - src/components/AppIcon.vue y HomeEventShowcase.vue.
 - src/style.css y design-system.css.
 - README.md, COBERTURA.md, DESIGN_SYSTEM.md, PALETA_COLORES.html.
-
-En el workspace también aparecen archivos antiguos en frontend/src/views, stores, api/client.js y styles/base.css excluidos por .git/info/exclude. No están versionados/importados por main.js actual. Se dejaron intactos; al inventariar producto, usar archivos seguidos por Git.
 
 Ignorar artefactos y secretos: node_modules, dist, uploads, .env, cachés y binarios.
