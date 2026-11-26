@@ -29,11 +29,17 @@ func NewHandler(svc Service, guard *auth.Guard, log *slog.Logger) *Handler {
 //   - Usuarios, estudiantes y cambios de permisos: usuarios.gestionar (solo administrador).
 //   - Ver roles: cualquier usuario con sesión.
 //   - Listar evaluadores: usuarios.gestionar o evaluadores.asignar (el coordinador los asigna).
+//   - Consultar estudiantes: usuarios.gestionar o proyectos.registrar (para armar el equipo de un proyecto).
+//     Crear y editar estudiantes sigue siendo solo de usuarios.gestionar.
 func (h *Handler) Register(mux *http.ServeMux) {
 	admin := func(f http.HandlerFunc) http.Handler {
 		return httpx.Chain(f, h.guard.Authenticate(false), h.guard.Require(auth.PermUsuariosGestionar))
 	}
 	session := func(f http.HandlerFunc) http.Handler { return httpx.Chain(f, h.guard.Authenticate(false)) }
+	studentRead := func(f http.HandlerFunc) http.Handler {
+		return httpx.Chain(f, h.guard.Authenticate(false),
+			h.guard.RequireAny(auth.PermUsuariosGestionar, auth.PermProyectosRegistrar))
+	}
 	evalRead := func(f http.HandlerFunc) http.Handler {
 		return httpx.Chain(f, h.guard.Authenticate(false),
 			h.guard.RequireAny(auth.PermUsuariosGestionar, auth.PermEvaluadoresAsignar))
@@ -50,8 +56,8 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.Handle("GET /api/v1/roles", session(h.listRoles))
 	mux.Handle("PUT /api/v1/roles/{id}/permisos", admin(h.setRolPermisos))
 
-	mux.Handle("GET /api/v1/estudiantes", admin(h.list(Filtro{Rol: "estudiante"})))
-	mux.Handle("GET /api/v1/estudiantes/{id}", admin(h.getAs("estudiante")))
+	mux.Handle("GET /api/v1/estudiantes", studentRead(h.list(Filtro{Rol: "estudiante"})))
+	mux.Handle("GET /api/v1/estudiantes/{id}", studentRead(h.getAs("estudiante")))
 	mux.Handle("POST /api/v1/estudiantes", admin(h.createEstudiante))
 	mux.Handle("PATCH /api/v1/estudiantes/{id}", admin(h.updateEstudiante))
 

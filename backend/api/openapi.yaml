@@ -392,7 +392,7 @@ paths:
     get:
       tags: [Usuarios]
       summary: Listar estudiantes
-      description: "Permiso: usuarios.gestionar."
+      description: "Permiso: usuarios.gestionar o proyectos.registrar (consulta para armar equipos)."
       security: [{ bearer: [] }]
       parameters:
         - { name: q, in: query, description: "Busca en nombre, apellido, correo o matrícula", schema: { type: string } }
@@ -421,7 +421,7 @@ paths:
     get:
       tags: [Usuarios]
       summary: Ver estudiante
-      description: "Permiso: usuarios.gestionar."
+      description: "Permiso: usuarios.gestionar o proyectos.registrar."
       security: [{ bearer: [] }]
       parameters:
         - { $ref: "#/components/parameters/ID" }

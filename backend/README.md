@@ -218,7 +218,7 @@ También puedes probar todo desde `http://localhost:8080/docs` con el botón **A
 | Rutas | Quién | Notas |
 | --- | --- | --- |
 | `/api/v1/usuarios`, `/usuarios/{id}` | Administrador | Crear (admin, coordinador o docente), editar, `PATCH /estado`, `POST /password-temporal`, `PUT /permisos` |
-| `/api/v1/estudiantes`, `/estudiantes/{id}` | Administrador | Usuario + matrícula + grupo en una sola operación |
+| `/api/v1/estudiantes`, `/estudiantes/{id}` | Administrador (alta y edición); consulta también con `proyectos.registrar` | Usuario + matrícula + grupo en una sola operación |
 | `/api/v1/evaluadores`, `/evaluadores/{id}` | Administrador (ver: también coordinador) | Docentes y evaluadores externos (RN-16) |
 | `GET /api/v1/roles`, `PUT /roles/{id}/permisos` | Ver: cualquiera; cambiar: administrador | El administrador no puede perder `usuarios.gestionar` |
 | `/api/v1/carreras`, `/grupos` | Ver: cualquiera con sesión; cambiar: `catalogos.gestionar` | Sin borrado: se desactivan (`activa` / `activo`) |
