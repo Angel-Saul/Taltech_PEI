@@ -27,8 +27,7 @@
     input:focus{border-color:#8b73e5;outline:3px solid rgba(105,77,214,.13)}
     .type-sample{background:#fff;border:1px solid #e5e1ef;border-radius:14px;padding:20px}
     .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-    .pair article{border-radius:12px;padding:18px;font-weight:700}.institution{background:#12325a;color:white}
-    .institution span{color:#7ea9d4}.muted{background:#fff;color:#6e6b7d;border:1px solid #e5e1ef}
+    .pair article{border-radius:12px;padding:18px;font-weight:700}.muted{background:#fff;color:#6e6b7d;border:1px solid #e5e1ef}
     footer{margin-top:36px;font-size:13px;color:#5d596e}
     @media(max-width:520px){body{padding:24px 12px}.grid{grid-template-columns:1fr}}
   </style>
@@ -36,8 +35,8 @@
 <body>
 <main>
   <h1>Paleta actual de PEI</h1>
-  <p>Inventario visual independiente de dependencias externas. Valores tomados del CSS y de Recursos/logos versionados.</p>
-  <p class="notice"><strong>Estado del diseño:</strong> la interfaz usa tema claro lavanda/violeta. El azul institucional se registra aparte desde los logos; no se ha declarado como tema web. Esta página documenta el estado existente, no propone ni aplica rediseños.</p>
+  <p>Inventario visual independiente de dependencias externas. Valores tomados del CSS y de la marca PEI en frontend/public/brand.</p>
+  <p class="notice"><strong>Estado del diseño:</strong> la interfaz usa tema claro lavanda/violeta y la marca PEI vigente en violeta, tinta y menta.</p>
 
   <h2>Tokens del tema</h2>
   <div class="grid">
@@ -64,13 +63,14 @@
     <article class="swatch" data-name="Texto informativo · --sky-ink" data-hex="#2864A7" data-use="Texto de estado · :24"></article>
   </div>
 
-  <h2>Activos de identidad institucional</h2>
-  <p>Colores leídos de Recursos/logos. Se muestran aparte de los tokens del tema de interfaz.</p>
+  <h2>Colores de marca PEI</h2>
+  <p>Colores de los activos vigentes en frontend/public/brand.</p>
   <div class="grid">
-    <article class="swatch" data-name="Azul marino del isotipo" data-hex="#12325A" data-use="Fondos y logotipo · SVG"></article>
-    <article class="swatch" data-name="Azul de logotipo" data-hex="#2561A7" data-use="Acento tipográfico · SVG"></article>
-    <article class="swatch" data-name="Azul claro del isotipo" data-hex="#7EA9D4" data-use="Trazos y acento · SVG"></article>
-    <article class="swatch" data-name="Blanco de marca" data-hex="#FFFFFF" data-use="Contraste del isotipo · SVG"></article>
+    <article class="swatch" data-name="Violeta PEI" data-hex="#6242D4" data-use="Fondo del isotipo y acciones"></article>
+    <article class="swatch" data-name="Violeta profundo" data-hex="#4E30BE" data-use="Énfasis y hover"></article>
+    <article class="swatch" data-name="Tinta PEI" data-hex="#171526" data-use="Logotipo y texto"></article>
+    <article class="swatch" data-name="Menta hito" data-hex="#7BE3C0" data-use="Punto del isotipo"></article>
+    <article class="swatch" data-name="Menta acento" data-hex="#18A57A" data-use="Punto del logotipo sobre fondo claro"></article>
   </div>
 
   <h2>Estados adicionales de componentes</h2>
@@ -95,7 +95,7 @@
   <div class="type-sample"><h2 style="font-family:'Trebuchet MS','Segoe UI',sans-serif">Trebuchet MS · encabezado</h2><p style="font-family:'Segoe UI',Aptos,sans-serif">Segoe UI / Aptos · texto de interfaz</p><small>Las familias dependen de las fuentes instaladas en el equipo.</small></div>
   <h3>Combinaciones observadas</h3>
   <div class="pair"><article style="background:#6242d4;color:#fff">Primario sobre blanco</article><article style="background:#fff;color:#171526;border:1px solid #e5e1ef">Tinta sobre superficie</article><article style="background:#dff5ec;color:#18745f">Éxito</article><article style="background:#fff0d4;color:#9a6510">Advertencia · contraste a revisar</article></div>
-  <div class="pair" style="margin-top:12px"><article class="institution">Azul institucional <span>acento azul claro</span></article><article class="muted">Texto secundario sobre blanco</article></div>
+  <div class="pair" style="margin-top:12px"><article style="background:#6242d4;color:#7be3c0">Marca PEI <span>violeta y menta</span></article><article class="muted">Texto secundario sobre blanco</article></div>
   <h3>Marca PEI (2026-11-24)</h3>
   <div class="pair"><article style="background:#6242d4;color:#fff">Violeta PEI #6242D4 · isotipo</article><article style="background:#171526;color:#7be3c0">Menta hito #7BE3C0 sobre tinta #171526</article></div>
   <div class="pair" style="margin-top:12px"><article style="background:#fff;color:#18a57a;border:1px solid #e5e1ef">Menta acento #18A57A · punto del logotipo (gráfico, 3.13:1)</article><article style="background:#f5f2ff;color:#6e6b7d;border:1px solid #e5e1ef">--muted #6E6B7D sobre canvas · 4.68:1</article></div>

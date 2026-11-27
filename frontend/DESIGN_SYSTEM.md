@@ -46,9 +46,9 @@ La marca PEI («P» con hito: violeta `#6242D4`, tinta `#171526`, menta `#7BE3C0
   - `.brand-logo*`
 - No se usan `alert()`, `confirm()` ni `prompt()` nativos.
 
-## Identidad institucional en SVG
+## Logos vigentes
 
-Los SVG versionados en Recursos/logos usan azul marino #12325A (18,50,90), azul #2561A7 (37,97,167), azul claro #7EA9D4 (126,169,212) y blanco #FFFFFF. Son colores observados en activos existentes, separados del tema violeta de la aplicación. La interfaz ya no usa la «P» tipográfica: usa la marca del sistema descrita arriba. Los SVG de Recursos/logos no se modificaron. frontend/public/logos solo existe como archivos locales ignorados. No se infiere una paleta institucional normativa a partir del logo.
+La marca vigente de PEI usa violeta #6242D4, tinta #171526 y acentos menta #7BE3C0 y #18A57A; sus archivos están en `frontend/public/brand/` y la interfaz la dibuja con `BrandLogo.vue`. El logo blanco de TALTECH para materiales del equipo está en `Recursos/logos/taltech-logo-blanco.png`. No se infiere una paleta institucional normativa a partir de estos activos.
 
 ## Tipografía y medidas
 
@@ -61,7 +61,7 @@ Los SVG versionados en Recursos/logos usan azul marino #12325A (18,50,90), azul 
 - Campos: blanco, borde tenue, radio 10px, mínimo 43px; foco agrega borde/halo violeta. Botón: primario violeta, dark tinta, soft lila, radio aproximado 11px y peso 700.
 - Tarjetas/superficies blancas, borde claro, radio 15–16px; modal con radio hasta 24px.
 - CSS incluye breakpoints 1080/760/420px en design-system.css y 1050/760/380px en style.css, tablas con scroll horizontal y prefers-reduced-motion.
-- Iconografía SVG inline por AppIcon.vue y componente HomeEventShowcase.vue; también se usan símbolos Unicode/emoji. La UI activa usa una marca tipográfica y SVG inline; no importa los logos de Recursos.
+- Iconografía SVG inline por AppIcon.vue y componente HomeEventShowcase.vue; también se usan símbolos Unicode/emoji. La UI activa dibuja la marca PEI con BrandLogo.vue y no importa el logo de TALTECH, reservado para materiales del equipo.
 
 ## Accesibilidad y contraste
 
