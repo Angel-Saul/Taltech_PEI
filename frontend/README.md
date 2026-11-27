@@ -35,7 +35,7 @@ Sesión persistida en localStorage bajo pei.session.v1. VITE_API_URL se incorpor
 
 ## Responsive e identidad visual
 
-CSS responsive con puntos 1080/760/420px en design-system.css y 1050/760/380px en style.css, navegación móvil, tablas horizontales y prefers-reduced-motion. Tema claro únicamente; no se encontró Tailwind ni SCSS. Botones, tarjetas, status pills, formularios, tablas, toasts, modales e iconos son reutilizables. La UI usa la marca PEI (BrandLogo) y su favicon. Los SVG anteriores de ../Recursos/logos se conservan sin cambios y el frontend no los usa.
+CSS responsive con puntos 1080/760/420px en design-system.css y 1050/760/380px en style.css, navegación móvil, tablas horizontales y prefers-reduced-motion. Tema claro únicamente; no se encontró Tailwind ni SCSS. Botones, tarjetas, status pills, formularios, tablas, toasts, modales e iconos son reutilizables. La UI usa la marca PEI (BrandLogo) y su favicon. El logo blanco de TALTECH está en `../Recursos/logos/taltech-logo-blanco.png` para materiales del equipo; la aplicación no lo muestra.
 
 Inventario visual y auditoría: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) y [PALETA_COLORES.html](PALETA_COLORES.html).
 

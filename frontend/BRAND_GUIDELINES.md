@@ -115,4 +115,4 @@ rsvg-convert -w 512 -h 512 public/brand/icon-source.svg -o public/icons/pei-icon
 convert pei-icon-16.png pei-icon-32.png pei-icon-48.png favicon.ico
 ```
 
-Los logotipos anteriores del equipo siguen en `Recursos/logos/` (identidad azul) y no se modificaron; el frontend no los usa.
+Los activos PEI vigentes se encuentran en `frontend/public/brand/`; el logo blanco de TALTECH para materiales del equipo está en `Recursos/logos/taltech-logo-blanco.png`. Este logo de equipo no forma parte de la interfaz web.

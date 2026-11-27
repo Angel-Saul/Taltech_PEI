@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-labelledby="t">
-  <title id="t">PEI — isotipo</title>
-  <rect width="120" height="120" rx="28" fill="#12325A"/>
-  <rect x="26" y="28" width="68" height="14" rx="7" fill="#FFFFFF"/>
-  <rect x="26" y="53" width="44" height="14" rx="7" fill="#7EA9D4"/>
-  <rect x="26" y="78" width="24" height="14" rx="7" fill="#FFFFFF"/>
-  <path d="M62 82 L72 92 L94 62" fill="none" stroke="#7EA9D4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
