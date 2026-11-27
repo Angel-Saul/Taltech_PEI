@@ -32,3 +32,9 @@ h1,h2,h3,.brand b,.brand-mark{font-family:"Segoe UI",Arial,sans-serif}
 .activity-symbol{display:grid;place-items:center}
 .activity-symbol .app-icon{width:19px;height:19px}
 @media(max-width:760px){.hero:before{inset:38% -45px 0 8%;border-radius:45%}.hero{padding-top:38px}.section-block{padding-top:35px;padding-bottom:48px}.metric-grid{gap:8px}.metric-card{min-height:95px}}
+
+/* Editor de rúbricas: quitar/agregar niveles y regresar a la lista. */
+.rubric-back{margin-bottom:12px}
+.level-input{grid-template-columns:150px 80px 1fr 32px}
+.criterion-input .add-level{grid-column:1/-1;justify-self:start}
+@media(max-width:760px){.level-input{grid-template-columns:1fr 65px 30px}.level-input input:nth-child(3){grid-column:1/-1;grid-row:2}}
