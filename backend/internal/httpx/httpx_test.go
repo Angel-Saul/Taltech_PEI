@@ -199,7 +199,8 @@ func TestSecurityHeadersHSTS(t *testing.T) {
 		rec := httptest.NewRecorder()
 		SecurityHeaders(hsts)(ok).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
 		h := rec.Header()
-		if h.Get("X-Content-Type-Options") != "nosniff" || h.Get("X-Frame-Options") != "DENY" || h.Get("Referrer-Policy") != "no-referrer" {
+		if h.Get("X-Content-Type-Options") != "nosniff" || h.Get("X-Frame-Options") != "DENY" || h.Get("Referrer-Policy") != "no-referrer" ||
+			h.Get("Content-Security-Policy") != APICSP {
 			t.Errorf("hsts=%v: faltan cabeceras básicas: %v", hsts, h)
 		}
 		if got := h.Get("Strict-Transport-Security"); (got == HSTSValue) != hsts {

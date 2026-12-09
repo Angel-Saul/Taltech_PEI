@@ -13,8 +13,10 @@ import (
 	"testing"
 	"time"
 
+	"sei-api/api"
 	"sei-api/internal/config"
 	"sei-api/internal/health"
+	"sei-api/internal/httpx"
 )
 
 var discard = slog.New(slog.NewTextHandler(io.Discard, nil))
@@ -44,6 +46,7 @@ func TestRoutes(t *testing.T) {
 		{http.MethodGet, "/", http.StatusOK, `"servicio":"sei-api"`},
 		{http.MethodGet, "/openapi.yaml", http.StatusOK, "openapi: 3.0.3"},
 		{http.MethodGet, "/docs", http.StatusOK, "swagger-ui"},
+		{http.MethodGet, "/docs/swagger-init.js", http.StatusOK, "SwaggerUIBundle"},
 		{http.MethodGet, "/api/v1/no-existe", http.StatusNotFound, `"codigo":"no_encontrado"`},
 		{http.MethodPost, "/health", http.StatusMethodNotAllowed, `"codigo":"metodo_no_permitido"`},
 	}
@@ -153,5 +156,47 @@ func TestRunFailsWhenPortBusy(t *testing.T) {
 	err = Run(context.Background(), srv, time.Second, discard)
 	if err == nil || !strings.Contains(err.Error(), "no se pudo escuchar") {
 		t.Fatalf("se esperaba error de puerto ocupado, se obtuvo %v", err)
+	}
+}
+
+// TestContentSecurityPolicy comprueba la CSP: la API (JSON) no permite ningún recurso y
+// la página de Swagger solo permite scripts propios y del CDN, sin scripts en línea.
+func TestContentSecurityPolicy(t *testing.T) {
+	h := testRouter(fakeCheck("mysql", true, nil))
+	get := func(path string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		return rec
+	}
+	for _, path := range []string{"/", "/health", "/openapi.yaml", "/api/v1/no-existe"} {
+		if got := get(path).Header().Get("Content-Security-Policy"); got != httpx.APICSP {
+			t.Errorf("GET %s: CSP = %q, se esperaba la de la API", path, got)
+		}
+	}
+	docs := get("/docs")
+	csp := docs.Header().Get("Content-Security-Policy")
+	if csp != api.DocsCSP {
+		t.Fatalf("GET /docs: CSP = %q", csp)
+	}
+	for _, prohibido := range []string{"'unsafe-eval'", "script-src 'self' https://unpkg.com 'unsafe-inline'", "*"} {
+		if strings.Contains(csp, prohibido) {
+			t.Errorf("la CSP de /docs no debe incluir %s", prohibido)
+		}
+	}
+	// Ningún <script> sin src: la CSP los bloquearía y Swagger no arrancaría.
+	body := docs.Body.String()
+	for i := 0; ; {
+		j := strings.Index(body[i:], "<script")
+		if j < 0 {
+			break
+		}
+		tag := body[i+j : i+j+strings.Index(body[i+j:], ">")]
+		if !strings.Contains(tag, "src=") {
+			t.Errorf("swagger.html tiene un script en línea: %s", tag)
+		}
+		i += j + len(tag)
+	}
+	if ct := get("/docs/swagger-init.js").Header().Get("Content-Type"); !strings.HasPrefix(ct, "text/javascript") {
+		t.Errorf("swagger-init.js: Content-Type = %q", ct)
 	}
 }
