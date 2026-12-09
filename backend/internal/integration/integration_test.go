@@ -20,6 +20,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -116,13 +117,65 @@ func TestMySQLSchemaVersion(t *testing.T) {
 		"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'").Scan(&tablas); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.QueryRowContext(ctx(t),
-		"SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = DATABASE()").Scan(&triggers); err != nil {
-		t.Fatal(err)
+	// MySQL solo muestra en information_schema.triggers los triggers de las tablas sobre
+	// las que el usuario tiene el permiso TRIGGER. El usuario de la API (sei_app) no lo
+	// tiene, a propósito (mínimo privilegio, riesgo R04): ahí los triggers se cuentan con
+	// el usuario de solo lectura de los respaldos (SEI_BACKUP_MYSQL_USER), que sí lo tiene.
+	triggers, quien := contarTriggers(t, db), cfg.MySQL.User
+	if triggers == 0 && os.Getenv("SEI_BACKUP_MYSQL_USER") != "" {
+		mc := cfg.MySQL
+		mc.User, mc.Password = os.Getenv("SEI_BACKUP_MYSQL_USER"), os.Getenv("SEI_BACKUP_MYSQL_PASSWORD")
+		mc.MaxOpenConns, mc.MaxIdleConns = 1, 0
+		ro, err := mysqldb.Open(ctx(t), mc, log)
+		if err != nil {
+			t.Fatalf("conectar con SEI_BACKUP_MYSQL_USER: %v", err)
+		}
+		defer ro.Close()
+		triggers, quien = contarTriggers(t, ro), mc.User
 	}
 	if tablas != 28 || triggers != 19 {
-		t.Errorf("se esperaban 28 tablas y 19 triggers, hay %d y %d", tablas, triggers)
+		t.Errorf("se esperaban 28 tablas y 19 triggers, hay %d y %d (triggers vistos por %s; "+
+			"si es el usuario de la API sin permiso TRIGGER, define SEI_BACKUP_MYSQL_USER)", tablas, triggers, quien)
 	}
+	t.Logf("%d tablas y %d triggers (triggers contados con %s)", tablas, triggers, quien)
+}
+
+func contarTriggers(t *testing.T, conn *sql.DB) int {
+	t.Helper()
+	var n int
+	if err := conn.QueryRowContext(ctx(t),
+		"SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = DATABASE()").Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// TestMySQLMinimoPrivilegio comprueba que la API no se conecta con un usuario que pueda
+// cambiar el esquema, crear usuarios o leer archivos del servidor (riesgo R04).
+func TestMySQLMinimoPrivilegio(t *testing.T) {
+	if strings.EqualFold(cfg.MySQL.User, "root") {
+		t.Skip("la API usa root: crea sei_app con db/mysql/usuario_app_opcional.sql (riesgo R04)")
+	}
+	rows, err := db.QueryContext(ctx(t), "SHOW GRANTS FOR CURRENT_USER()")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var grants []string
+	for rows.Next() {
+		var g string
+		if err := rows.Scan(&g); err != nil {
+			t.Fatal(err)
+		}
+		grants = append(grants, g)
+	}
+	todo := strings.ToUpper(strings.Join(grants, "\n"))
+	for _, peligroso := range []string{"ALL PRIVILEGES", "SUPER", " DROP", " ALTER", "CREATE USER", " FILE", " GRANT OPTION", " TRIGGER", "CREATE,", "CREATE ON"} {
+		if strings.Contains(todo, peligroso) {
+			t.Errorf("el usuario de la API (%s) tiene %q; solo debe tener SELECT, INSERT, UPDATE, DELETE:\n%s", cfg.MySQL.User, strings.TrimSpace(peligroso), todo)
+		}
+	}
+	t.Logf("permisos de %s:\n%s", cfg.MySQL.User, strings.Join(grants, "\n"))
 }
 
 func TestMySQLSessionSettings(t *testing.T) {
