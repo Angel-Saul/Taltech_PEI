@@ -81,7 +81,8 @@ Compara los conteos que imprime (usuarios, eventos, proyectos, evaluaciones, bit
 
 | Fecha | Respaldo usado | Copia (local, USB o nube) | ¿Hashes OK? | Conteos iguales | Tiempo | Responsable |
 |---|---|---|---|---|---|---|
-| _(llenar)_ | | | | | | |
+| 2026-12-08 | `PEI_20261208_191108` | Nube (OneDrive, `.7z` cifrado con AES-256) | Sí | Sí: usuarios 9, eventos 2, proyectos 3, evaluaciones 3, bitácora 1065; 19 triggers | 2 s de importación (19:12:31 → 19:12:33) | Luis Felipe Cázarez Márquez |
+| _(siguiente prueba)_ | | | | | | |
 
 ## 6. Evidencias para la bitácora
 
