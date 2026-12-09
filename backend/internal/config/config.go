@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/mail"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -47,7 +48,24 @@ type Config struct {
 	Presel   PreselConfig
 	// Correo y recuperación de contraseña.
 	Mail MailConfig
+	// HTTPS (cifrado en tránsito).
+	TLS TLSConfig
 }
+
+// TLSConfig configura HTTPS. Con CertFile y KeyFile el servidor atiende solo por HTTPS
+// (TLS 1.2 o superior) y envía la cabecera HSTS. BehindProxy indica que el cifrado lo
+// termina un proxy inverso (IIS, Nginx, Caddy) y la API escucha en HTTP solo hacia él.
+type TLSConfig struct {
+	CertFile    string
+	KeyFile     string
+	BehindProxy bool
+}
+
+// Enabled indica si la API atiende directamente por HTTPS.
+func (t TLSConfig) Enabled() bool { return t.CertFile != "" && t.KeyFile != "" }
+
+// Secure indica si los clientes llegan por HTTPS, directo o a través del proxy.
+func (t TLSConfig) Secure() bool { return t.Enabled() || t.BehindProxy }
 
 // MailConfig configura el envío de correos y la recuperación de contraseña.
 // Sin SMTPHost, en desarrollo los correos se escriben en el log; en producción la
@@ -194,6 +212,11 @@ func Load(getenv func(string) string) (Config, error) {
 			FrontendURL:  strings.TrimRight(r.str("SEI_FRONTEND_URL", "http://localhost:5173"), "/"),
 			ResetTTL:     r.duration("SEI_RESET_TTL", time.Hour),
 		},
+		TLS: TLSConfig{
+			CertFile:    r.str("SEI_TLS_CERT", ""),
+			KeyFile:     r.str("SEI_TLS_KEY", ""),
+			BehindProxy: r.boolean("SEI_TLS_PROXY", false),
+		},
 		Auth: AuthConfig{
 			JWTSecret:          strings.TrimSpace(getenv("SEI_JWT_SECRET")),
 			Issuer:             r.str("SEI_JWT_ISSUER", "sei-api"),
@@ -294,6 +317,19 @@ func Load(getenv func(string) string) (Config, error) {
 			r.fail("SEI_SMTP_PASSWORD", "es obligatoria si hay SEI_SMTP_USER")
 		}
 	}
+	switch {
+	case (cfg.TLS.CertFile == "") != (cfg.TLS.KeyFile == ""):
+		r.fail("SEI_TLS_CERT", "SEI_TLS_CERT y SEI_TLS_KEY se configuran juntas")
+	case cfg.TLS.Enabled():
+		for _, f := range []struct{ name, path string }{{"SEI_TLS_CERT", cfg.TLS.CertFile}, {"SEI_TLS_KEY", cfg.TLS.KeyFile}} {
+			if st, err := os.Stat(f.path); err != nil || st.IsDir() {
+				r.fail(f.name, fmt.Sprintf("no se encontró el archivo %q", f.path))
+			}
+		}
+	case cfg.IsProduction() && !cfg.TLS.BehindProxy:
+		r.fail("SEI_TLS_CERT", "en producción se exige HTTPS: configura SEI_TLS_CERT y SEI_TLS_KEY, "+
+			"o SEI_TLS_PROXY=true si un proxy inverso termina el cifrado")
+	}
 	if cfg.IsProduction() && len(cfg.CORSOrigins) == 1 && cfg.CORSOrigins[0] == "*" {
 		r.fail("SEI_CORS_ORIGINS", "no puede ser * en producción")
 	}
@@ -316,6 +352,7 @@ func (c Config) LogValue() slog.Value {
 		slog.Bool("mongo_obligatorio", c.Mongo.Required),
 		slog.String("jwt", fmt.Sprintf("HS256 acceso=%s refresh=%s", c.Auth.AccessTTL, c.Auth.RefreshTTL)),
 		slog.String("correo", c.mailSummary()),
+		slog.String("https", c.tlsSummary()),
 	)
 }
 
@@ -424,4 +461,15 @@ func (c Config) mailSummary() string {
 		return "sin SMTP: los correos se escriben en el log (desarrollo)"
 	}
 	return fmt.Sprintf("smtp %s:%d", c.Mail.SMTPHost, c.Mail.SMTPPort)
+}
+
+func (c Config) tlsSummary() string {
+	switch {
+	case c.TLS.Enabled():
+		return "activo (TLS 1.2+, HSTS)"
+	case c.TLS.BehindProxy:
+		return "terminado en el proxy inverso"
+	default:
+		return "desactivado (solo para desarrollo)"
+	}
 }

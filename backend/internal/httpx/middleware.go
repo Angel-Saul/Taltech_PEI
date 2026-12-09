@@ -143,14 +143,21 @@ func Recover(log *slog.Logger) Middleware {
 	}
 }
 
+// HSTSValue obliga al navegador a usar solo HTTPS durante un año (RFC 6797).
+const HSTSValue = "max-age=31536000; includeSubDomains"
+
 // SecurityHeaders agrega cabeceras de seguridad básicas para una API JSON.
-func SecurityHeaders() Middleware {
+// Con hsts=true (la API se sirve por HTTPS) agrega Strict-Transport-Security.
+func SecurityHeaders(hsts bool) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			h := w.Header()
 			h.Set("X-Content-Type-Options", "nosniff")
 			h.Set("X-Frame-Options", "DENY")
 			h.Set("Referrer-Policy", "no-referrer")
+			if hsts {
+				h.Set("Strict-Transport-Security", HSTSValue)
+			}
 			next.ServeHTTP(w, r)
 		})
 	}

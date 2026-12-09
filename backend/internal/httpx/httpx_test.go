@@ -192,3 +192,18 @@ func TestDecodeJSON(t *testing.T) {
 		}
 	}
 }
+
+func TestSecurityHeadersHSTS(t *testing.T) {
+	ok := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {})
+	for _, hsts := range []bool{false, true} {
+		rec := httptest.NewRecorder()
+		SecurityHeaders(hsts)(ok).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+		h := rec.Header()
+		if h.Get("X-Content-Type-Options") != "nosniff" || h.Get("X-Frame-Options") != "DENY" || h.Get("Referrer-Policy") != "no-referrer" {
+			t.Errorf("hsts=%v: faltan cabeceras básicas: %v", hsts, h)
+		}
+		if got := h.Get("Strict-Transport-Security"); (got == HSTSValue) != hsts {
+			t.Errorf("hsts=%v: Strict-Transport-Security = %q", hsts, got)
+		}
+	}
+}

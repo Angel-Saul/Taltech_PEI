@@ -63,7 +63,7 @@ func NewRouter(d Deps) http.Handler {
 		httpx.RequestID(),
 		httpx.AccessLog(d.Log),
 		httpx.Recover(d.Log),
-		httpx.SecurityHeaders(),
+		httpx.SecurityHeaders(d.Config.TLS.Secure()),
 		httpx.CORS(d.Config.CORSOrigins),
 		httpx.JSONFallback(d.Log),
 	)

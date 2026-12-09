@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -26,6 +27,28 @@ func New(cfg config.Config, h http.Handler, log *slog.Logger) *http.Server {
 	}
 }
 
+// LoadTLS carga el certificado y la llave de HTTPS y devuelve una configuración con
+// TLS 1.2 como mínimo (TLS 1.0 y 1.1 están obsoletos, RFC 8996). En TLS 1.2 solo se
+// permiten suites con intercambio de llaves efímero (secreto hacia adelante) y AEAD.
+func LoadTLS(certFile, keyFile string) (*tls.Config, error) {
+	cert, err := tls.LoadX509KeyPair(certFile, keyFile)
+	if err != nil {
+		return nil, fmt.Errorf("no se pudo cargar el certificado HTTPS (SEI_TLS_CERT / SEI_TLS_KEY): %w", err)
+	}
+	return &tls.Config{
+		Certificates: []tls.Certificate{cert},
+		MinVersion:   tls.VersionTLS12,
+		CipherSuites: []uint16{ // solo aplica a TLS 1.2; las de TLS 1.3 ya son seguras
+			tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+			tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+			tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+			tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+			tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
+			tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
+		},
+	}, nil
+}
+
 // Run escucha hasta que ctx se cancela (Ctrl+C o señal de terminación) y luego
 // apaga el servidor de forma controlada: deja de aceptar conexiones y espera a que
 // terminen las peticiones en curso, como máximo shutdownTimeout.
@@ -41,11 +64,22 @@ func Run(ctx context.Context, srv *http.Server, shutdownTimeout time.Duration, l
 
 // Serve atiende en un listener ya abierto (permite usar el puerto 0 en pruebas).
 func Serve(ctx context.Context, srv *http.Server, ln net.Listener, shutdownTimeout time.Duration, log *slog.Logger) error {
-	log.Info("servidor escuchando", "direccion", ln.Addr().String())
+	useTLS := srv.TLSConfig != nil && len(srv.TLSConfig.Certificates) > 0
+	scheme := "http"
+	if useTLS {
+		scheme = "https"
+	}
+	log.Info("servidor escuchando", "direccion", ln.Addr().String(), "protocolo", scheme)
 
 	serveErr := make(chan error, 1)
 	go func() {
-		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		var err error
+		if useTLS {
+			err = srv.ServeTLS(ln, "", "") // usa srv.TLSConfig.Certificates
+		} else {
+			err = srv.Serve(ln)
+		}
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			serveErr <- err
 		}
 		close(serveErr)

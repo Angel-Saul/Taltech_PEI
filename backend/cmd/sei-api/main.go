@@ -202,6 +202,15 @@ func serve(ctx context.Context, cfg config.Config, db *sql.DB, mongo *mongodb.Cl
 	}
 	handler := server.NewRouter(server.Deps{Config: cfg, Log: log, Health: hs, Modules: modules})
 	srv := server.New(cfg, handler, log)
+	if cfg.TLS.Enabled() {
+		tlsCfg, err := server.LoadTLS(cfg.TLS.CertFile, cfg.TLS.KeyFile)
+		if err != nil {
+			return err
+		}
+		srv.TLSConfig = tlsCfg
+	} else if !cfg.TLS.BehindProxy {
+		log.Warn("HTTPS desactivado: las contraseñas y los tokens viajan sin cifrar; usa SEI_TLS_CERT y SEI_TLS_KEY fuera de desarrollo")
+	}
 
 	// El publicador corre mientras el servidor esté activo y se detiene con la misma señal.
 	var wg sync.WaitGroup
