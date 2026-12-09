@@ -126,6 +126,8 @@ try {
     }
     if (-not $user) { throw 'Falta SEI_BACKUP_MYSQL_USER (o MYSQL_USER) en el .env.' }
 
+    # --set-gtid-purged=OFF: el respaldo no arrastra los GTID del servidor, así se puede
+    # restaurar en otra base o en otro servidor sin el error "GTID_PURGED can only be set...".
     # Archivo de opciones temporal: la contraseña no aparece en la lista de procesos.
     $cnf = Join-Path $env:TEMP ("pei_{0}.cnf" -f [guid]::NewGuid().ToString('N'))
     $escaped = $pass.Replace('\', '\\').Replace('"', '\"')
@@ -136,7 +138,7 @@ try {
     Write-Paso "Respaldando MySQL ($db) con $user..."
     try {
         & $mysqldump "--defaults-extra-file=$cnf" --single-transaction --routines --triggers --events `
-            --hex-blob --no-tablespaces --default-character-set=utf8mb4 "--result-file=$sql" $db
+            --hex-blob --no-tablespaces --set-gtid-purged=OFF --default-character-set=utf8mb4 "--result-file=$sql" $db
     } finally {
         Remove-Item -LiteralPath $cnf -Force -ErrorAction SilentlyContinue
     }
