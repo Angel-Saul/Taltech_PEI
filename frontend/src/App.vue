@@ -70,7 +70,8 @@ function report(err) {
   const tone = err?.status === 409 || err?.status === 422 ? 'warning' : 'error'
   toast[tone](message, err?.network ? { action: { label: 'Reintentar', handler: () => privateView.value ? load() : loadPublic() } } : {})
 }
-function resetDraft() { Object.keys(draft).forEach(k => delete draft[k]) }
+// levels y comments siempre existen: la evaluación abierta usa v-model="draft.levels[...]" y se quedaría en blanco si desaparecieran al cerrar un modal.
+function resetDraft() { Object.keys(draft).forEach(k => delete draft[k]); draft.levels = {}; draft.comments = {} }
 function openModal(name, record = null) { modal.value = name; selectedRecord.value = record; resetDraft(); if (record) Object.assign(draft, JSON.parse(JSON.stringify(record))) }
 function closeModal() { modal.value = ''; selectedRecord.value = null; resetDraft() }
 function initials(user = profile.value) { return `${user?.nombre?.[0] || 'P'}${user?.apellido?.[0] || ''}`.toUpperCase() }
@@ -272,6 +273,7 @@ async function submitEvaluation() {
   const e = data.selectedEvaluation
   const detalles = Object.entries(draft.levels || {}).filter(([, nivel_id]) => nivel_id).map(([criterio_id, nivel_id]) => ({ criterio_id: Number(criterio_id), nivel_id: Number(nivel_id), observacion: draft.comments?.[criterio_id] || '' }))
   await act(() => api.put(`/api/v1/evaluaciones/${e.id}/detalles`, { detalles, observaciones: draft.observaciones || '' }), 'Evaluación guardada.')
+  await loadEvaluation(e) // vuelve a mostrar los niveles guardados y el puntaje recalculado
 }
 async function submitProfile(event) {
   const fd = new FormData(event.target)
@@ -338,7 +340,7 @@ function criterionPoints(detail){const id=(draft.levels||{})[detail.criterio_id]
 const liveScoreChanged=computed(()=>liveScore.value!==null&&Number(liveScore.value)!==Number(data.selectedEvaluation?.puntaje_obtenido||0))
 // RN-06: suma en vivo de las ponderaciones del borrador.
 const draftWeight=computed(()=>Math.round((draft.criterios||[]).reduce((sum,c)=>sum+(Number(c.ponderacion)||0)*100,0))/100)
-async function completeEvaluation(e){if(!await confirmDialog({ title: 'Completar evaluación', message: 'La evaluación quedará cerrada y contará para el puntaje final. Solo podrá reabrirse con un motivo.', confirmLabel: 'Completar' }))return;await act(()=>api.post(`/api/v1/evaluaciones/${e.id}/completar`,{}),'Evaluación completada.')}
+async function completeEvaluation(e){if(!await confirmDialog({ title: 'Completar evaluación', message: 'La evaluación quedará cerrada y contará para el puntaje final. Solo podrá reabrirse con un motivo.', confirmLabel: 'Completar' }))return;await act(()=>api.post(`/api/v1/evaluaciones/${e.id}/completar`,{}),'Evaluación completada.');await loadEvaluation(e)}
 async function reopenEvaluation(e){const motivo=await confirmDialog({ title: 'Reabrir evaluación', message: 'Si es de fase final, el puntaje del proyecto se recalculará.', confirmLabel: 'Reabrir', input: { label: 'Motivo de la reapertura', minLength: 5 } });if(!motivo)return;await act(()=>api.post(`/api/v1/evaluaciones/${e.id}/reabrir`,{motivo}),'Evaluación reabierta.')}
 function editResults(){const r=data.results||{items:[]};openModal('edit-results');draft.items=JSON.parse(JSON.stringify(r.items||[]))}
 async function publishResults(){const eventId=filters.eventId;if(data.results?.publicado){if(!await confirmDialog({ title: 'Retirar publicación', message: 'Los resultados dejarán de ser públicos.', confirmLabel: 'Retirar' }))return;await act(()=>api.post(`/api/v1/eventos/${eventId}/resultados/despublicar`,{}),'Publicación retirada.')}else{if(!await confirmDialog({ tone: 'info', title: 'Publicar resultados', message: 'Los lugares y menciones serán visibles para cualquier visitante. No se publica si hay evaluaciones finales en proceso.', confirmLabel: 'Publicar' }))return;await act(()=>api.post(`/api/v1/eventos/${eventId}/resultados/publicar`,{}),'Resultados publicados.')}}
