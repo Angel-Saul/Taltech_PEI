@@ -62,7 +62,7 @@ C = confidencialidad, I = integridad, D = disponibilidad.
 | R02 | Bloqueo intencional de cuentas ajenas, enviando 5 contraseñas falsas a la cuenta de un evaluador | A8 | 3 | 3 | **9 Medio** | Bloqueo temporal, no permanente; límite por IP; el administrador puede reiniciar la contraseña; queda en auditoría (`cuenta_bloqueada`) | 3 | 2 | **6 Bajo** | Aceptar; vigilar en el monitoreo (Unidad IV) |
 | R03 | Inyección SQL | A1–A4, A6 | 4 | 5 | **20 Alto** | Solo `database/sql` con parámetros `?`; los `WHERE` y `SET` dinámicos usan columnas fijas del código (`usuarios/service.go:831`); `MultiStatements=false` (`platform/mysqldb/mysqldb.go`) | 1 | 5 | **5 Bajo** | Aceptar; probar en la Unidad III |
 | R04 | **La API se conecta a MySQL como `root`** (hallazgo del 2026-12-08 en `backend/.env`): un fallo en la API daría control total del servidor MySQL | A1–A7 | 2 | 5 | **10 Medio** | Ninguno todavía; existe `db/mysql/usuario_app_opcional.sql` (usuario `sei_app` con SELECT, INSERT, UPDATE y DELETE) | 2 | 5 | **10 Medio** | **Mitigar:** crear `sei_app` y usarlo en `MYSQL_USER` |
-| R05 | XSS que roba los tokens guardados en `localStorage` (`frontend/src/api.js`) | A2 | 3 | 4 | **12 Medio** | Vue escapa `{{ }}` por defecto; el único `v-html` pinta iconos fijos (`AppIcon.vue`); `nosniff`; las evidencias se sirven con CSP `sandbox` (`proyectos/handler.go:388`) | 2 | 4 | **8 Medio** | **Mitigar en la Unidad III:** CSP global |
+| R05 | XSS que roba los tokens guardados en `localStorage` (`frontend/src/api.js`) | A2 | 3 | 4 | **12 Medio** | Vue escapa `{{ }}` por defecto; el único `v-html` pinta iconos fijos (`AppIcon.vue`); **CSP del frontend** (`frontend/csp.js`: `script-src 'self'`, `connect-src` solo la app y la API) y **CSP de la API** (`httpx/middleware.go`, `APICSP`); `nosniff`; las evidencias se sirven con CSP `sandbox` (`proyectos/handler.go:388`) | 1 | 4 | **4 Bajo** | Aceptar; probado en `PRUEBAS_OWASP.md` (P4 y P5) |
 | R06 | CSRF: acciones hechas desde otro sitio con la sesión de la víctima | A3, A4 | 3 | 4 | **12 Medio** | La sesión viaja en `Authorization: Bearer`, no en cookies; CORS con lista fija de orígenes (`httpx/middleware.go`) | 1 | 4 | **4 Bajo** | Aceptar; documentar en la Unidad III |
 | R07 | Acceso indebido: un estudiante ve proyectos ajenos o un docente evalúa sin asignación (IDOR o escalada) | A1, A3 | 4 | 4 | **16 Alto** | Permisos por bits en cada ruta (`auth/permissions.go`, `Guard`); matriz de 93 operaciones × roles (`server/rbac_test.go`); sin `proyectos.ver_todos` se responde 404; el evaluador debe estar asignado (`evaluaciones/asignaciones.go`); los triggers `trg_evaluaciones_*` y `trg_detalles_*` impiden cambios inválidos en la BD | 1 | 4 | **4 Bajo** | Aceptar |
 | R08 | Alteración de calificaciones por un evaluador o administrador después de evaluar | A3, A4 | 3 | 5 | **15 Alto** | Una evaluación completada no se edita (trigger `trg_detalles_*`); reabrirla exige `motivo` y que los resultados no estén publicados; todo queda en la bitácora con valores antes y después; la rúbrica se bloquea al primer uso (`trg_evaluaciones_ai`) | 2 | 4 | **8 Medio** | Aceptar; revisar la bitácora antes de publicar resultados (Unidad IV) |
@@ -86,8 +86,8 @@ C = confidencialidad, I = integridad, D = disponibilidad.
 | **5** | | | | | |
 | **4** | | | | | |
 | **3** | | R02 | R15 | | |
-| **2** | | R13 | R01, R09, R14, R17 | R05, R08, R19 | **R04** |
-| **1** | | R16 | R11, R18 | R06, R07, R10\*, R20 | R03, R12 |
+| **2** | | R13 | R01, R09, R14, R17 | R08, R19 | **R04** |
+| **1** | | R16 | R11, R18 | R05, R06, R07, R10\*, R20 | R03, R12 |
 
 \* R10 queda en P1 solo si se activa HTTPS.
 
@@ -97,7 +97,7 @@ C = confidencialidad, I = integridad, D = disponibilidad.
 |---|---|---|---|---|---|
 | 1 | R04 | Crear el usuario `sei_app` con `db/mysql/usuario_app_opcional.sql` y cambiar `MYSQL_USER` y `MYSQL_PASSWORD` en el `.env` | _(nombre)_ | Antes del evento | ⏳ Pendiente |
 | 2 | R10 | Activar HTTPS con certificado (`CIFRADO.md`) en el equipo del evento | _(nombre)_ | Antes del evento | ⏳ Pendiente |
-| 3 | R05 | CSP global y revisión del almacenamiento de tokens | Equipo | Unidad III | ⏳ Pendiente |
+| 3 | R05 | CSP global y revisión del almacenamiento de tokens | Equipo | Unidad III | ✅ CSP en el frontend y la API (2026-12-08); los tokens en `localStorage` quedan como riesgo aceptado (`PRUEBAS_OWASP.md` §1.2) |
 | 4 | R13 | Completar la copia en USB (`-DestinoSecundario`) y programar la tarea diaria | _(nombre)_ | 1 semana | ⏳ Pendiente |
 | 5 | R14 | Ejecutar `auditar_dependencias.ps1` y anotar los hallazgos en `BITACORA_PARCHES.md` | _(nombre)_ | Mensual | ✅ Revisión 1 (2026-12-08): 0 vulnerabilidades alcanzables y 0 en npm; actualizar `x/crypto` a v0.60.0 |
 | 6 | R19 | Activar BitLocker en el equipo servidor | _(nombre)_ | Antes del evento | ⏳ Pendiente |
