@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -259,20 +260,26 @@ func TestChangePassword(t *testing.T) {
 	if !old.User.MustChangePass {
 		t.Fatal("el perfil debe indicar debe_cambiar_password")
 	}
-	p := Principal{UserID: docenteID, Rol: RolDocente}
+	p := Principal{UserID: docenteID, Rol: RolDocente, Email: "evaluador1@pei.demo"}
 
 	// Validaciones
 	_, err := e.svc.ChangePassword(ctx, p, "Demo2026!", "corta", meta)
 	assertErr(t, err, http.StatusUnprocessableEntity, apperr.CodeValidation)
-	_, err = e.svc.ChangePassword(ctx, p, "Demo2026!", "Demo2026!", meta)
-	assertErr(t, err, http.StatusUnprocessableEntity, apperr.CodeValidation)
-	_, err = e.svc.ChangePassword(ctx, p, "incorrecta9", "NuevaClave2026", meta)
+	_, err = e.svc.ChangePassword(ctx, p, "Igual#Clave2026", "Igual#Clave2026", meta)
+	if ae := assertErr(t, err, http.StatusUnprocessableEntity, apperr.CodeValidation); !strings.Contains(ae.Details.(map[string]string)["password_nueva"], "distinta") {
+		t.Errorf("misma contraseña: %v", ae.Details)
+	}
+	_, err = e.svc.ChangePassword(ctx, p, "Demo2026!", "Evaluador1#2026", meta)
+	if ae := assertErr(t, err, http.StatusUnprocessableEntity, apperr.CodeValidation); !strings.Contains(ae.Details.(map[string]string)["password_nueva"], "correo") {
+		t.Errorf("contraseña con el correo: %v", ae.Details)
+	}
+	_, err = e.svc.ChangePassword(ctx, p, "incorrecta9", "NuevaClave2026!", meta)
 	ae := assertErr(t, err, http.StatusUnprocessableEntity, apperr.CodeValidation)
 	if ae.Details.(map[string]string)["password_actual"] == "" {
 		t.Errorf("detalles = %v", ae.Details)
 	}
 
-	s, err := e.svc.ChangePassword(ctx, p, "Demo2026!", "NuevaClave2026", meta)
+	s, err := e.svc.ChangePassword(ctx, p, "Demo2026!", "NuevaClave2026!", meta)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -282,7 +289,7 @@ func TestChangePassword(t *testing.T) {
 	if _, err := e.svc.Refresh(ctx, old.RefreshToken, meta); err == nil {
 		t.Error("las sesiones anteriores deben cerrarse al cambiar la contraseña")
 	}
-	if _, err := e.svc.Login(ctx, "evaluador1@pei.demo", "NuevaClave2026", meta); err != nil {
+	if _, err := e.svc.Login(ctx, "evaluador1@pei.demo", "NuevaClave2026!", meta); err != nil {
 		t.Errorf("debe entrar con la contraseña nueva: %v", err)
 	}
 }

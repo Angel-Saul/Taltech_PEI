@@ -168,7 +168,7 @@ func (in *CreateInput) validate(v validate.Errors, allowedRoles ...string) {
 		v.OneOf("rol", in.Rol, allowedRoles...)
 	}
 	if in.PasswordTemporal != "" {
-		if msg := auth.ValidatePassword(in.PasswordTemporal); msg != "" {
+		if msg := auth.ValidatePassword(in.PasswordTemporal, in.Email, in.Nombre, in.Apellido); msg != "" {
 			v.Add("password_temporal", msg)
 		}
 	}

@@ -56,13 +56,13 @@ func TestRecuperacionPassword(t *testing.T) {
 	cleanup(t, &users, &grupos, &carreras)
 	email := "recupera" + sfx + "@empresa.test"
 	code, body := call(t, srv, "POST", "/api/v1/evaluadores", admin, map[string]any{
-		"nombre": "Rita", "apellido": "Recupera", "email": email, "tipo": "interno", "password_temporal": "Temporal2026"})
+		"nombre": "Rita", "apellido": "Recupera", "email": email, "tipo": "interno", "password_temporal": "Temporal2026!"})
 	if code != http.StatusCreated {
 		t.Fatalf("crear evaluador: %d %v", code, body)
 	}
 	uid := num(body["usuario"].(map[string]any)["id"])
 	users = append(users, uid)
-	code, body = call(t, srv, "POST", "/api/v1/auth/login", "", map[string]string{"email": email, "password": "Temporal2026"})
+	code, body = call(t, srv, "POST", "/api/v1/auth/login", "", map[string]string{"email": email, "password": "Temporal2026!"})
 	if code != 200 || body["usuario"].(map[string]any)["debe_cambiar_password"] != true {
 		t.Fatalf("login con la contraseña temporal: %d %v", code, body)
 	}
@@ -107,7 +107,7 @@ func TestRecuperacionPassword(t *testing.T) {
 	if code, _ = call(t, srv, "POST", "/api/v1/auth/refresh", "", map[string]string{"refresh_token": refreshViejo}); code != http.StatusUnauthorized {
 		t.Errorf("la sesión anterior sigue abierta: %d", code)
 	}
-	if code, _ = call(t, srv, "POST", "/api/v1/auth/login", "", map[string]string{"email": email, "password": "Temporal2026"}); code != http.StatusUnauthorized {
+	if code, _ = call(t, srv, "POST", "/api/v1/auth/login", "", map[string]string{"email": email, "password": "Temporal2026!"}); code != http.StatusUnauthorized {
 		t.Errorf("la contraseña temporal sigue sirviendo: %d", code)
 	}
 	code, body = call(t, srv, "POST", "/api/v1/auth/login", "", map[string]string{"email": email, "password": "Nueva2026!"})

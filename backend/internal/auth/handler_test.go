@@ -131,7 +131,7 @@ func TestMustChangePasswordBlocksOtherRoutes(t *testing.T) {
 		t.Errorf("/auth/me debe permitirse: %d", rec.Code)
 	}
 	rec := do(t, h, http.MethodPut, "/api/v1/auth/password", s.AccessToken,
-		map[string]string{"password_actual": "Demo2026!", "password_nueva": "NuevaClave2026"})
+		map[string]string{"password_actual": "Demo2026!", "password_nueva": "NuevaClave2026!"})
 	if rec.Code != http.StatusOK {
 		t.Fatalf("cambio de contraseña: %d %s", rec.Code, rec.Body.String())
 	}
