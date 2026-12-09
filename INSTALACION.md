@@ -116,7 +116,7 @@ npm ci
 npm run dev
 ```
 
-Abre `http://localhost:5173`. La configuración de Vite reenvía las solicitudes de la interfaz a la API local.
+Abre `http://localhost:5173`. Sin archivo `.env` en `frontend`, la interfaz llama a la API en `http://localhost:8080`, que acepta ese origen por CORS (`SEI_CORS_ORIGINS`). Para que Vite reenvíe las solicitudes por su proxy, copia `frontend/.env.example` a `frontend/.env.development.local` y deja `VITE_API_URL` vacío.
 
 ## 7. Comprobar la instalación
 
@@ -125,6 +125,18 @@ Con las dos terminales anteriores todavía abiertas:
 1. Abre `http://localhost:8080/health`. `ok` indica que MySQL está conectado. `degradado` suele indicar que MongoDB no está iniciado; la API puede seguir funcionando.
 2. Abre `http://localhost:8080/docs` para ver la documentación de la API.
 3. En la interfaz, inicia sesión con una cuenta de demostración, por ejemplo `admin@pei.demo`, contraseña `Demo2026!`. Estas cuentas solo sirven para desarrollo local.
+
+## 8. Seguridad recomendada (opcional)
+
+La instalación anterior es la mínima. Para trabajar como en el evento, aplica también:
+
+1. **Usuario de MySQL con privilegios mínimos.** Abre `backend/db/mysql/usuario_app_opcional.sql`, cambia `CAMBIA_ESTA_CONTRASEÑA`, ejecútalo como `root` y pon `MYSQL_USER=sei_app` y su contraseña en `backend/.env`. La API deja de usar `root` y solo puede leer y escribir datos (sin `DROP`, `ALTER` ni `GRANT`).
+2. **HTTPS local con mkcert.** Sigue [docs/seguridad/CIFRADO.md](docs/seguridad/CIFRADO.md): `winget install FiloSottile.mkcert`, abre una terminal nueva, crea el certificado en `backend/certs/` (Git lo ignora) y agrega `SEI_TLS_CERT` y `SEI_TLS_KEY` a `backend/.env`. Con HTTPS:
+   - la API ya no responde por `http://` (400);
+   - en `frontend/.env.development.local` deja `VITE_API_URL` vacío y agrega `SEI_API_PROXY=https://localhost:8080`;
+   - antes de `npm run dev`, en la misma terminal: `$env:NODE_EXTRA_CA_CERTS = "$(mkcert -CAROOT)\rootCA.pem"`;
+   - abre la interfaz en `http://127.0.0.1:5173` (ver HSTS en Problemas comunes).
+3. **Respaldos 3-2-1.** Ver [docs/seguridad/RESPALDOS_3-2-1.md](docs/seguridad/RESPALDOS_3-2-1.md); usan el usuario de solo lectura de `backend/db/mysql/usuario_respaldo_opcional.sql`.
 
 ## Linux y macOS
 
@@ -189,5 +201,10 @@ Abre `http://localhost:5173`.
 | El puerto 8080 está ocupado | Cierra la otra instancia de la API antes de iniciar esta. |
 | La interfaz no conecta con la API | Mantén corriendo ambas terminales y confirma que la API escucha en el puerto 8080 y Vite en el 5173. |
 | `go.mod requires go >= 1.26.0` | Instala Go 1.26 o superior y abre una terminal nueva. |
+| `mkcert` no se reconoce justo después de instalarlo | Cierra y abre la terminal, o recarga el `PATH`: `$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")`. |
+| La API arranca y se detiene sola, o se queda antes de `servidor escuchando` | No cierres ni des clic dentro de su terminal: en Windows, seleccionar texto pausa el programa. Pulsa `Esc` o `Enter` para continuar. |
+| `curl.exe` da `CRYPT_E_NO_REVOCATION_CHECK` con HTTPS | Es Schannel de Windows revisando la revocación, que la autoridad de mkcert no publica. Usa `curl.exe --ssl-no-revoke`; el certificado se sigue validando. |
+| Vite muestra `self-signed certificate` o `unable to verify` al reenviar a la API | Falta `NODE_EXTRA_CA_CERTS` en la terminal de la interfaz (ver paso 8). |
+| Tras abrir `https://localhost:8080`, `http://localhost:5173` ya no carga | El navegador aplica HSTS a `localhost` y fuerza HTTPS. Abre la interfaz en `http://127.0.0.1:5173`. |
 
 Más información sobre rutas y permisos está en [backend/README.md](backend/README.md); el contrato se puede consultar en `http://localhost:8080/docs`.
