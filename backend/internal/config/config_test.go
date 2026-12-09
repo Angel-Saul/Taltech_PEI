@@ -297,3 +297,17 @@ func TestTLSConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestLogFile(t *testing.T) {
+	cfg, err := Load(env(map[string]string{"MYSQL_USER": "u"}))
+	if err != nil || cfg.LogFile != "" {
+		t.Fatalf("por defecto el log va solo a la consola: %q %v", cfg.LogFile, err)
+	}
+	cfg, err = Load(env(map[string]string{"MYSQL_USER": "u", "SEI_LOG_FILE": "logs/sei-api.log"}))
+	if err != nil || cfg.LogFile != "logs/sei-api.log" {
+		t.Fatalf("SEI_LOG_FILE: %q %v", cfg.LogFile, err)
+	}
+	if out := fmt.Sprint(cfg.LogValue().Resolve()); !strings.Contains(out, "logs/sei-api.log") {
+		t.Errorf("el log de arranque no indica el archivo: %s", out)
+	}
+}
