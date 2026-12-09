@@ -1,8 +1,8 @@
 <div align="center">
 
-<img align="left" src="Frontend/public/brand/pei-imagotipo-horizontal.svg" width="190" alt="PEI · Plataforma de Evaluación de Proyectos Integradores" />
+<img align="left" src="Recursos/logos/taltech-logo-presentacion.png" width="88" alt="Logo de TALTECH, marca del toro" />
 
-<img align="right" src="Frontend/public/icons/pei-icon-192.png" width="76" alt="Isotipo de PEI" />
+<img align="right" src="frontend/public/icons/pei-icon-192.png" width="76" alt="Isotipo de PEI" />
 
 <br><br>
 
@@ -96,9 +96,9 @@ Selecciona cualquier sección para ir directamente a ella.
 
 La marca PEI identifica la plataforma; TALTECH identifica al equipo desarrollador.
 
-| Logotipo de la plataforma | Icono de la aplicación |
-|:---:|:---:|
-| <img src="Frontend/public/brand/pei-imagotipo-horizontal.svg" alt="Logotipo PEI" width="250"> | <img src="Frontend/public/icons/pei-icon-192.png" alt="Icono de la aplicación PEI" width="96"> |
+| Logo de la empresa · TALTECH | Logotipo de la plataforma · PEI | Icono de la aplicación |
+|:---:|:---:|:---:|
+| <img src="Recursos/logos/taltech-logo-presentacion.png" alt="Logo de TALTECH con el toro" width="180"> | <img src="frontend/public/brand/pei-imagotipo-horizontal.svg" alt="Logotipo PEI" width="250"> | <img src="frontend/public/icons/pei-icon-192.png" alt="Icono de la aplicación PEI" width="96"> |
 
 La paleta de la interfaz parte del manual de identidad visual de PEI:
 
@@ -106,7 +106,7 @@ La paleta de la interfaz parte del manual de identidad visual de PEI:
 |:---:|:---:|:---:|:---:|
 | <img src="https://img.shields.io/badge/-%20-6242D4?style=for-the-badge" alt="#6242D4"> `#6242D4` | <img src="https://img.shields.io/badge/-%20-4E30BE?style=for-the-badge" alt="#4E30BE"> `#4E30BE` | <img src="https://img.shields.io/badge/-%20-171526?style=for-the-badge" alt="#171526"> `#171526` | <img src="https://img.shields.io/badge/-%20-7BE3C0?style=for-the-badge" alt="#7BE3C0"> `#7BE3C0` |
 
-Consulta los [lineamientos de marca](Frontend/BRAND_GUIDELINES.md) y la [vista previa de identidad](Frontend/BRAND_PREVIEW.html).
+Consulta los [lineamientos de marca](frontend/BRAND_GUIDELINES.md) y la [vista previa de identidad](frontend/BRAND_PREVIEW.html).
 
 | Elemento | Información |
 |---|---|
@@ -357,7 +357,7 @@ PEI utiliza una arquitectura cliente-servidor con frontend y backend separados.
 
 ### Vista general
 
-**[Abrir el diagrama interactivo de arquitectura](./Docs/diagramas-interactivos/arquitectura-pei.html)**
+**[Abrir el diagrama interactivo de arquitectura](./docs/diagramas-interactivos/arquitectura-pei.html)**
 
 ```mermaid
 flowchart LR
@@ -378,7 +378,7 @@ MySQL conserva los datos de negocio y la bitácora. El publicador replica los ev
 | Interfaz | Vue 3 | Vistas, formularios, navegación y experiencia de usuario. |
 | Herramienta frontend | Vite 6 | Servidor de desarrollo y compilación. |
 | Enrutamiento | Vue Router 4 | Navegación de la SPA. |
-| Cliente HTTP | Fetch API, centralizado en `Frontend/src/api.js` | Comunicación con la API, Bearer token y renovación de sesión. |
+| Cliente HTTP | Fetch API, centralizado en `frontend/src/api.js` | Comunicación con la API, Bearer token y renovación de sesión. |
 | Backend | Go 1.25, `net/http` | API REST, reglas de negocio, autenticación y autorización. |
 | Persistencia principal | MySQL 8 | Datos académicos, usuarios, proyectos, evaluaciones y bitácora. |
 | Auditoría | MongoDB 7 | Almacenamiento de eventos publicados desde la Outbox de MySQL. |
@@ -393,7 +393,7 @@ MySQL conserva los datos de negocio y la bitácora. El publicador replica los ev
 - La API verifica permisos en el servidor; ocultar opciones en la interfaz no sustituye la autorización del backend.
 - Los archivos de evidencia se almacenan en el sistema de archivos local configurable, no en MongoDB.
 
-Documentación ampliada: [Arquitectura](Docs/ARQUITECTURA.md), [Mapa del repositorio](Docs/MAPA_PROYECTO.md) y [Reglas de negocio](Docs/REGLAS_NEGOCIO.md).
+Documentación ampliada: [Arquitectura](docs/ARQUITECTURA.md), [Mapa del repositorio](docs/MAPA_PROYECTO.md) y [Reglas de negocio](docs/REGLAS_NEGOCIO.md).
 
 ---
 
@@ -442,7 +442,7 @@ sprints de dos semanas.
 
 El equipo trabaja por incrementos: prioriza el backlog, acuerda el objetivo del sprint, diseña, implementa, integra, verifica y presenta el resultado. Si la revisión detecta cambios o defectos, estos regresan al backlog para priorizarse.
 
-**Diagramas interactivos:** [Workflow Scrum del equipo](./Docs/diagramas-interactivos/workflow-scrum-pei.html) · [Flujo académico de un proyecto integrador](./Docs/diagramas-interactivos/flujo-evaluacion-pei.html)
+**Diagramas interactivos:** [Workflow Scrum del equipo](./docs/diagramas-interactivos/workflow-scrum-pei.html) · [Flujo académico de un proyecto integrador](./docs/diagramas-interactivos/flujo-evaluacion-pei.html)
 
 El flujo académico representa las rutas y permisos presentes en la API. Los criterios institucionales y el tratamiento de proyectos que no cumplen requisitos deben confirmarse con la UTXJ.
 
@@ -465,7 +465,7 @@ La línea base académica organiza **15 semanas / 600 horas-persona** en una sem
 | Sprint 6 · Resultados | 12–13 | Hito 7 · Ranking e integración API. |
 | Sprint 7 · Cierre | 14–15 | Hito 8 · PWA, pruebas, documentación y entrega. |
 
-**[Abrir el Gantt interactivo de 15 semanas](./Docs/diagramas-interactivos/gantt-pei.html)** · [Consultar la planeación y los hitos](#29-planeación-edt-y-entregables-por-hito)
+**[Abrir el Gantt interactivo de 15 semanas](./docs/diagramas-interactivos/gantt-pei.html)** · [Consultar la planeación y los hitos](#29-planeación-edt-y-entregables-por-hito)
 
 El diagrama traduce las ventanas semanales del plan a una escala proporcional y muestra el trabajo documental en paralelo. La documentación no fija fechas de calendario ni un registro semanal de avance; por eso el diagrama representa la **línea base planeada**, no el progreso real.
 
@@ -490,7 +490,7 @@ La siguiente tabla se basa en los archivos de configuración versionados del rep
 | Git y GitHub | — | Control de versiones y colaboración. |
 | Figma | — | Diseño de interfaces y recursos visuales. |
 
-**Aclaración:** el frontend activo no utiliza Pinia, Axios ni Tailwind en su configuración versionada. La comunicación HTTP se centraliza en `Frontend/src/api.js`, usando Fetch API; el estado se administra con Composition API de Vue. JSON Server no aparece como dependencia del frontend activo.
+**Aclaración:** el frontend activo no utiliza Pinia, Axios ni Tailwind en su configuración versionada. La comunicación HTTP se centraliza en `frontend/src/api.js`, usando Fetch API; el estado se administra con Composition API de Vue. JSON Server no aparece como dependencia del frontend activo.
 
 ---
 
@@ -511,9 +511,9 @@ antes de una implementación productiva.
 
 <div align="center">
 
-[![Vista previa del diagrama de roles de PEI](./Docs/imagenes/roles-usuario-pei.png)](./Docs/diagramas-interactivos/roles-usuario-pei.html)
+[![Vista previa del diagrama de roles de PEI](./docs/imagenes/roles-usuario-pei.png)](./docs/diagramas-interactivos/roles-usuario-pei.html)
 
-**[🎭 Explorar el diagrama interactivo de roles](./Docs/diagramas-interactivos/roles-usuario-pei.html)**
+**[🎭 Explorar el diagrama interactivo de roles](./docs/diagramas-interactivos/roles-usuario-pei.html)**
 
 </div>
 
@@ -537,20 +537,20 @@ El diagrama general presenta la comunidad usuaria, la PWA, la API, los módulos 
 
 <div align="center">
 
-[![Vista previa del diagrama general funcional de PEI](./Docs/imagenes/diagrama-general-pei.png)](./Docs/diagramas-interactivos/diagrama-general-pei.html)
+[![Vista previa del diagrama general funcional de PEI](./docs/imagenes/diagrama-general-pei.png)](./docs/diagramas-interactivos/diagrama-general-pei.html)
 
-**[🧭 Abrir el Diagrama General Interactivo](./Docs/diagramas-interactivos/diagrama-general-pei.html)**
+**[🧭 Abrir el Diagrama General Interactivo](./docs/diagramas-interactivos/diagrama-general-pei.html)**
 
 </div>
 
 También puedes explorar los diagramas interactivos complementarios:
 
-- [Arquitectura actual de PEI](./Docs/diagramas-interactivos/arquitectura-pei.html): Vue/PWA, API Go, MySQL, Outbox, MongoDB y almacenamiento local de evidencias.
-- [Flujo académico de evaluación](./Docs/diagramas-interactivos/flujo-evaluacion-pei.html): convocatoria, registro, preselección, asignación, evaluación y resultados.
-- [Workflow Scrum del equipo](./Docs/diagramas-interactivos/workflow-scrum-pei.html): del backlog a la revisión del incremento.
-- [Gantt de planeación](./Docs/diagramas-interactivos/gantt-pei.html): tareas y ventanas de la línea base de 15 semanas.
+- [Arquitectura actual de PEI](./docs/diagramas-interactivos/arquitectura-pei.html): Vue/PWA, API Go, MySQL, Outbox, MongoDB y almacenamiento local de evidencias.
+- [Flujo académico de evaluación](./docs/diagramas-interactivos/flujo-evaluacion-pei.html): convocatoria, registro, preselección, asignación, evaluación y resultados.
+- [Workflow Scrum del equipo](./docs/diagramas-interactivos/workflow-scrum-pei.html): del backlog a la revisión del incremento.
+- [Gantt de planeación](./docs/diagramas-interactivos/gantt-pei.html): tareas y ventanas de la línea base de 15 semanas.
 
-La arquitectura también está descrita en [Docs/ARQUITECTURA.md](Docs/ARQUITECTURA.md).
+La arquitectura también está descrita en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 ---
 
@@ -566,7 +566,7 @@ El archivo de Figma contiene sketches de inicio de sesión, panel principal, pro
 
 ### 🖼️ 14.3 Wireframes
 
-La carpeta [evidencias del frontend](Docs/evidencias/frontend-2026-11-24/README.md) reúne capturas de la interfaz implementada en móvil y escritorio. El [sistema de diseño](Frontend/DESIGN_SYSTEM.md) documenta tokens, componentes y comportamiento responsivo.
+La carpeta [evidencias del frontend](docs/evidencias/frontend-2026-11-24/README.md) reúne capturas de la interfaz implementada en móvil y escritorio. El [sistema de diseño](frontend/DESIGN_SYSTEM.md) documenta tokens, componentes y comportamiento responsivo.
 
 ---
 
@@ -583,7 +583,7 @@ El diseño de la plataforma se encuentra documentado en el archivo de Figma del 
 
 Los nombres, cantidades y puntajes que aparecen dentro de los sketches son datos de muestra y no representan cifras reales de la UTXJ.
 
-El repositorio también contiene lineamientos de marca y sistema visual en `Frontend/BRAND_GUIDELINES.md` y `Frontend/DESIGN_SYSTEM.md`.
+El repositorio también contiene lineamientos de marca y sistema visual en `frontend/BRAND_GUIDELINES.md` y `frontend/DESIGN_SYSTEM.md`.
 
 ---
 
@@ -614,9 +614,9 @@ fuentes presupuestales deberán confirmarse.
 
 <div align="center">
 
-[![Vista previa del Business Model Canvas de PEI](./Docs/imagenes/business-model-canvas-pei.svg)](./Docs/diagramas-interactivos/business-model-canvas-pei.html)
+[![Vista previa del Business Model Canvas de PEI](./docs/imagenes/business-model-canvas-pei.svg)](./docs/diagramas-interactivos/business-model-canvas-pei.html)
 
-**[💼 Explorar el Business Model Canvas interactivo](./Docs/diagramas-interactivos/business-model-canvas-pei.html)**
+**[💼 Explorar el Business Model Canvas interactivo](./docs/diagramas-interactivos/business-model-canvas-pei.html)**
 
 </div>
 
@@ -720,7 +720,7 @@ En el repositorio se encuentra versionada una solución compuesta por frontend V
 - Autenticación JWT y control de permisos en backend.
 - Contrato OpenAPI y documentación Swagger disponibles.
 - Pruebas unitarias y de integración presentes en el código.
-- Manual de instalación local y manual de usuario incluidos en `Docs/`.
+- Manual de instalación local y manual de usuario incluidos en `docs/`.
 
 ### Aspectos que requieren validación antes de declarar una versión productiva
 
@@ -741,17 +741,17 @@ En el repositorio se encuentra versionada una solución compuesta por frontend V
 
 | Foto | Integrante | Rol en el proyecto |
 |:---:|---|---|
-| <img src="./Docs/imagenes/Aylin.jpg" alt="Foto de Aylin Esteban Luna" width="76" height="76"> | **Aylin Esteban Luna** | Documentadora |
-| <img src="./Docs/imagenes/Angel%20Saul.jpeg" alt="Foto de Angel Saúl Barrios Martínez" width="76" height="76"> | **Angel Saúl Barrios Martínez** | Base de datos |
-| <img src="./Docs/imagenes/Juan%20Pablo.jpeg" alt="Foto de Juan Pablo Reyes Cruz" width="76" height="76"> | **Juan Pablo Reyes Cruz** | Base de datos |
-| <img src="./Docs/imagenes/Jhony.jpeg" alt="Foto de Jonhy Neri Hernández" width="76" height="76"> | **Jonhy Neri Hernández** | Diseñador |
-| <img src="./Docs/imagenes/Luis%20Felipe.jpeg" alt="Foto de Luis Felipe Cázarez Márquez" width="76" height="76"> | **Luis Felipe Cázarez Márquez** | Back-end |
-| <img src="./Docs/imagenes/Carlos%20Rene.jpeg" alt="Foto de Carlos René Morales Santos" width="76" height="76"> | **Carlos René Morales Santos** | Back-end |
+| <img src="./docs/imagenes/Aylin.jpg" alt="Foto de Aylin Esteban Luna" width="76" height="76"> | **Aylin Esteban Luna** | Documentadora |
+| <img src="./docs/imagenes/Angel%20Saul.jpeg" alt="Foto de Angel Saúl Barrios Martínez" width="76" height="76"> | **Angel Saúl Barrios Martínez** | Base de datos |
+| <img src="./docs/imagenes/Juan%20Pablo.jpeg" alt="Foto de Juan Pablo Reyes Cruz" width="76" height="76"> | **Juan Pablo Reyes Cruz** | Base de datos |
+| <img src="./docs/imagenes/Jhony.jpeg" alt="Foto de Jonhy Neri Hernández" width="76" height="76"> | **Jonhy Neri Hernández** | Diseñador |
+| <img src="./docs/imagenes/Luis%20Felipe.jpeg" alt="Foto de Luis Felipe Cázarez Márquez" width="76" height="76"> | **Luis Felipe Cázarez Márquez** | Back-end |
+| <img src="./docs/imagenes/Carlos%20Rene.jpeg" alt="Foto de Carlos René Morales Santos" width="76" height="76"> | **Carlos René Morales Santos** | Back-end |
 | **EP** | **Erick Uriel Pérez Valenzuela** | Tester · QA |
 
-**[🤝 Abrir la lámina del equipo TALTECH](./Docs/diagramas-interactivos/integrantes-taltech.html)**
+**[🤝 Abrir la lámina del equipo TALTECH](./docs/diagramas-interactivos/integrantes-taltech.html)**
 
-Falta agregar el retrato de Erick en `Docs/imagenes/Erick Uriel.jpeg`; mientras tanto, la lámina muestra sus iniciales.
+Falta agregar el retrato de Erick en `docs/imagenes/Erick Uriel.jpeg`; mientras tanto, la lámina muestra sus iniciales.
 
 **Docente:** M.T.I Marco Antonio Ramirez\
 **Institución:** Universidad Tecnológica de Xicotepec de Juárez
@@ -766,27 +766,27 @@ El repositorio incluye documentación técnica y académica. Los siguientes enla
 ### Guías técnicas
 
 - [Instalación local](Recursos/INSTALACION.md)
-- [README del frontend](Frontend/README.md)
-- [README del backend y API](Backend/README.md)
-- [Documentación de endpoints](Backend/api/README.md)
-- [Contrato OpenAPI](Backend/api/openapi.yaml)
-- [Arquitectura](Docs/ARQUITECTURA.md)
-- [Mapa del repositorio](Docs/MAPA_PROYECTO.md)
-- [Reglas de negocio](Docs/REGLAS_NEGOCIO.md)
-- [Cobertura funcional del frontend](Frontend/COBERTURA.md)
-- [Auditoría del frontend](Frontend/AUDITORIA_FRONTEND.md)
-- [Sistema de diseño](Frontend/DESIGN_SYSTEM.md)
+- [README del frontend](frontend/README.md)
+- [README del backend y API](backend/README.md)
+- [Documentación de endpoints](backend/api/README.md)
+- [Contrato OpenAPI](backend/api/openapi.yaml)
+- [Arquitectura](docs/ARQUITECTURA.md)
+- [Mapa del repositorio](docs/MAPA_PROYECTO.md)
+- [Reglas de negocio](docs/REGLAS_NEGOCIO.md)
+- [Cobertura funcional del frontend](frontend/COBERTURA.md)
+- [Auditoría del frontend](frontend/AUDITORIA_FRONTEND.md)
+- [Sistema de diseño](frontend/DESIGN_SYSTEM.md)
 
 ### Documentación académica
 
-- [Manual de Usuario PEI](Docs/Manual%20de%20Usuario%20PEI.pdf)
-- [Manual de Instalación y Configuración de desarrollo](Docs/Manual%20Instalacion%20y%20Configuracion%20de%20desarrollo.pdf)
-- [Reglas de Negocio](Docs/Reglas%20de%20Negocio.pdf)
-- [Requerimientos Funcionales](Docs/Requerimientos%20Funcionales.pdf)
-- [Requerimientos No Funcionales](Docs/Requerimientos%20No%20Funcionales.pdf)
-- [Propuesta de Gestión Scrum](Docs/Propuesta_Gestion_Proyecto_SCRUM%20%28PEI%29.pdf)
-- [Modelo, Justificación y Matriz de decisión](Docs/Modelo%2CJustificacion%2CMatriz%20%28PEI%29-1.pdf)
-- [Proyecto Integrador](Docs/Proyecto%20Integrador-1.pdf)
+- [Manual de Usuario PEI](docs/Manual%20de%20Usuario%20PEI.pdf)
+- [Manual de Instalación y Configuración de desarrollo](docs/Manual%20Instalacion%20y%20Configuracion%20de%20desarrollo.pdf)
+- [Reglas de Negocio](docs/Reglas%20de%20Negocio.pdf)
+- [Requerimientos Funcionales](docs/Requerimientos%20Funcionales.pdf)
+- [Requerimientos No Funcionales](docs/Requerimientos%20No%20Funcionales.pdf)
+- [Propuesta de Gestión Scrum](docs/Propuesta_Gestion_Proyecto_SCRUM%20%28PEI%29.pdf)
+- [Modelo, Justificación y Matriz de decisión](docs/Modelo%2CJustificacion%2CMatriz%20%28PEI%29-1.pdf)
+- [Proyecto Integrador](docs/Proyecto%20Integrador-1.pdf)
 
 ---
 
@@ -815,13 +815,13 @@ cd Taltech_PEI
 
 ### Configurar e iniciar el backend
 
-Sigue primero [INSTALACION.md](Recursos/INSTALACION.md) para crear/verificar `pei_db`, aplicar las migraciones `0003_v3_base.sql` y `0004_v4.sql` cuando corresponda, y configurar `Backend/.env`.
+Sigue primero [INSTALACION.md](Recursos/INSTALACION.md) para crear/verificar `pei_db`, aplicar las migraciones `0003_v3_base.sql` y `0004_v4.sql` cuando corresponda, y configurar `backend/.env`.
 
 ```powershell
-cd Backend
+cd backend
 go mod tidy
 Copy-Item .env.example .env
-# Completar Backend/.env con la configuración local
+# Completar backend/.env con la configuración local
 go run ./cmd/sei-api
 ```
 
@@ -832,7 +832,7 @@ La API escucha por defecto en `http://localhost:8080`.
 En otra terminal, desde la raíz del repositorio:
 
 ```powershell
-cd Frontend
+cd frontend
 Copy-Item .env.example .env
 npm install
 npm run dev
@@ -843,7 +843,7 @@ El frontend se sirve por defecto en `http://localhost:5173`. La variable `VITE_A
 ### Compilar y ejecutar pruebas del frontend
 
 ```bash
-cd Frontend
+cd frontend
 npm test
 npm run build
 npm run preview
@@ -851,7 +851,7 @@ npm run preview
 
 ### Ejecutar pruebas del backend
 
-Desde `Backend/`:
+Desde `backend/`:
 
 ```bash
 go test ./...
@@ -869,18 +869,18 @@ Las pruebas de integración pueden requerir servicios y configuración adicional
 
 ```text
 Taltech_PEI/
-├── Backend/
+├── backend/
 │   ├── api/                 # OpenAPI, Swagger y documentación REST
 │   ├── cmd/sei-api/         # Punto de entrada de la API
 │   ├── db/mysql/            # Esquema y migraciones MySQL
 │   ├── db/mongo/            # Inicialización de MongoDB
 │   └── internal/            # Dominios, servicios, seguridad y auditoría
-├── Frontend/
+├── frontend/
 │   ├── public/              # Manifest, service worker, iconos y marca
 │   ├── src/                 # Aplicación Vue, API y componentes
 │   ├── tests/               # Pruebas del cliente HTTP
 │   └── package.json
-├── Docs/                    # Manuales, arquitectura y documentación académica
+├── docs/                    # Manuales, arquitectura y documentación académica
 │   ├── diagramas-interactivos/ # HTML interactivos del sistema y del proyecto
 │   └── imagenes/             # Vistas previas y lámina del equipo
 ├── Recursos/                # Guía de instalación, logotipos y videos
@@ -897,10 +897,10 @@ El repositorio contiene pruebas automatizadas en el frontend y en el backend. La
 
 | Área | Ubicación / comando | Qué documentar |
 |---|---|---|
-| Cliente HTTP frontend | `Frontend/tests/` · `npm test` | Resultado de cada prueba y errores detectados. |
+| Cliente HTTP frontend | `frontend/tests/` · `npm test` | Resultado de cada prueba y errores detectados. |
 | Compilación frontend | `npm run build` | Resultado de compilación y advertencias. |
-| Pruebas unitarias backend | `Backend/` · `go test ./...` | Paquetes probados y resultado. |
-| Integración backend | `Backend/internal/integration/` | Servicios requeridos, casos ejecutados y resultados. |
+| Pruebas unitarias backend | `backend/` · `go test ./...` | Paquetes probados y resultado. |
+| Integración backend | `backend/internal/integration/` | Servicios requeridos, casos ejecutados y resultados. |
 | Pruebas manuales | Manual de pruebas por módulo | Capturas, datos utilizados y defectos corregidos. |
 
 Se recomienda agregar una matriz de pruebas que identifique el módulo, caso, resultado esperado, resultado obtenido, estado y evidencia.
