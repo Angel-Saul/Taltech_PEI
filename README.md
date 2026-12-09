@@ -496,18 +496,18 @@ El diagrama traduce las ventanas semanales del plan a una escala proporcional y 
 
 La siguiente tabla se basa en los archivos de configuración versionados del repositorio.
 
-| Tecnología | Versión / referencia | Uso |
-|---|---|---|
-| Vue.js | 3.5.x | Construcción de la interfaz. |
-| Vite | 6.3.x | Desarrollo y compilación del frontend. |
-| Vue Router | 4.5.x | Navegación de la aplicación. |
-| JavaScript | ES Modules | Lógica del frontend. |
-| Go | 1.25.0 | Desarrollo de la API REST. |
-| MySQL | 8.0.19 o superior | Base de datos principal. |
-| MongoDB | 7 o superior | Colección de auditoría. |
-| OpenAPI | 3.0.3 | Contrato de la API. |
-| Git y GitHub | — | Control de versiones y colaboración. |
-| Figma | — | Diseño de interfaces y recursos visuales. |
+| Tecnología | Imagen / icono | Versión / referencia | Uso |
+|---|:---:|---|---|
+| Vue.js | <img src="https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Logo de Vue.js" height="22"> | 3.5.x | Construcción de la interfaz. |
+| Vite | <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Logo de Vite" height="22"> | 6.3.x | Desarrollo y compilación del frontend. |
+| Vue Router | <img src="https://img.shields.io/badge/Vue_Router-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Icono de Vue Router" height="22"> | 4.5.x | Navegación de la aplicación. |
+| JavaScript | <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="Logo de JavaScript" height="22"> | ES Modules | Lógica del frontend. |
+| Go | <img src="https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Logo de Go" height="22"> | 1.25.0 | Desarrollo de la API REST. |
+| MySQL | <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="Logo de MySQL" height="22"> | 8.0.19 o superior | Base de datos principal. |
+| MongoDB | <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="Logo de MongoDB" height="22"> | 7 o superior | Colección de auditoría. |
+| OpenAPI | <img src="https://img.shields.io/badge/OpenAPI-6BA539?style=for-the-badge&logo=swagger&logoColor=white" alt="Icono de OpenAPI" height="22"> | 3.0.3 | Contrato de la API. |
+| Git y GitHub | <img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Logo de Git" height="22"> <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="Logo de GitHub" height="22"> | — | Control de versiones y colaboración. |
+| Figma | <img src="https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white" alt="Logo de Figma" height="22"> | — | Diseño de interfaces y recursos visuales. |
 
 **Aclaración:** el frontend activo no utiliza Pinia, Axios ni Tailwind en su configuración versionada. La comunicación HTTP se centraliza en `frontend/src/api.js`, usando Fetch API; el estado se administra con Composition API de Vue. JSON Server no aparece como dependencia del frontend activo.
 
@@ -577,13 +577,13 @@ La arquitectura también está descrita en [docs/ARQUITECTURA.md](docs/ARQUITECT
 
 ### 🖥️ 14.2 Mockups
 
-El archivo de Figma contiene sketches de inicio de sesión, panel principal, proyectos, preselección, evaluación, resultados y administración.
+El archivo de Figma contiene mockups de inicio de sesión, panel principal, proyectos, preselección, evaluación, resultados y administración.
 
 <div align="center">
 
 [![Vista previa de los mockups de PEI](./docs/imagenes/Mockups.png)](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
 
-[Abrir los sketches en Figma](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
+[Abrir los mockups en Figma](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
 
 </div>
 
@@ -594,6 +594,14 @@ El archivo de Figma contiene sketches de inicio de sesión, panel principal, pro
 ### 🖼️ 14.3 Wireframes
 
 La carpeta [evidencias del frontend](docs/evidencias/frontend-2026-11-24/README.md) reúne capturas de la interfaz implementada en móvil y escritorio. El [sistema de diseño](frontend/DESIGN_SYSTEM.md) documenta tokens, componentes y comportamiento responsivo.
+
+<div align="center">
+
+[![Vista previa de wireframes de PEI](./docs/imagenes/Wireframes.png)](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
+
+[Abrir los wireframes en Figma](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
+
+</div>
 
 ---
 
@@ -608,15 +616,7 @@ El diseño de la plataforma se encuentra documentado en el archivo de Figma del 
 - **Página revisada:** `PEI · Mockups`, con pantallas de acceso, panel, proyectos, preselección, evaluaciones, resultados, convocatorias y rúbricas.
 - **Uso dentro del proyecto:** referencia de navegación, jerarquía de información y organización visual para el desarrollo.
 
-Los nombres, cantidades y puntajes que aparecen dentro de los sketches son datos de muestra y no representan cifras reales de la UTXJ.
-
-<div align="center">
-
-[![Vista previa de wireframes de PEI](./docs/imagenes/Wireframes.png)](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
-
-[Abrir los wireframes en Figma](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
-
-</div>
+Los nombres, cantidades y puntajes que aparecen dentro de los mockups son datos de muestra y no representan cifras reales de la UTXJ.
 
 El repositorio también contiene lineamientos de marca y sistema visual en `frontend/BRAND_GUIDELINES.md` y `frontend/DESIGN_SYSTEM.md`.
 
@@ -786,7 +786,7 @@ En el repositorio se encuentra versionada una solución compuesta por frontend V
 
 <div align="center">
 
-[![Vista previa del equipo TALTECH](./docs/imagenes/integrantes-taltech.svg)](https://angel-saul.github.io/Taltech_PEI/integrantes-taltech.html)
+[![Vista previa del equipo TALTECH](./docs/imagenes/Equipo%20TALTECH.png)](https://angel-saul.github.io/Taltech_PEI/integrantes-taltech.html)
 
 **[🤝 Abrir la lámina interactiva del equipo TALTECH](https://angel-saul.github.io/Taltech_PEI/integrantes-taltech.html)**
 
