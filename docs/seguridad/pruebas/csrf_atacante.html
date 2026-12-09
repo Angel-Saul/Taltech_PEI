@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+  Página "atacante" para la prueba P7 (CSRF) de docs/seguridad/PRUEBAS_OWASP.md.
+  Simula un sitio malicioso que, mientras la víctima tiene PEI abierto con sesión,
+  intenta crear un evento en la API sin que ella lo sepa.
+  Ábrela con doble clic (origen file://) o sírvela: python -m http.server 9000
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Sitio atacante · prueba CSRF de PEI</title>
+  <style>body{font-family:system-ui;margin:2rem;max-width:760px}pre{background:#f4f4f4;padding:1rem;white-space:pre-wrap}</style>
+</head>
+<body>
+  <h1>¡Ganaste un premio! 🎁</h1>
+  <p>(Página de prueba: intenta tres ataques CSRF contra <code id="api"></code>.)</p>
+  <pre id="log">Ejecutando…</pre>
+
+  <!-- Ataque 1: formulario oculto que se envía solo (lo que haría un CSRF clásico con cookies) -->
+  <iframe name="oculto" style="width:100%;height:90px;border:1px solid #ccc"></iframe>
+  <form id="f" method="POST" target="oculto">
+    <input type="hidden" name="titulo" value="Evento falso creado por CSRF">
+  </form>
+
+  <script>
+    const API = 'http://localhost:8080';
+    document.getElementById('api').textContent = API;
+    const log = (m) => { document.getElementById('log').textContent += '\n' + m };
+    document.getElementById('log').textContent = 'Origen de esta página: ' + location.origin;
+
+    // 1. Formulario: el navegador no tiene cookie de PEI que adjuntar → la API responde 401.
+    const f = document.getElementById('f');
+    f.action = API + '/api/v1/eventos';
+    f.submit();
+    log('1) Formulario enviado al iframe: debe mostrar {"error":{"codigo":"no_autenticado"…}} (401).');
+
+    // 2. fetch con credenciales: CORS bloquea leer la respuesta y no hay cookies que enviar.
+    fetch(API + '/api/v1/eventos', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{"titulo":"CSRF"}' })
+      .then(r => log('2) fetch con credentials: respuesta legible ' + r.status + ' (NO debería ocurrir)'))
+      .catch(e => log('2) fetch con credentials: BLOQUEADO por el navegador (CORS) → ' + e.message));
+
+    // 3. Intentar leer el token de PEI: localStorage es por origen; este sitio no ve el de PEI.
+    let robado = null; try { robado = localStorage.getItem('pei.session.v1') } catch (e) {}
+    log('3) localStorage de PEI visible desde aquí: ' + (robado ? 'SÍ (NO debería ocurrir)' : 'no (cada origen tiene el suyo)'));
+  </script>
+</body>
+</html>
