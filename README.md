@@ -363,7 +363,7 @@ PEI utiliza una arquitectura cliente-servidor con frontend y backend separados.
 
 </div>
 
-**[Abrir el diagrama interactivo de arquitectura](https://angel-saul.github.io/Taltech_PEI/arquitectura-pei.html)**
+**[Abrir el diagrama interactivo de arquitectura](https://angel-saul.github.io/Taltech_PEI/docs/diagramas-interactivos/arquitectura-pei.html)**
 
 ```mermaid
 flowchart LR
@@ -453,7 +453,7 @@ El equipo trabaja por incrementos: prioriza el backlog, acuerda el objetivo del 
 | Workflow Scrum del equipo | Flujo académico de evaluación |
 |:---:|:---:|
 | [![Vista previa del Workflow Scrum](./docs/imagenes/workflow-scrum-pei.svg)](https://angel-saul.github.io/Taltech_PEI/workflow-scrum-pei.html) | [![Vista previa del flujo académico](./docs/imagenes/flujo-evaluacion-pei.svg)](https://angel-saul.github.io/Taltech_PEI/flujo-evaluacion-pei.html) |
-| [Abrir diagrama interactivo](https://angel-saul.github.io/Taltech_PEI/workflow-scrum-pei.html) | [Abrir diagrama interactivo](https://angel-saul.github.io/Taltech_PEI/flujo-evaluacion-pei.html) |
+| [Abrir diagrama interactivo](https://angel-saul.github.io/Taltech_PEI/docs/diagramas-interactivos/workflow-scrum-pei.html) | [Abrir diagrama interactivo](https://angel-saul.github.io/Taltech_PEI/docs/diagramas-interactivos/flujo-evaluacion-pei.html) |
 
 </div>
 
@@ -478,7 +478,7 @@ La línea base académica organiza **15 semanas / 600 horas-persona** en una sem
 | Sprint 6 · Resultados | 12–13 | Hito 7 · Ranking e integración API. |
 | Sprint 7 · Cierre | 14–15 | Hito 8 · PWA, pruebas, documentación y entrega. |
 
-**[Abrir el Gantt interactivo de 15 semanas](https://angel-saul.github.io/Taltech_PEI/gantt-pei.html)** · [Consultar la planeación y los hitos](#29-planeación-edt-y-entregables-por-hito)
+**[Abrir el Gantt interactivo de 15 semanas](https://angel-saul.github.io/Taltech_PEI/docs/diagramas-interactivos/gantt-pei.html)** · [Consultar la planeación y los hitos](#29-planeación-edt-y-entregables-por-hito)
 
 <div align="center">
 
@@ -532,7 +532,7 @@ antes de una implementación productiva.
 
 [![Vista previa del diagrama de roles de PEI](./docs/imagenes/roles-usuario-pei.png)](https://angel-saul.github.io/Taltech_PEI/roles-usuario-pei.html)
 
-**[🎭 Explorar el diagrama interactivo de roles](https://angel-saul.github.io/Taltech_PEI/roles-usuario-pei.html)**
+**[🎭 Explorar el diagrama interactivo de roles](https://angel-saul.github.io/Taltech_PEI/docs/diagramas-interactivos/roles-usuario-pei.html)**
 
 </div>
 
@@ -558,7 +558,7 @@ El diagrama general presenta la comunidad usuaria, la PWA, la API, los módulos 
 
 [![Vista previa del diagrama general funcional de PEI](./docs/imagenes/diagrama-general-pei.png)](https://angel-saul.github.io/Taltech_PEI/diagrama-general-pei.html)
 
-**[🧭 Abrir el Diagrama General Interactivo](https://angel-saul.github.io/Taltech_PEI/diagrama-general-pei.html)**
+**[🧭 Abrir el Diagrama General Interactivo](https://angel-saul.github.io/Taltech_PEI/docs/diagramas-interactivos/diagrama-general-pei.html)**
 
 </div>
 
@@ -788,7 +788,7 @@ En el repositorio se encuentra versionada una solución compuesta por frontend V
 
 [![Vista previa del equipo TALTECH](./docs/imagenes/Equipo%20TALTECH.png)](https://angel-saul.github.io/Taltech_PEI/integrantes-taltech.html)
 
-**[🤝 Abrir la lámina interactiva del equipo TALTECH](https://angel-saul.github.io/Taltech_PEI/integrantes-taltech.html)**
+**[🤝 Abrir la lámina interactiva del equipo TALTECH](https://angel-saul.github.io/Taltech_PEI/docs/diagramas-interactivos/integrantes-taltech.html)**
 
 </div>
 
