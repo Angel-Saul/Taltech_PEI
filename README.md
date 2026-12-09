@@ -39,7 +39,7 @@ Aplicación cliente-servidor: el navegador consume la API por HTTP/JSON; solo el
 | Componente | Tecnología |
 |---|---|
 | Frontend | Vue 3, Vite 6, JavaScript |
-| API y backend | Go 1.25, `net/http`, API REST y OpenAPI 3.0.3 |
+| API y backend | Go 1.26, `net/http`, API REST y OpenAPI 3.0.3 |
 | Datos transaccionales | MySQL |
 | Auditoría | MongoDB, alimentado mediante Outbox desde MySQL |
 | Versionamiento | Git y GitHub |
@@ -57,7 +57,7 @@ MySQL es la fuente de verdad de los datos de negocio. La auditoría se registra 
 
 ## Requisitos generales
 
-- Go 1.25 o superior.
+- Go 1.26 o superior.
 - Node.js según `frontend/package.json` y npm.
 - MySQL con el esquema requerido por backend (por defecto `0004_v4`).
 - MongoDB para la proyección de auditoría; su obligatoriedad se configura.

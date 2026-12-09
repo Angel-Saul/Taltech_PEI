@@ -12,7 +12,7 @@ Contrato REST y operaciones por módulo: [api/README.md](api/README.md). Contrat
 
 | Herramienta | Versión | Comprobar |
 | --- | --- | --- |
-| Go | 1.25 o superior (lo exige `go.mod`) | `go version` |
+| Go | 1.26 o superior (lo exige `go.mod`) | `go version` |
 | MySQL | 8.0.19 o superior, con `pei_db` migrada a **0004_v4** | `SELECT version FROM schema_migraciones;` |
 | MongoDB | 7 o superior, con `pei_docs` inicializada (`db/mongo/init.js`) | `mongosh --eval "db.runCommand({ping:1})"` |
 

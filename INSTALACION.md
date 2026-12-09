@@ -9,7 +9,7 @@ Esta guía instala la API Go y la interfaz web Vue para desarrollo local. Los co
 | Programa | Versión | Uso |
 | --- | --- | --- |
 | Git | 2 o superior | Descargar el repositorio |
-| Go | 1.25 o superior | Ejecutar la API |
+| Go | 1.26 o superior | Ejecutar la API |
 | Node.js y npm | Node.js 20 LTS o superior | Ejecutar la interfaz |
 | MySQL Server | 8.0.19 o superior | Datos de la aplicación |
 | MongoDB Server y `mongosh` | MongoDB 7 o superior; opcional | Auditoría |
@@ -188,6 +188,6 @@ Abre `http://localhost:5173`.
 | `/health` indica `degradado` | MySQL responde, pero MongoDB no está disponible. Inicia MongoDB o continúa si solo necesitas la API y la interfaz. |
 | El puerto 8080 está ocupado | Cierra la otra instancia de la API antes de iniciar esta. |
 | La interfaz no conecta con la API | Mantén corriendo ambas terminales y confirma que la API escucha en el puerto 8080 y Vite en el 5173. |
-| `go.mod requires go >= 1.25.0` | Instala Go 1.25 o superior y abre una terminal nueva. |
+| `go.mod requires go >= 1.26.0` | Instala Go 1.26 o superior y abre una terminal nueva. |
 
 Más información sobre rutas y permisos está en [backend/README.md](backend/README.md); el contrato se puede consultar en `http://localhost:8080/docs`.
