@@ -109,9 +109,13 @@ try {
     Write-Paso "Restaurando MySQL en $BaseDestino..."
     & $mysql "--defaults-extra-file=$cnf" -e "CREATE DATABASE IF NOT EXISTS ``$BaseDestino`` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear la base de destino.' }
-    $ruta = $sql.FullName.Replace('\', '/')
-    & $mysql "--defaults-extra-file=$cnf" --default-character-set=utf8mb4 $BaseDestino -e "source $ruta"
-    if ($LASTEXITCODE -ne 0) { throw 'La importación del .sql falló.' }
+    # El .sql se pasa por la entrada estándar del proceso (equivale a "mysql < archivo.sql").
+    # No se usa el comando "source" porque algunas versiones del cliente lo envían al servidor,
+    # ni una tubería de PowerShell, que cambiaría la codificación del archivo.
+    $import = Start-Process -FilePath $mysql -NoNewWindow -Wait -PassThru `
+        -ArgumentList @("--defaults-extra-file=`"$cnf`"", '--default-character-set=utf8mb4', $BaseDestino) `
+        -RedirectStandardInput $sql.FullName
+    if ($import.ExitCode -ne 0) { throw "La importación del .sql falló (código $($import.ExitCode))." }
 
     Write-Paso 'Conteos en la base restaurada (compáralos con la original):'
     & $mysql "--defaults-extra-file=$cnf" --table $BaseDestino -e @"
