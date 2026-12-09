@@ -59,3 +59,7 @@ certs/
 PEI_respaldos/
 *.archive.gz
 *.7z
+
+# Logs de la API y del monitor (docs/seguridad/MONITOREO.md)
+logs/
+*.log
