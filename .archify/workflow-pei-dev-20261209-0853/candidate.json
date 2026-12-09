@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Workflow de trabajo PEI",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "Docs/diagramas-interactivos/workflow-scrum-pei.html"
+  },
+  "lanes": [
+    { "id": "producto", "label": "Producto y validación" },
+    { "id": "equipo", "label": "Equipo TALTECH" },
+    { "id": "calidad", "label": "Integración y calidad" },
+    { "id": "ajustes", "label": "Ajustes del sprint", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "definir", "label": "Definir", "fromCol": 0, "toCol": 1 },
+    { "id": "construir", "label": "Diseñar y construir", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "validar", "label": "Verificar y revisar", "fromCol": 4, "toCol": 5 }
+  ],
+  "mainPath": ["backlog", "planning", "design", "build", "verify", "review", "accepted"],
+  "nodes": [
+    { "id": "backlog", "lane": "producto", "col": 0, "type": "external", "label": "Backlog priorizado", "sublabel": "requisitos · criterios de aceptación" },
+    { "id": "planning", "lane": "equipo", "col": 1, "type": "backend", "label": "Sprint Planning", "sublabel": "objetivo · tareas · responsables" },
+    { "id": "design", "lane": "equipo", "col": 2, "type": "frontend", "label": "Diseño de experiencia", "sublabel": "Figma · flujos · componentes" },
+    { "id": "build", "lane": "equipo", "col": 3, "type": "backend", "label": "Implementación", "sublabel": "frontend · API · documentación" },
+    { "id": "verify", "lane": "calidad", "col": 4, "type": "security", "label": "Integrar y verificar", "sublabel": "contratos · permisos · build · pruebas" },
+    { "id": "review", "lane": "producto", "col": 5, "type": "external", "label": "Sprint Review", "sublabel": "demostración · retroalimentación" },
+    { "id": "accepted", "lane": "equipo", "col": 5, "type": "backend", "label": "Incremento aceptado", "sublabel": "DoD · evidencia · siguiente sprint" },
+    { "id": "rework", "lane": "ajustes", "col": 4, "type": "security", "label": "Corregir o replanificar", "sublabel": "defectos · cambios · dependencias" }
+  ],
+  "edges": [
+    { "id": "prioritize-plan", "from": "backlog", "to": "planning", "label": "prioridades" },
+    { "id": "plan-design", "from": "planning", "to": "design", "label": "alcance del sprint" },
+    { "id": "design-build", "from": "design", "to": "build", "label": "prototipo validado" },
+    { "id": "build-verify", "from": "build", "to": "verify", "label": "integración frecuente" },
+    { "id": "verify-review", "from": "verify", "to": "review", "label": "criterios cumplidos", "variant": "emphasis" },
+    { "id": "verify-rework", "from": "verify", "to": "rework", "label": "falla o pendiente", "variant": "security", "role": "error" },
+    { "id": "rework-build", "from": "rework", "to": "build", "label": "corrección priorizada", "variant": "dashed", "role": "return" },
+    { "id": "review-accepted", "from": "review", "to": "accepted", "label": "aceptación" },
+    { "id": "review-backlog", "from": "review", "to": "backlog", "label": "nuevas observaciones", "variant": "dashed", "role": "return" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Cadencia de referencia", "items": ["La planeación académica define Sprint 0 y siete sprints de dos semanas.", "Las fechas exactas dependen del calendario escolar."] },
+    { "dot": "amber", "title": "Control del alcance", "items": ["Cada cambio se prioriza en el backlog.", "La aceptación requiere evidencia del incremento y sus criterios."] }
+  ]
+}

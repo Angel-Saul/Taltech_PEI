@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "462dbcd1-6f36-4aa3-a148-14794ae1724d",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\lin_e\\Taltech_PEI\\.archify\\architecture-pei-20261209-0853\\candidate.json",
+  "output": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\arquitectura-pei.html",
+  "specification": {
+    "sha256": "a798d3004e4edbf5f198bf67fa6a9e41b3465c867befb9184f87f25b613dfe85",
+    "bytes": 4149
+  },
+  "artifact": {
+    "sha256": "c4700fb25b76ca2c1324b99f8d16378a443fdfa687814dc70e763ce13193e6ab",
+    "bytes": 825252
+  }
+}

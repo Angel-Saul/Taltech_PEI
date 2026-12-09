@@ -1,16 +1,32 @@
 <div align="center">
 
-# 🎓 Plataforma de Evaluación de Integradoras
+<img align="left" src="Frontend/public/brand/pei-imagotipo-horizontal.svg" width="190" alt="PEI · Plataforma de Evaluación de Proyectos Integradores" />
 
-### **PEI · Universidad Tecnológica de Xicotepec de Juárez**
+<img align="right" src="Frontend/public/icons/pei-icon-192.png" width="76" alt="Isotipo de PEI" />
 
-**Gestión, seguimiento y evaluación de proyectos integradores**
+<br><br>
 
-![Estado](https://img.shields.io/badge/Estado-En%20desarrollo-blue)
-![Frontend](https://img.shields.io/badge/Frontend-Vue%203-42B883)
-![Backend](https://img.shields.io/badge/Backend-Go-00ADD8)
-![Base de datos](https://img.shields.io/badge/BD-MySQL%20%7C%20MongoDB-4479A1)
-![PWA](https://img.shields.io/badge/PWA-Responsiva-6C63FF)
+# PLATAFORMA DE EVALUACIÓN DE PROYECTOS INTEGRADORES
+**GESTIÓN · EVALUACIÓN · TRAZABILIDAD ACADÉMICA**
+
+<br>
+
+<img src="https://img.shields.io/badge/PROYECTO-PEI-6242D4?style=for-the-badge" alt="Proyecto PEI" />
+<img src="https://img.shields.io/badge/WEB-VUE_3_%2B_VITE-42B883?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue 3 y Vite" />
+<img src="https://img.shields.io/badge/API-GO-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="API Go" />
+<img src="https://img.shields.io/badge/BASE_DE_DATOS-MYSQL_%2B_MONGODB-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL y MongoDB" />
+<img src="https://img.shields.io/badge/PWA-INSTALABLE-6242D4?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA" />
+<img src="https://img.shields.io/badge/API-OPENAPI_3.0-6BA539?style=for-the-badge&logo=swagger&logoColor=white" alt="OpenAPI" />
+
+<br><br>
+
+### ORGANIZA · EVALÚA · DA SEGUIMIENTO
+</div>
+
+<div align="center">
+
+## BIENVENIDO A PEI
+**Una plataforma para organizar y acompañar la evaluación de proyectos integradores.**
 
 </div>
 
@@ -18,22 +34,17 @@
 > **Institución:** Universidad Tecnológica de Xicotepec de Juárez (UTXJ)  
 > **Equipo:** TALTECH · **Documento académico de referencia:** septiembre de 2026
 
-La **Plataforma de Evaluación de Integradoras (PEI)** es una solución web orientada a centralizar y organizar el ciclo de gestión de eventos, convocatorias, proyectos integradores, rúbricas, evaluaciones, usuarios y resultados académicos.
-
-Este repositorio contiene la aplicación web, la API REST, los scripts de base de datos y la documentación académica y técnica del proyecto.
+La **Plataforma de Evaluación de Integradoras (PEI)** es una aplicación web progresiva que centraliza eventos, convocatorias, proyectos, rúbricas, evaluaciones y resultados académicos. Este repositorio contiene el frontend, la API REST, los scripts de base de datos y la documentación académica y técnica.
 
 **Diseño de interfaces:** [Consultar el proyecto PEI en Figma](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=gcQcroyH1Prr0ut8-0).
 
+---
 
-La **Plataforma de Evaluación de Integradoras (PEI)** se plantea como
-una aplicación web progresiva y responsiva para centralizar la gestión
-de eventos, convocatorias, proyectos integradores, rúbricas,
-evaluaciones, usuarios y resultados académicos de la Universidad
-Tecnológica de Xicotepec de Juárez.
+<a id="indice"></a>
 
-------------------------------------------------------------------------
+## Índice
 
-## Contenido
+Selecciona cualquier sección para ir directamente a ella.
 
 1.  [Identidad del proyecto](#1-identidad-del-proyecto)
 2.  [Descripción general](#2-descripción-general)
@@ -50,7 +61,7 @@ Tecnológica de Xicotepec de Juárez.
     proyecto](#11-gestión-y-planificación-del-proyecto)
     -   [Diagrama de Workflow](#111-diagrama-de-workflow)
     -   [Diagrama de Gantt](#112-diagrama-de-gantt)
-12. [Tecnologías propuestas](#12-tecnologías-propuestas)
+12. [Tecnologías utilizadas](#12-tecnologías-utilizadas)
 13. [Roles de usuario](#13-roles-de-usuario)
 14. [Productos y diseño de
     interfaces](#14-productos-y-diseño-de-interfaces)
@@ -79,7 +90,23 @@ Tecnológica de Xicotepec de Juárez.
 
 ---
 
-### 1. Identidad del proyecto
+<a id="1-identidad-del-proyecto"></a>
+
+## 🎨 1. Identidad del proyecto
+
+La marca PEI identifica la plataforma; TALTECH identifica al equipo desarrollador.
+
+| Logotipo de la plataforma | Icono de la aplicación |
+|:---:|:---:|
+| <img src="Frontend/public/brand/pei-imagotipo-horizontal.svg" alt="Logotipo PEI" width="250"> | <img src="Frontend/public/icons/pei-icon-192.png" alt="Icono de la aplicación PEI" width="96"> |
+
+La paleta de la interfaz parte del manual de identidad visual de PEI:
+
+| Violeta PEI | Violeta profundo | Tinta | Menta |
+|:---:|:---:|:---:|:---:|
+| <img src="https://img.shields.io/badge/-%20-6242D4?style=for-the-badge" alt="#6242D4"> `#6242D4` | <img src="https://img.shields.io/badge/-%20-4E30BE?style=for-the-badge" alt="#4E30BE"> `#4E30BE` | <img src="https://img.shields.io/badge/-%20-171526?style=for-the-badge" alt="#171526"> `#171526` | <img src="https://img.shields.io/badge/-%20-7BE3C0?style=for-the-badge" alt="#7BE3C0"> `#7BE3C0` |
+
+Consulta los [lineamientos de marca](Frontend/BRAND_GUIDELINES.md) y la [vista previa de identidad](Frontend/BRAND_PREVIEW.html).
 
 | Elemento | Información |
 |---|---|
@@ -94,7 +121,9 @@ Tecnológica de Xicotepec de Juárez.
 
 ---
 
-## 2. Descripción general
+<a id="2-descripción-general"></a>
+
+## 📘 2. Descripción general
 
 PEI propone un entorno digital para apoyar el ciclo académico de los
 proyectos integradores, desde su registro y consulta hasta la
@@ -116,7 +145,9 @@ La aplicación cuenta con un frontend SPA desarrollado con Vue 3 y Vite, una API
 
 ---
 
-## 3. Problemática
+<a id="3-problemática"></a>
+
+## 🔎 3. Problemática
 
 El proceso de registro, consulta, preselección, evaluación y
 administración de proyectos integradores puede apoyarse en herramientas
@@ -141,7 +172,9 @@ evaluaciones y la consulta oportuna de resultados.
 
 ---
 
-## 4. Justificación
+<a id="4-justificación"></a>
+
+## 💡 4. Justificación
 
 PEI se plantea como una alternativa para organizar la información
 académica y facilitar el seguimiento de los proyectos integradores
@@ -168,7 +201,9 @@ técnicas, de seguridad, infraestructura y operación institucional.
 
 ---
 
-## 5. Objetivos
+<a id="5-objetivos"></a>
+
+## 🎯 5. Objetivos
 
 ### Objetivo general
 
@@ -198,7 +233,9 @@ negocio.
 
 ---
 
-## 6. Público objetivo
+<a id="6-público-objetivo"></a>
+
+## 👥 6. Público objetivo
 
 | Público objetivo | Necesidad / participación |
 |---|---|
@@ -210,7 +247,9 @@ negocio.
 
 ---
 
-## 7. Propuesta de valor
+<a id="7-propuesta-de-valor"></a>
+
+## ⭐ 7. Propuesta de valor
 
 PEI busca ofrecer a la comunidad universitaria un entorno unificado para
 gestionar y evaluar proyectos integradores.
@@ -237,7 +276,9 @@ usuarios.
 
 ---
 
-## 8. Solución propuesta y funcionamiento
+<a id="8-solución-propuesta-y-funcionamiento"></a>
+
+## 🧭 8. Solución propuesta y funcionamiento
 
 La solución consiste en una aplicación web progresiva que organiza el
 flujo de trabajo de los proyectos integradores.
@@ -277,7 +318,9 @@ flujo de trabajo de los proyectos integradores.
 
 ---
 
-## 9. Alcance de la primera versión
+<a id="9-alcance-de-la-primera-versión"></a>
+
+## 📦 9. Alcance de la primera versión
 
 El repositorio actual contiene una aplicación web y una API separada. El alcance debe entenderse en dos niveles: el alcance académico planteado inicialmente y el estado técnico que se observa en el código versionado.
 
@@ -306,38 +349,27 @@ El repositorio actual contiene una aplicación web y una API separada. El alcanc
 
 ---
 
-## 10. Arquitectura del sistema
+<a id="10-arquitectura-del-sistema"></a>
+
+## 🏗️ 10. Arquitectura del sistema
 
 PEI utiliza una arquitectura cliente-servidor con frontend y backend separados.
 
 ### Vista general
 
-```text
-┌───────────────────────────────────────────────┐
-│                  Usuarios                     │
-│ Estudiante · Docente · Coordinador · Admin    │
-└───────────────────────┬───────────────────────┘
-                        │ Navegador
-                        ▼
-┌───────────────────────────────────────────────┐
-│             Frontend: Vue 3 + Vite            │
-│ SPA · Vue Router · componentes · PWA          │
-└───────────────────────┬───────────────────────┘
-                        │ HTTP / JSON
-                        │ Authorization: Bearer JWT
-                        ▼
-┌───────────────────────────────────────────────┐
-│              Backend: API REST Go             │
-│ net/http · servicios · validaciones · RBAC    │
-└───────────────────┬───────────────────┬───────┘
-                    │                   │
-                    ▼                   ▼
-          ┌─────────────────┐  ┌─────────────────────┐
-          │ MySQL           │  │ MongoDB             │
-          │ Datos de negocio│  │ Eventos de auditoría│
-          │ y bitácora      │  │ audit_events        │
-          └─────────────────┘  └─────────────────────┘
+**[Abrir el diagrama interactivo de arquitectura](./Docs/diagramas-interactivos/arquitectura-pei.html)**
+
+```mermaid
+flowchart LR
+    U[Comunidad UTXJ] --> PWA[PEI Web · Vue 3 / PWA]
+    PWA -->|HTTP · JSON · Bearer JWT| API[API REST · Go]
+    API -->|Datos de negocio y Outbox| MYSQL[(MySQL · pei_db)]
+    API -->|Archivos de evidencia| FS[(Filesystem local)]
+    MYSQL -->|Lectura por lotes| PUB[Publicador Outbox]
+    PUB -->|Auditoría asíncrona| MONGO[(MongoDB · audit_events)]
 ```
+
+MySQL conserva los datos de negocio y la bitácora. El publicador replica los eventos de auditoría hacia MongoDB; esa escritura es eventual y no forma una transacción distribuida con MySQL.
 
 ### Componentes principales
 
@@ -346,7 +378,7 @@ PEI utiliza una arquitectura cliente-servidor con frontend y backend separados.
 | Interfaz | Vue 3 | Vistas, formularios, navegación y experiencia de usuario. |
 | Herramienta frontend | Vite 6 | Servidor de desarrollo y compilación. |
 | Enrutamiento | Vue Router 4 | Navegación de la SPA. |
-| Cliente HTTP | Fetch API, centralizado en `frontend/src/api.js` | Comunicación con la API, Bearer token y renovación de sesión. |
+| Cliente HTTP | Fetch API, centralizado en `Frontend/src/api.js` | Comunicación con la API, Bearer token y renovación de sesión. |
 | Backend | Go 1.25, `net/http` | API REST, reglas de negocio, autenticación y autorización. |
 | Persistencia principal | MySQL 8 | Datos académicos, usuarios, proyectos, evaluaciones y bitácora. |
 | Auditoría | MongoDB 7 | Almacenamiento de eventos publicados desde la Outbox de MySQL. |
@@ -361,11 +393,13 @@ PEI utiliza una arquitectura cliente-servidor con frontend y backend separados.
 - La API verifica permisos en el servidor; ocultar opciones en la interfaz no sustituye la autorización del backend.
 - Los archivos de evidencia se almacenan en el sistema de archivos local configurable, no en MongoDB.
 
-Documentación ampliada: [Arquitectura](docs/ARQUITECTURA.md), [Mapa del repositorio](docs/MAPA_PROYECTO.md) y [Reglas de negocio](docs/REGLAS_NEGOCIO.md).
+Documentación ampliada: [Arquitectura](Docs/ARQUITECTURA.md), [Mapa del repositorio](Docs/MAPA_PROYECTO.md) y [Reglas de negocio](Docs/REGLAS_NEGOCIO.md).
 
 ---
 
-## 11. Gestión y planificación del proyecto
+<a id="11-gestión-y-planificación-del-proyecto"></a>
+
+## 🗓️ 11. Gestión y planificación del proyecto
 
 La gestión se plantea mediante **Scrum**, con entregas incrementales,
 revisión continua, integración frecuente y control del alcance. La
@@ -402,39 +436,44 @@ sprints de dos semanas.
 | H6. Entrega | Prototipo, manuales, reporte y presentación. | Versionado, manuales y limitaciones. |
 
 ---
-### 11.1 Diagrama de Workflow
+<a id="111-diagrama-de-workflow"></a>
 
-El flujo de trabajo del equipo se organiza desde la priorización de
-requisitos hasta la revisión del incremento. El diagrama visual
-correspondiente puede agregarse en este apartado.
+### 🔄 11.1 Diagrama de Workflow
 
-**Archivo / recurso:**
-`<!-- Agregar aquí la ruta o enlace al diagrama de Workflow -->`
+El equipo trabaja por incrementos: prioriza el backlog, acuerda el objetivo del sprint, diseña, implementa, integra, verifica y presenta el resultado. Si la revisión detecta cambios o defectos, estos regresan al backlog para priorizarse.
 
----
+**Diagramas interactivos:** [Workflow Scrum del equipo](./Docs/diagramas-interactivos/workflow-scrum-pei.html) · [Flujo académico de un proyecto integrador](./Docs/diagramas-interactivos/flujo-evaluacion-pei.html)
 
-### 11.2 Diagrama de Gantt
-
-La planeación de referencia considera 15 semanas y 600 horas:
-
-| Fase | Semanas | Horas orientativas | Resultado |
-|---|---|---:|---|
-| Planeación y análisis | 1–2 | 80 | Requisitos, historias, arquitectura inicial y plan. |
-| Diseño / base técnica | 2–3 | 80 | Frontend, navegación, diseño y repositorio. |
-| Desarrollo de módulos | 4–9 | 240 | Implementación incremental de módulos priorizados. |
-| Integración | 9–11 | 80 | API / Mock API, contratos y manejo de errores. |
-| Pruebas / corrección | 12–13 | 60 | Pruebas funcionales, responsividad y correcciones. |
-| Documentación / entrega | 14–15 | 60 | Manuales, evidencias, validación y presentación. |
-
-**Archivo / recurso:**
-`<!-- Agregar aquí la ruta o enlace al diagrama de Gantt -->`
-
-Las semanas y horas son una distribución de planeación documentada;
-deben contrastarse con el registro real de trabajo.
+El flujo académico representa las rutas y permisos presentes en la API. Los criterios institucionales y el tratamiento de proyectos que no cumplen requisitos deben confirmarse con la UTXJ.
 
 ---
 
-## 12. Tecnologías utilizadas
+<a id="112-diagrama-de-gantt"></a>
+
+### 📅 11.2 Diagrama de Gantt
+
+La línea base académica organiza **15 semanas / 600 horas-persona** en una semana de preparación y siete sprints de dos semanas. El plan contempla dos programadores para la PWA original; el repositorio evolucionó y ahora incluye también una API Go y persistencia MySQL/MongoDB.
+
+| Sprint | Semanas | Entregable / hito de referencia |
+|---|---:|---|
+| Sprint 0 · Preparación | 1 | Hito 1 · Acta, repositorio, arquitectura base y backlog. |
+| Sprint 1 · Acceso | 2–3 | Hito 2 · Autenticación y acceso por perfiles. |
+| Sprint 2 · Usuarios | 4–5 | Hito 3 · Administración de usuarios. |
+| Sprint 3 · Eventos y rúbricas | 6–7 | Hito 4 · Rúbricas con ponderación válida al 100%. |
+| Sprint 4 · Proyectos | 8–9 | Hito 5 · Registro y preselección. |
+| Sprint 5 · Evaluación | 10–11 | Hito 6 · Captura y cálculo de evaluación. |
+| Sprint 6 · Resultados | 12–13 | Hito 7 · Ranking e integración API. |
+| Sprint 7 · Cierre | 14–15 | Hito 8 · PWA, pruebas, documentación y entrega. |
+
+**[Abrir el Gantt interactivo de 15 semanas](./Docs/diagramas-interactivos/gantt-pei.html)** · [Consultar la planeación y los hitos](#29-planeación-edt-y-entregables-por-hito)
+
+El diagrama traduce las ventanas semanales del plan a una escala proporcional y muestra el trabajo documental en paralelo. La documentación no fija fechas de calendario ni un registro semanal de avance; por eso el diagrama representa la **línea base planeada**, no el progreso real.
+
+---
+
+<a id="12-tecnologías-utilizadas"></a>
+
+## 🛠️ 12. Tecnologías utilizadas
 
 La siguiente tabla se basa en los archivos de configuración versionados del repositorio.
 
@@ -451,11 +490,13 @@ La siguiente tabla se basa en los archivos de configuración versionados del rep
 | Git y GitHub | — | Control de versiones y colaboración. |
 | Figma | — | Diseño de interfaces y recursos visuales. |
 
-**Aclaración:** el frontend activo no utiliza Pinia, Axios ni Tailwind en su configuración versionada. La comunicación HTTP se centraliza en `frontend/src/api.js`, usando Fetch API; el estado se administra con Composition API de Vue. JSON Server no aparece como dependencia del frontend activo.
+**Aclaración:** el frontend activo no utiliza Pinia, Axios ni Tailwind en su configuración versionada. La comunicación HTTP se centraliza en `Frontend/src/api.js`, usando Fetch API; el estado se administra con Composition API de Vue. JSON Server no aparece como dependencia del frontend activo.
 
 ---
 
-### 13. Roles de usuario
+<a id="13-roles-de-usuario"></a>
+
+## 🎭 13. Roles de usuario
 
 | Rol | Funciones generales |
 |---|---|
@@ -468,9 +509,19 @@ La interfaz debe mostrar las opciones correspondientes al rol. La
 autorización definitiva de las operaciones debe validarse en el backend
 antes de una implementación productiva.
 
+<div align="center">
+
+[![Vista previa del diagrama de roles de PEI](./Docs/imagenes/roles-usuario-pei.png)](./Docs/diagramas-interactivos/roles-usuario-pei.html)
+
+**[🎭 Explorar el diagrama interactivo de roles](./Docs/diagramas-interactivos/roles-usuario-pei.html)**
+
+</div>
+
 ---
 
-## 14. Productos y diseño de interfaces
+<a id="14-productos-y-diseño-de-interfaces"></a>
+
+## 🎨 14. Productos y diseño de interfaces
 
 El diseño de interfaces busca facilitar las tareas frecuentes, utilizar etiquetas claras en español, mantener controles adecuados para dispositivos táctiles y proporcionar mensajes de validación comprensibles.
 
@@ -478,37 +529,67 @@ Las pantallas y módulos documentados incluyen inicio de sesión, inicio públic
 
 ---
 
-### 14.1 Diagrama general
+<a id="141-diagrama-general"></a>
 
-La arquitectura técnica se describe en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). El diagrama de navegación o módulos funcionales debe agregarse como imagen cuando se seleccione su versión definitiva.
+### 🧩 14.1 Diagrama general
+
+El diagrama general presenta la comunidad usuaria, la PWA, la API, los módulos funcionales y su relación con MySQL. Haz clic en la imagen para abrir la versión interactiva.
+
+<div align="center">
+
+[![Vista previa del diagrama general funcional de PEI](./Docs/imagenes/diagrama-general-pei.png)](./Docs/diagramas-interactivos/diagrama-general-pei.html)
+
+**[🧭 Abrir el Diagrama General Interactivo](./Docs/diagramas-interactivos/diagrama-general-pei.html)**
+
+</div>
+
+También puedes explorar los diagramas interactivos complementarios:
+
+- [Arquitectura actual de PEI](./Docs/diagramas-interactivos/arquitectura-pei.html): Vue/PWA, API Go, MySQL, Outbox, MongoDB y almacenamiento local de evidencias.
+- [Flujo académico de evaluación](./Docs/diagramas-interactivos/flujo-evaluacion-pei.html): convocatoria, registro, preselección, asignación, evaluación y resultados.
+- [Workflow Scrum del equipo](./Docs/diagramas-interactivos/workflow-scrum-pei.html): del backlog a la revisión del incremento.
+- [Gantt de planeación](./Docs/diagramas-interactivos/gantt-pei.html): tareas y ventanas de la línea base de 15 semanas.
+
+La arquitectura también está descrita en [Docs/ARQUITECTURA.md](Docs/ARQUITECTURA.md).
 
 ---
 
-### 14.2 Sketches
+<a id="142-sketches"></a>
 
-Los sketches deben mostrar la organización inicial de las pantallas antes de definir los componentes visuales. Se recomienda incorporar las imágenes originales en una carpeta `docs/imagenes/` y enlazarlas desde aquí.
+### ✏️ 14.2 Sketches
 
----
-
-### 14.3 Wireframes
-
-Los wireframes deben detallar la estructura de pantallas, formularios, tablas, filtros, botones y navegación. Actualmente el repositorio incluye documentación del sistema de diseño en [frontend/DESIGN_SYSTEM.md](frontend/DESIGN_SYSTEM.md).
+El archivo de Figma contiene sketches de inicio de sesión, panel principal, proyectos, preselección, evaluación, resultados y administración. [Abrir la página de sketches en Figma](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0).
 
 ---
 
-### 14.4 Diseño en Figma
+<a id="143-wireframes"></a>
+
+### 🖼️ 14.3 Wireframes
+
+La carpeta [evidencias del frontend](Docs/evidencias/frontend-2026-11-24/README.md) reúne capturas de la interfaz implementada en móvil y escritorio. El [sistema de diseño](Frontend/DESIGN_SYSTEM.md) documenta tokens, componentes y comportamiento responsivo.
+
+---
+
+<a id="144-diseño-en-figma"></a>
+
+### 🔗 14.4 Diseño en Figma
 
 El diseño de la plataforma se encuentra documentado en el archivo de Figma del proyecto:
 
 - **Archivo de diseño:** [PEI — Plataforma de Evaluación de Integradores](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=gcQcroyH1Prr0ut8-0)
 - **Herramienta:** Figma.
-- **Uso dentro del proyecto:** consulta del diseño de interfaces, organización visual y referencia para el desarrollo de la plataforma.
+- **Página revisada:** `PEI · Sketches`, con pantallas de acceso, panel, proyectos, preselección, evaluaciones, resultados, convocatorias y rúbricas.
+- **Uso dentro del proyecto:** referencia de navegación, jerarquía de información y organización visual para el desarrollo.
 
-El repositorio también contiene lineamientos de marca y sistema visual en `frontend/BRAND_GUIDELINES.md` y `frontend/DESIGN_SYSTEM.md`.
+Los nombres, cantidades y puntajes que aparecen dentro de los sketches son datos de muestra y no representan cifras reales de la UTXJ.
+
+El repositorio también contiene lineamientos de marca y sistema visual en `Frontend/BRAND_GUIDELINES.md` y `Frontend/DESIGN_SYSTEM.md`.
 
 ---
 
-## 15. Business Model Canvas
+<a id="15-business-model-canvas"></a>
+
+## 💼 15. Business Model Canvas
 
 El Business Model Canvas permite organizar la propuesta de valor, los
 usuarios o segmentos atendidos, los canales, la relación con los
@@ -531,9 +612,21 @@ Este Canvas es una síntesis de trabajo basada en el contexto del
 proyecto. Los acuerdos institucionales, responsables de operación y
 fuentes presupuestales deberán confirmarse.
 
+<div align="center">
+
+[![Vista previa del Business Model Canvas de PEI](./Docs/imagenes/business-model-canvas-pei.svg)](./Docs/diagramas-interactivos/business-model-canvas-pei.html)
+
+**[💼 Explorar el Business Model Canvas interactivo](./Docs/diagramas-interactivos/business-model-canvas-pei.html)**
+
+</div>
+
+Selecciona cualquiera de los nueve bloques para leer su explicación y la aplicación al proyecto. El bloque de sostenimiento distingue las hipótesis institucionales de los ingresos comerciales, que no están confirmados.
+
 ---
 
-### 15.1 Presupuesto del proyecto
+<a id="151-presupuesto-del-proyecto"></a>
+
+### 💵 15.1 Presupuesto del proyecto
 
 La documentación académica maneja una inversión estimada o valor
 comercial de referencia de **\$189,750 MXN**. Esta cifra no debe
@@ -555,7 +648,9 @@ independiente.
 
 ---
 
-## 16. Evaluación del proyecto
+<a id="16-evaluación-del-proyecto"></a>
+
+## 📈 16. Evaluación del proyecto
 
 La evaluación considera la factibilidad técnica, operativa, temporal,
 económica y legal.
@@ -584,7 +679,9 @@ resultados alcanzados hasta contar con evidencia.
 
 ---
 
-## 17. Relación con el ODS 4
+<a id="17-relación-con-el-ods-4"></a>
+
+## 🌱 17. Relación con el ODS 4
 
 PEI se relaciona con el **Objetivo de Desarrollo Sostenible 4 (ODS 4):
 Educación de calidad**, debido a que busca apoyar procesos académicos
@@ -609,7 +706,9 @@ durante su uso.
 
 ---
 
-## 18. Estado del proyecto
+<a id="18-estado-del-proyecto"></a>
+
+## 🚦 18. Estado del proyecto
 
 En el repositorio se encuentra versionada una solución compuesta por frontend Vue 3, API REST Go, scripts de MySQL y MongoDB, documentación OpenAPI, manuales y pruebas automatizadas.
 
@@ -621,7 +720,7 @@ En el repositorio se encuentra versionada una solución compuesta por frontend V
 - Autenticación JWT y control de permisos en backend.
 - Contrato OpenAPI y documentación Swagger disponibles.
 - Pruebas unitarias y de integración presentes en el código.
-- Manual de instalación local y manual de usuario incluidos en `Documentacion/`.
+- Manual de instalación local y manual de usuario incluidos en `Docs/`.
 
 ### Aspectos que requieren validación antes de declarar una versión productiva
 
@@ -636,17 +735,23 @@ En el repositorio se encuentra versionada una solución compuesta por frontend V
 
 ---
 
-### 19. Integrantes del equipo
+<a id="19-integrantes-del-equipo"></a>
 
-| Integrante | Participación |
-|---|---|
-| Aylin Esteban Luna | Integrante del equipo |
-| Angel Saúl Barrios Martínez | Integrante del equipo |
-| Luis Felipe Cázarez Márquez | Integrante del equipo |
-| Jonhy Neri Hernández | Integrante del equipo |
-| Erick Uriel Pérez Valenzuela | Integrante del equipo |
-| Juan Pablo Reyes Cruz | Integrante del equipo |
-| Carlos René Morales Santos | Integrante del equipo |
+## 🤝 19. Integrantes del equipo
+
+| Foto | Integrante | Rol en el proyecto |
+|:---:|---|---|
+| <img src="./Docs/imagenes/Aylin.jpg" alt="Foto de Aylin Esteban Luna" width="76" height="76"> | **Aylin Esteban Luna** | Documentadora |
+| <img src="./Docs/imagenes/Angel%20Saul.jpeg" alt="Foto de Angel Saúl Barrios Martínez" width="76" height="76"> | **Angel Saúl Barrios Martínez** | Base de datos |
+| <img src="./Docs/imagenes/Juan%20Pablo.jpeg" alt="Foto de Juan Pablo Reyes Cruz" width="76" height="76"> | **Juan Pablo Reyes Cruz** | Base de datos |
+| <img src="./Docs/imagenes/Jhony.jpeg" alt="Foto de Jonhy Neri Hernández" width="76" height="76"> | **Jonhy Neri Hernández** | Diseñador |
+| <img src="./Docs/imagenes/Luis%20Felipe.jpeg" alt="Foto de Luis Felipe Cázarez Márquez" width="76" height="76"> | **Luis Felipe Cázarez Márquez** | Back-end |
+| <img src="./Docs/imagenes/Carlos%20Rene.jpeg" alt="Foto de Carlos René Morales Santos" width="76" height="76"> | **Carlos René Morales Santos** | Back-end |
+| **EP** | **Erick Uriel Pérez Valenzuela** | Tester · QA |
+
+**[🤝 Abrir la lámina del equipo TALTECH](./Docs/diagramas-interactivos/integrantes-taltech.html)**
+
+Falta agregar el retrato de Erick en `Docs/imagenes/Erick Uriel.jpeg`; mientras tanto, la lámina muestra sus iniciales.
 
 **Docente:** M.T.I Marco Antonio Ramirez\
 **Institución:** Universidad Tecnológica de Xicotepec de Juárez
@@ -654,40 +759,42 @@ En el repositorio se encuentra versionada una solución compuesta por frontend V
 ------------------------------------------------------------------------
 
 
-## Documentación relacionada
+## 📚 Documentación relacionada
 
 El repositorio incluye documentación técnica y académica. Los siguientes enlaces apuntan a archivos presentes en el proyecto:
 
 ### Guías técnicas
 
-- [Instalación local](INSTALACION.md)
-- [README del frontend](frontend/README.md)
-- [README del backend y API](backend/README.md)
-- [Documentación de endpoints](backend/api/README.md)
-- [Contrato OpenAPI](backend/api/openapi.yaml)
-- [Arquitectura](docs/ARQUITECTURA.md)
-- [Mapa del repositorio](docs/MAPA_PROYECTO.md)
-- [Reglas de negocio](docs/REGLAS_NEGOCIO.md)
-- [Cobertura funcional del frontend](frontend/COBERTURA.md)
-- [Auditoría del frontend](frontend/AUDITORIA_FRONTEND.md)
-- [Sistema de diseño](frontend/DESIGN_SYSTEM.md)
+- [Instalación local](Recursos/INSTALACION.md)
+- [README del frontend](Frontend/README.md)
+- [README del backend y API](Backend/README.md)
+- [Documentación de endpoints](Backend/api/README.md)
+- [Contrato OpenAPI](Backend/api/openapi.yaml)
+- [Arquitectura](Docs/ARQUITECTURA.md)
+- [Mapa del repositorio](Docs/MAPA_PROYECTO.md)
+- [Reglas de negocio](Docs/REGLAS_NEGOCIO.md)
+- [Cobertura funcional del frontend](Frontend/COBERTURA.md)
+- [Auditoría del frontend](Frontend/AUDITORIA_FRONTEND.md)
+- [Sistema de diseño](Frontend/DESIGN_SYSTEM.md)
 
 ### Documentación académica
 
-- [Manual de Usuario PEI](Documentacion/Manual%20de%20Usuario%20PEI.pdf)
-- [Manual de Instalación y Configuración de desarrollo](Documentacion/Manual%20Instalacion%20y%20Configuracion%20de%20desarrollo.pdf)
-- [Reglas de Negocio](Documentacion/Reglas%20de%20Negocio.pdf)
-- [Requerimientos Funcionales](Documentacion/Requerimientos%20Funcionales.pdf)
-- [Requerimientos No Funcionales](Documentacion/Requerimientos%20No%20Funcionales.pdf)
-- [Propuesta de Gestión Scrum](Documentacion/Propuesta_Gestion_Proyecto_SCRUM%20%28PEI%29.pdf)
-- [Modelo, Justificación y Matriz de decisión](Documentacion/Modelo%2CJustificacion%2CMatriz%20%28PEI%29-1.pdf)
-- [Proyecto Integrador](Documentacion/Proyecto%20Integrador-1.pdf)
+- [Manual de Usuario PEI](Docs/Manual%20de%20Usuario%20PEI.pdf)
+- [Manual de Instalación y Configuración de desarrollo](Docs/Manual%20Instalacion%20y%20Configuracion%20de%20desarrollo.pdf)
+- [Reglas de Negocio](Docs/Reglas%20de%20Negocio.pdf)
+- [Requerimientos Funcionales](Docs/Requerimientos%20Funcionales.pdf)
+- [Requerimientos No Funcionales](Docs/Requerimientos%20No%20Funcionales.pdf)
+- [Propuesta de Gestión Scrum](Docs/Propuesta_Gestion_Proyecto_SCRUM%20%28PEI%29.pdf)
+- [Modelo, Justificación y Matriz de decisión](Docs/Modelo%2CJustificacion%2CMatriz%20%28PEI%29-1.pdf)
+- [Proyecto Integrador](Docs/Proyecto%20Integrador-1.pdf)
 
 ---
 
-## 20. Instalación y ejecución
+<a id="20-instalación-y-ejecución"></a>
 
-La guía completa, incluidos los scripts SQL y la configuración de variables de entorno, se encuentra en [INSTALACION.md](INSTALACION.md). A continuación se resumen los comandos principales.
+## 🚀 20. Instalación y ejecución
+
+La guía completa, incluidos los scripts SQL y la configuración de variables de entorno, se encuentra en [INSTALACION.md](Recursos/INSTALACION.md). A continuación se resumen los comandos principales.
 
 ### Requisitos
 
@@ -708,13 +815,13 @@ cd Taltech_PEI
 
 ### Configurar e iniciar el backend
 
-Sigue primero [INSTALACION.md](INSTALACION.md) para crear/verificar `pei_db`, aplicar las migraciones `0003_v3_base.sql` y `0004_v4.sql` cuando corresponda, y configurar `backend/.env`.
+Sigue primero [INSTALACION.md](Recursos/INSTALACION.md) para crear/verificar `pei_db`, aplicar las migraciones `0003_v3_base.sql` y `0004_v4.sql` cuando corresponda, y configurar `Backend/.env`.
 
 ```powershell
-cd backend
+cd Backend
 go mod tidy
 Copy-Item .env.example .env
-# Completar backend/.env con la configuración local
+# Completar Backend/.env con la configuración local
 go run ./cmd/sei-api
 ```
 
@@ -725,7 +832,7 @@ La API escucha por defecto en `http://localhost:8080`.
 En otra terminal, desde la raíz del repositorio:
 
 ```powershell
-cd frontend
+cd Frontend
 Copy-Item .env.example .env
 npm install
 npm run dev
@@ -736,7 +843,7 @@ El frontend se sirve por defecto en `http://localhost:5173`. La variable `VITE_A
 ### Compilar y ejecutar pruebas del frontend
 
 ```bash
-cd frontend
+cd Frontend
 npm test
 npm run build
 npm run preview
@@ -744,7 +851,7 @@ npm run preview
 
 ### Ejecutar pruebas del backend
 
-Desde `backend/`:
+Desde `Backend/`:
 
 ```bash
 go test ./...
@@ -756,47 +863,53 @@ Las pruebas de integración pueden requerir servicios y configuración adicional
 
 ---
 
-## 21. Estructura del repositorio
+<a id="21-estructura-del-repositorio"></a>
+
+## 🗂️ 21. Estructura del repositorio
 
 ```text
 Taltech_PEI/
-├── backend/
+├── Backend/
 │   ├── api/                 # OpenAPI, Swagger y documentación REST
 │   ├── cmd/sei-api/         # Punto de entrada de la API
 │   ├── db/mysql/            # Esquema y migraciones MySQL
 │   ├── db/mongo/            # Inicialización de MongoDB
 │   └── internal/            # Dominios, servicios, seguridad y auditoría
-├── frontend/
+├── Frontend/
 │   ├── public/              # Manifest, service worker, iconos y marca
 │   ├── src/                 # Aplicación Vue, API y componentes
 │   ├── tests/               # Pruebas del cliente HTTP
 │   └── package.json
-├── docs/                    # Arquitectura, mapa y reglas de negocio
-├── Documentacion/           # Manuales, requisitos y documentos académicos
-├── Recursos/                # Logotipos y videos del proyecto
-├── INSTALACION.md
+├── Docs/                    # Manuales, arquitectura y documentación académica
+│   ├── diagramas-interactivos/ # HTML interactivos del sistema y del proyecto
+│   └── imagenes/             # Vistas previas y lámina del equipo
+├── Recursos/                # Guía de instalación, logotipos y videos
 └── README.md
 ```
 
 ---
 
-## 22. Pruebas y calidad
+<a id="22-pruebas-y-calidad"></a>
+
+## ✅ 22. Pruebas y calidad
 
 El repositorio contiene pruebas automatizadas en el frontend y en el backend. La existencia de los archivos de prueba no significa que todas las pruebas hayan sido ejecutadas ni aprobadas en cada entorno.
 
 | Área | Ubicación / comando | Qué documentar |
 |---|---|---|
-| Cliente HTTP frontend | `frontend/tests/` · `npm test` | Resultado de cada prueba y errores detectados. |
+| Cliente HTTP frontend | `Frontend/tests/` · `npm test` | Resultado de cada prueba y errores detectados. |
 | Compilación frontend | `npm run build` | Resultado de compilación y advertencias. |
-| Pruebas unitarias backend | `backend/` · `go test ./...` | Paquetes probados y resultado. |
-| Integración backend | `backend/internal/integration/` | Servicios requeridos, casos ejecutados y resultados. |
+| Pruebas unitarias backend | `Backend/` · `go test ./...` | Paquetes probados y resultado. |
+| Integración backend | `Backend/internal/integration/` | Servicios requeridos, casos ejecutados y resultados. |
 | Pruebas manuales | Manual de pruebas por módulo | Capturas, datos utilizados y defectos corregidos. |
 
 Se recomienda agregar una matriz de pruebas que identifique el módulo, caso, resultado esperado, resultado obtenido, estado y evidencia.
 
 ---
 
-## 23. Seguridad y privacidad
+<a id="23-seguridad-y-privacidad"></a>
+
+## 🔐 23. Seguridad y privacidad
 
 El código del backend incluye mecanismos de seguridad que deben configurarse y verificarse en cada ambiente:
 
@@ -813,7 +926,9 @@ Para producción también se requiere HTTPS, gestión segura de secretos, respal
 
 ---
 
-## 24. Contribución y flujo de trabajo
+<a id="24-contribución-y-flujo-de-trabajo"></a>
+
+## 🤝 24. Contribución y flujo de trabajo
 
 El equipo trabaja con control de versiones mediante Git y GitHub. Para mantener trazabilidad:
 
@@ -829,13 +944,17 @@ Los nombres de ramas y las reglas de aprobación deben ajustarse al flujo vigent
 
 ---
 
-## 25. Licencia
+<a id="25-licencia"></a>
+
+## 📄 25. Licencia
 
 No se identifica una licencia de distribución en los archivos revisados. El equipo y la institución deben definir si el repositorio será privado, académico o de código abierto y agregar el archivo `LICENSE` correspondiente antes de declarar una licencia.
 
 ---
 
-## 26. Contacto y seguimiento
+<a id="26-contacto-y-seguimiento"></a>
+
+## 📬 26. Contacto y seguimiento
 
 | Elemento | Información |
 |---|---|
@@ -847,7 +966,9 @@ No se identifica una licencia de distribución en los archivos revisados. El equ
 
 ---
 
-## 27. Formulación académica y diagnóstico
+<a id="27-formulación-académica-y-diagnóstico"></a>
+
+## 🧩 27. Formulación académica y diagnóstico
 
 La formulación académica identifica como problema central la **gestión fragmentada del registro, preselección y evaluación de proyectos integradores**. Antes de PEI, la información de eventos, convocatorias, rúbricas y proyectos se administra mediante hojas de cálculo, documentos, formatos impresos y correo electrónico. Esto dificulta la consulta, el seguimiento y la aplicación homogénea de criterios.
 
@@ -872,7 +993,9 @@ La documentación desarrolla PESTEL y VRIO como herramientas de análisis estrat
 
 ---
 
-## 28. Requisitos del sistema (SRS)
+<a id="28-requisitos-del-sistema-srs"></a>
+
+## 📋 28. Requisitos del sistema (SRS)
 
 El documento de formulación establece **17 requisitos funcionales**: 8 del módulo de Procesos (RFP) y 9 del módulo de Registros (RFR). De ellos, 14 se clasifican como Must y 3 como Should.
 
@@ -915,7 +1038,9 @@ Entre las metas propuestas en el SRS se encuentran: validar el 100% de las ponde
 
 ---
 
-## 29. Planeación, EDT y entregables por hito
+<a id="29-planeación-edt-y-entregables-por-hito"></a>
+
+## 🗓️ 29. Planeación, EDT y entregables por hito
 
 La línea base académica contempla **15 semanas y 600 horas-persona**, organizadas en una semana de preparación (Sprint 0) y siete sprints de dos semanas. El documento establece ocho hitos de aceptación.
 
@@ -938,7 +1063,9 @@ Toda solicitud que modifique el alcance debe registrarse en el Product Backlog, 
 
 ---
 
-## 30. Impacto, evaluación financiera y riesgos
+<a id="30-impacto-evaluación-financiera-y-riesgos"></a>
+
+## 💰 30. Impacto, evaluación financiera y riesgos
 
 ### Beneficios esperados
 
@@ -1021,5 +1148,7 @@ La respuesta seleccionada en el análisis es la **mitigación**. Cada riesgo deb
 **PEI · Plataforma de Evaluación de Integradoras**
 
 *Proyecto integrador · TALTECH · UTXJ*
+
+### ✨ ORGANIZA · EVALÚA · IMPULSA NUEVOS PROYECTOS ✨
 
 </div>

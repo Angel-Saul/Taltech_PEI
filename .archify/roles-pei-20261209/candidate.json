@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Roles de usuario de PEI",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "Docs/diagramas-interactivos/roles-usuario-pei.html",
+    "repository": {
+      "url": "https://github.com/Angel-Saul/Taltech_PEI.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "0148b9e87c4850069a7ccb0cd583a8dc90f0a8a6"
+    }
+  },
+  "components": [
+    { "id": "estudiante", "type": "external", "label": "Estudiante", "sublabel": "mis proyectos · resultados", "pos": [32, 55], "size": [170, 74], "sources": [{ "path": "frontend/src/App.vue", "line": 17, "end_line": 18 }, { "path": "frontend/src/App.vue", "line": 57, "end_line": 57 }] },
+    { "id": "docente", "type": "external", "label": "Docente evaluador", "sublabel": "mis evaluaciones · proyectos asignados", "pos": [32, 180], "size": [190, 78], "sources": [{ "path": "backend/internal/evaluaciones/handler.go", "line": 29, "end_line": 43 }, { "path": "backend/internal/evaluaciones/service.go", "line": 359, "end_line": 382 }] },
+    { "id": "coordinador", "type": "external", "label": "Coordinador", "sublabel": "operación académica según permisos", "pos": [32, 325], "size": [190, 78], "sources": [{ "path": "frontend/src/App.vue", "line": 17, "end_line": 18 }, { "path": "backend/internal/auth/permissions.go", "line": 15, "end_line": 27 }] },
+    { "id": "administrador", "type": "external", "label": "Administrador", "sublabel": "usuarios · roles · configuración", "pos": [32, 470], "size": [190, 78], "sources": [{ "path": "backend/internal/usuarios/handler.go", "line": 34, "end_line": 57 }, { "path": "backend/internal/auth/permissions.go", "line": 94, "end_line": 100 }] },
+    { "id": "pwa", "type": "frontend", "label": "Interfaz PEI · PWA", "sublabel": "menú adaptado al rol y permisos", "pos": [300, 260], "size": [220, 90], "sources": [{ "path": "frontend/src/App.vue", "line": 17, "end_line": 18 }, { "path": "frontend/src/App.vue", "line": 41, "end_line": 61 }] },
+    { "id": "consulta", "type": "backend", "label": "Consulta y seguimiento", "sublabel": "proyectos · evaluaciones · resultados", "pos": [660, 70], "size": [220, 90], "sources": [{ "path": "backend/internal/proyectos/handler.go", "line": 38, "end_line": 58 }, { "path": "backend/internal/evaluaciones/handler.go", "line": 29, "end_line": 43 }, { "path": "backend/internal/resultados/handler.go", "line": 29, "end_line": 46 }] },
+    { "id": "operacion", "type": "backend", "label": "Gestión académica", "sublabel": "eventos · convocatorias · rúbricas", "pos": [660, 270], "size": [220, 90], "sources": [{ "path": "backend/internal/eventos/handler.go", "line": 32, "end_line": 48 }, { "path": "backend/internal/rubricas/handler.go", "line": 30, "end_line": 44 }] },
+    { "id": "seguridad", "type": "security", "label": "Autorización RBAC", "sublabel": "permisos validados en la API", "pos": [660, 470], "size": [220, 90], "sources": [{ "path": "backend/internal/auth/permissions.go", "line": 10, "end_line": 47 }, { "path": "backend/internal/evaluaciones/handler.go", "line": 29, "end_line": 43 }] }
+  ],
+  "connections": [
+    { "id": "student-pwa", "from": "estudiante", "to": "pwa", "label": "consulta personal" },
+    { "id": "teacher-pwa", "from": "docente", "to": "pwa", "label": "evaluación asignada" },
+    { "id": "coord-pwa", "from": "coordinador", "to": "pwa", "label": "gestión" },
+    { "id": "admin-pwa", "from": "administrador", "to": "pwa", "label": "administración" },
+    { "id": "pwa-consulta", "from": "pwa", "to": "consulta", "label": "solicitudes autorizadas", "variant": "emphasis" },
+    { "id": "pwa-operacion", "from": "pwa", "to": "operacion", "label": "acciones por permiso" },
+    { "id": "pwa-rbac", "from": "pwa", "to": "seguridad", "label": "sesión · permisos", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Cómo leer el mapa", "items": ["Las secciones visibles cambian según el rol y los permisos del usuario.", "La interfaz ayuda a orientar la navegación; el backend valida el acceso a las operaciones."] },
+    { "dot": "amber", "title": "Alcance", "items": ["Es un mapa funcional de referencia, no una matriz exhaustiva de cada permiso.", "Los permisos adicionales pueden ampliar las secciones visibles."] }
+  ]
+}

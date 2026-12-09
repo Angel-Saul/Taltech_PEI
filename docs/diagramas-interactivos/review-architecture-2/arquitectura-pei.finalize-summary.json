@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\lin_e\\Taltech_PEI\\.archify\\architecture-pei-20261209-0853\\candidate.json",
+    "sha256": "a798d3004e4edbf5f198bf67fa6a9e41b3465c867befb9184f87f25b613dfe85",
+    "bytes": 4149
+  },
+  "artifact": {
+    "path": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\arquitectura-pei.html",
+    "sha256": "c4700fb25b76ca2c1324b99f8d16378a443fdfa687814dc70e763ce13193e6ab",
+    "bytes": 825252
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\review-architecture-2\\arquitectura-pei.finalize.json",
+    "summaryReceipt": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\review-architecture-2\\arquitectura-pei.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\review-architecture-2\\arquitectura-pei.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-09T14:59:36.158Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A previous check at 2026-12-09T14:59:36.158Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4714,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "79ef2d50-08e7-42ea-850b-16b14fd5e220",
+  "status": "current",
+  "command": "deliver",
+  "type": "waterfall",
+  "input": "C:\\Users\\lin_e\\Taltech_PEI\\.archify\\waterfall-pei-gantt-20261209-0853\\candidate.json",
+  "output": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\gantt-pei.html",
+  "specification": {
+    "sha256": "edfe09a5ed736708c0998eea58010a1efb71af3f4d2be6e0a93bd3d3b1d2bd92",
+    "bytes": 4091
+  },
+  "artifact": {
+    "sha256": "e62edb722f390ca3526c5a0dc2cc40e8741890c660fdf0fb2918b6526684be6c",
+    "bytes": 834246
+  }
+}

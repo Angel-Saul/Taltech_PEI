@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\lin_e\\Taltech_PEI\\.archify\\roles-pei-20261209\\candidate.json",
+    "sha256": "4933b1a128c8a2b61f6ddb39e414483b8fb69ce47ccb8b2b295b77920c01990f",
+    "bytes": 4356
+  },
+  "artifact": {
+    "path": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\roles-usuario-pei.html",
+    "sha256": "34ff0dd7fb287d2a4c17995e1203c6bfa32cd47120dfa9f358e2b4ca68895bc3",
+    "bytes": 828697
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\roles-usuario-pei.finalize.json",
+    "summaryReceipt": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\roles-usuario-pei.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\roles-usuario-pei.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-09T14:59:36.158Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A previous check at 2026-12-09T14:59:36.158Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 13520,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

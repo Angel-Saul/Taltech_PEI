@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "6a944d3c-f705-4fa1-9e1a-4aaba79b8860",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\lin_e\\Taltech_PEI\\.archify\\roles-pei-20261209\\candidate.json",
+  "output": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\roles-usuario-pei.html",
+  "specification": {
+    "sha256": "4933b1a128c8a2b61f6ddb39e414483b8fb69ce47ccb8b2b295b77920c01990f",
+    "bytes": 4356
+  },
+  "artifact": {
+    "sha256": "34ff0dd7fb287d2a4c17995e1203c6bfa32cd47120dfa9f358e2b4ca68895bc3",
+    "bytes": 828697
+  }
+}

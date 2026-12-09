@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\lin_e\\Taltech_PEI\\.archify\\architecture-pei-20261209-0853\\candidate.json",
+    "sha256": "ca6c22e95754b7de5ac4e1df53604770fb9f6b28ac644cb5e1f6d2afbff5744e",
+    "bytes": 4150
+  },
+  "artifact": {
+    "path": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\arquitectura-pei.html",
+    "sha256": "73e897444bcc2e20fa045d924e0e738c92d656a9c7c53d042e8a40e7374c05fc",
+    "bytes": 825256
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\arquitectura-pei.finalize.json",
+    "summaryReceipt": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\arquitectura-pei.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\arquitectura-pei.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-09T14:59:36.158Z",
+    "source": "network",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A newer release is available. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5121,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "layoutReviewRecommendation": {
+    "action": "inspect-leading-space",
+    "evidence": {
+      "measured": true,
+      "emptyTopPx": 205,
+      "emptyTopRatio": 0.282,
+      "occupiedTop": 205,
+      "viewBoxTop": 0,
+      "canvasHeight": 726,
+      "typicalNodeHeight": 92,
+      "reviewSuggested": true
+    },
+    "reason": "Measured content, including routes and labels, leaves a large empty area above the diagram. This is a composition suggestion, not a failed gate.",
+    "repair": "Check whether that leading space is intentional. If not, reposition the connected scene nearer the canvas origin while retaining room for its actual boundaries, labels and return routes. Preserve all meaning and user-fixed geometry, then rerun finalize. No screenshot is required."
+  }
+}
