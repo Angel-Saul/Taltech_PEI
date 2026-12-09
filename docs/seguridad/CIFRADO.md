@@ -37,11 +37,13 @@ Rúbrica: **Unidad I · Fundamentos de seguridad** (HTTPS y cifrado en tránsito
 5. Comprueba:
 
    ```powershell
-   curl.exe -I https://localhost:8080/health                 # 200 y Strict-Transport-Security
-   curl.exe -I --tlsv1.1 --tls-max 1.1 https://localhost:8080/health   # falla: versión no soportada
+   curl.exe -I --ssl-no-revoke https://localhost:8080/health # 200 y Strict-Transport-Security
+   curl.exe -I --ssl-no-revoke --tlsv1.1 --tls-max 1.1 https://localhost:8080/health   # falla: versión no soportada
    curl.exe -I http://localhost:8080/health                  # HTTP sin cifrar: 400 "Client sent an HTTP request to an HTTPS server"
    ```
-6. En el frontend, cambia `VITE_API_URL` a `https://localhost:8080`.
+
+   `--ssl-no-revoke` es necesario en Windows: `curl.exe` usa Schannel, que intenta revisar la revocación del certificado y la autoridad local de mkcert no publica lista de revocación (error `CRYPT_E_NO_REVOCATION_CHECK`). El certificado se sigue validando contra la autoridad instalada.
+6. En el frontend, deja `VITE_API_URL` vacío y agrega `SEI_API_PROXY=https://localhost:8080` a `frontend\.env.development.local` (el proxy de Vite reenvía `/api` a la API). Antes de `npm run dev`, en la misma ventana: `$env:NODE_EXTRA_CA_CERTS = "$(mkcert -CAROOT)\rootCA.pem"`, para que Node confíe en la autoridad de mkcert. Abre la app en `http://127.0.0.1:5173`: tras visitar `https://localhost:8080`, el navegador aplica HSTS a `localhost` y ya no abriría `http://localhost:5173`.
 
 #### Pruebas automáticas
 

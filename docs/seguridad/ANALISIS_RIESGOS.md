@@ -96,7 +96,7 @@ C = confidencialidad, I = integridad, D = disponibilidad.
 | Prioridad | Riesgo | Acción | Responsable | Fecha límite | Estado |
 |---|---|---|---|---|---|
 | 1 | R04 | Crear el usuario `sei_app` con `db/mysql/usuario_app_opcional.sql` y cambiar `MYSQL_USER` y `MYSQL_PASSWORD` en el `.env` | _(nombre)_ | Antes del evento | ✅ 2026-12-08: `sei_app` y `pei_respaldo`; 26 pruebas de integración en verde |
-| 2 | R10 | Activar HTTPS con certificado (`CIFRADO.md`) en el equipo del evento | _(nombre)_ | Antes del evento | ⏳ Pendiente |
+| 2 | R10 | Activar HTTPS con certificado (`CIFRADO.md`) en el equipo del evento | _(nombre)_ | Antes del evento | ✅ 2026-12-08: certificado de mkcert en el equipo de desarrollo; `/health` responde por HTTPS con HSTS y HTTP sin cifrar da 400. Repetir en el equipo del evento |
 | 3 | R05 | CSP global y revisión del almacenamiento de tokens | Equipo | Unidad III | ✅ CSP en el frontend y la API (2026-12-08); los tokens en `localStorage` quedan como riesgo aceptado (`PRUEBAS_OWASP.md` §1.2) |
 | 4 | R13 | Completar la copia en USB (`-DestinoSecundario`) y programar la tarea diaria | _(nombre)_ | 1 semana | ⏳ Pendiente |
 | 5 | R14 | Ejecutar `auditar_dependencias.ps1` y anotar los hallazgos en `BITACORA_PARCHES.md` | _(nombre)_ | Mensual | ✅ Revisión 1 (2026-12-08): 0 vulnerabilidades alcanzables y 0 en npm; actualizar `x/crypto` a v0.60.0 |

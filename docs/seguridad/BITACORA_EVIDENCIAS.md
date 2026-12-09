@@ -138,7 +138,7 @@ Rúbrica: **Unidad 4 y Proyecto Integrador**. Cubre el criterio 6 (bitácora con
 | Criterio | Subpuntos | Implementación | Evidencias pendientes |
 |---|---|---|---|
 | 1 · Sistema funcional | 2 | ✅ Backend probado (25 de integración) y fallo de la vista de evaluación corregido | E-01 a E-08 |
-| 2 · Unidad I | 5 | ✅ Todos. Pendiente de configurar en el equipo: HTTPS con mkcert y copia en USB | E-09 a E-19 |
+| 2 · Unidad I | 5 | ✅ Todos. HTTPS con mkcert activo (2026-12-08). Pendiente en el equipo: copia en USB | E-09 a E-19 |
 | 3 · Unidad II | 5 | ✅ Todos; R04 resuelto (`sei_app`) | E-20 a E-26 |
 | 4 · Unidad III | 2 | ✅ Todos, con pentest de antes y después | E-27 y E-28 ya generados; E-29 a E-34 |
 | 5 · Unidad IV | 3 | ✅ Todos | E-35 a E-40 |
