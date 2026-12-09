@@ -146,7 +146,16 @@ func Recover(log *slog.Logger) Middleware {
 // HSTSValue obliga al navegador a usar solo HTTPS durante un año (RFC 6797).
 const HSTSValue = "max-age=31536000; includeSubDomains"
 
-// SecurityHeaders agrega cabeceras de seguridad básicas para una API JSON.
+// APICSP es la Content-Security-Policy de las respuestas de la API (JSON). Si un atacante
+// lograra que el navegador abriera una respuesta como página (p. ej. un JSON con
+// "<script>"), no se ejecutaría nada: no se permite ningún recurso, ni incrustarla en
+// un iframe, ni enviar formularios desde ella. Las rutas que sirven HTML (Swagger en
+// /docs, descarga de evidencias) definen su propia política.
+const APICSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+// SecurityHeaders agrega cabeceras de seguridad para una API JSON: nosniff (el navegador
+// no adivina el tipo), X-Frame-Options (sin iframes, contra clickjacking), Referrer-Policy
+// y la CSP de APICSP. Un manejador puede reemplazar la CSP con w.Header().Set.
 // Con hsts=true (la API se sirve por HTTPS) agrega Strict-Transport-Security.
 func SecurityHeaders(hsts bool) Middleware {
 	return func(next http.Handler) http.Handler {
@@ -155,6 +164,7 @@ func SecurityHeaders(hsts bool) Middleware {
 			h.Set("X-Content-Type-Options", "nosniff")
 			h.Set("X-Frame-Options", "DENY")
 			h.Set("Referrer-Policy", "no-referrer")
+			h.Set("Content-Security-Policy", APICSP)
 			if hsts {
 				h.Set("Strict-Transport-Security", HSTSValue)
 			}

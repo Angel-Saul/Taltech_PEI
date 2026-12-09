@@ -40,8 +40,14 @@ func NewRouter(d Deps) http.Handler {
 	})
 	mux.HandleFunc("GET /docs", func(w http.ResponseWriter, r *http.Request) {
 		// Swagger UI carga sus scripts desde un CDN (requiere internet en el navegador).
+		// Esta página es HTML: reemplaza la CSP de la API por la suya (api.DocsCSP).
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Content-Security-Policy", api.DocsCSP)
 		_, _ = w.Write(api.SwaggerHTML)
+	})
+	mux.HandleFunc("GET /docs/swagger-init.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		_, _ = w.Write(api.SwaggerInitJS)
 	})
 
 	// Módulos de negocio bajo /api/v1
