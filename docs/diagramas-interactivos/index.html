@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12365b">
+  <title>Diagramas interactivos · PEI</title>
+  <style>
+    :root{color-scheme:light;--navy:#12365b;--blue:#2670b8;--cyan:#42c4d8;--ink:#172b40;--muted:#5d6d7e;--paper:#f3f7fb;--line:#dce6ef}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#e4f6f8,transparent 35%),var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+    header{padding:56px 24px 44px;background:linear-gradient(120deg,#102b49,var(--navy) 56%,#1c5982);color:#fff}
+    .wrap{max-width:1100px;margin:auto}.eyebrow{color:#8fe6ed;font-size:.8rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    h1{margin:10px 0;font-size:clamp(2rem,5vw,3.4rem);line-height:1.1}.intro{max-width:680px;color:#dbe9f5;margin:14px 0 0}
+    main{padding:34px 24px 64px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px}
+    a.card{display:flex;min-height:178px;flex-direction:column;padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 8px 24px #1837540b;transition:transform .18s,box-shadow .18s,border-color .18s}
+    a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:#80cbd8;box-shadow:0 14px 30px #18375418;outline:none}
+    .icon{font-size:1.7rem}.card h2{margin:8px 0 6px;font-size:1.08rem;color:var(--navy)}.card p{margin:0;color:var(--muted);font-size:.92rem}.open{margin-top:auto;padding-top:16px;color:var(--blue);font-weight:750}
+    footer{padding:20px 24px;border-top:1px solid var(--line);color:var(--muted);text-align:center;font-size:.88rem}
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><div class="eyebrow">PEI · Plataforma de Evaluación de Integradores</div><h1>Explora los diagramas</h1><p class="intro">Consulta la arquitectura, los flujos y la planeación del proyecto. Cada recurso abre una vista interactiva que puedes explorar y exportar.</p></div></header>
+  <main class="wrap"><div class="grid">
+    <a class="card" href="arquitectura-pei.html"><span class="icon">🏗️</span><h2>Arquitectura del sistema</h2><p>Componentes de PEI, conexiones, servicios y persistencia.</p><span class="open">Abrir diagrama →</span></a>
+    <a class="card" href="workflow-scrum-pei.html"><span class="icon">🔄</span><h2>Workflow Scrum</h2><p>Flujo de trabajo del equipo, desde el backlog hasta la revisión.</p><span class="open">Abrir diagrama →</span></a>
+    <a class="card" href="flujo-evaluacion-pei.html"><span class="icon">🧭</span><h2>Flujo académico</h2><p>Etapas de registro, evaluación y publicación de resultados.</p><span class="open">Abrir diagrama →</span></a>
+    <a class="card" href="gantt-pei.html"><span class="icon">📅</span><h2>Diagrama de Gantt</h2><p>Línea base de 15 semanas y entregables por etapa.</p><span class="open">Abrir diagrama →</span></a>
+    <a class="card" href="roles-usuario-pei.html"><span class="icon">👥</span><h2>Roles de usuario</h2><p>Perfiles, permisos y acciones principales de la plataforma.</p><span class="open">Abrir diagrama →</span></a>
+    <a class="card" href="diagrama-general-pei.html"><span class="icon">🧩</span><h2>Diagrama general</h2><p>Mapa funcional y relación entre módulos de PEI.</p><span class="open">Abrir diagrama →</span></a>
+    <a class="card" href="business-model-canvas-pei.html"><span class="icon">💼</span><h2>Business Model Canvas</h2><p>Bloques principales de la propuesta de valor y operación.</p><span class="open">Abrir diagrama →</span></a>
+    <a class="card" href="integrantes-taltech.html"><span class="icon">🤝</span><h2>Equipo TALTECH</h2><p>Integrantes y responsabilidades dentro del proyecto.</p><span class="open">Abrir lámina →</span></a>
+  </div></main>
+  <footer>Plataforma de Evaluación de Integradores · TALTECH</footer>
+</body>
+</html>

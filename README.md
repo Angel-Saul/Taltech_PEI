@@ -66,7 +66,7 @@ Selecciona cualquier sección para ir directamente a ella.
 14. [Productos y diseño de
     interfaces](#14-productos-y-diseño-de-interfaces)
     -   [Diagrama general](#141-diagrama-general)
-    -   [Sketches](#142-sketches)
+    -   [Mockups](#142-mockups)
     -   [Wireframes](#143-wireframes)
     -   [Diseño en Figma](#144-diseño-en-figma)
 15. [Business Model Canvas](#15-business-model-canvas)
@@ -357,7 +357,13 @@ PEI utiliza una arquitectura cliente-servidor con frontend y backend separados.
 
 ### Vista general
 
-**[Abrir el diagrama interactivo de arquitectura](./docs/diagramas-interactivos/arquitectura-pei.html)**
+<div align="center">
+
+[![Vista previa de la arquitectura de PEI](./docs/imagenes/arquitectura-pei.svg)](https://angel-saul.github.io/Taltech_PEI/arquitectura-pei.html)
+
+</div>
+
+**[Abrir el diagrama interactivo de arquitectura](https://angel-saul.github.io/Taltech_PEI/arquitectura-pei.html)**
 
 ```mermaid
 flowchart LR
@@ -442,7 +448,14 @@ sprints de dos semanas.
 
 El equipo trabaja por incrementos: prioriza el backlog, acuerda el objetivo del sprint, diseña, implementa, integra, verifica y presenta el resultado. Si la revisión detecta cambios o defectos, estos regresan al backlog para priorizarse.
 
-**Diagramas interactivos:** [Workflow Scrum del equipo](./docs/diagramas-interactivos/workflow-scrum-pei.html) · [Flujo académico de un proyecto integrador](./docs/diagramas-interactivos/flujo-evaluacion-pei.html)
+<div align="center">
+
+| Workflow Scrum del equipo | Flujo académico de evaluación |
+|:---:|:---:|
+| [![Vista previa del Workflow Scrum](./docs/imagenes/workflow-scrum-pei.svg)](https://angel-saul.github.io/Taltech_PEI/workflow-scrum-pei.html) | [![Vista previa del flujo académico](./docs/imagenes/flujo-evaluacion-pei.svg)](https://angel-saul.github.io/Taltech_PEI/flujo-evaluacion-pei.html) |
+| [Abrir diagrama interactivo](https://angel-saul.github.io/Taltech_PEI/workflow-scrum-pei.html) | [Abrir diagrama interactivo](https://angel-saul.github.io/Taltech_PEI/flujo-evaluacion-pei.html) |
+
+</div>
 
 El flujo académico representa las rutas y permisos presentes en la API. Los criterios institucionales y el tratamiento de proyectos que no cumplen requisitos deben confirmarse con la UTXJ.
 
@@ -465,7 +478,13 @@ La línea base académica organiza **15 semanas / 600 horas-persona** en una sem
 | Sprint 6 · Resultados | 12–13 | Hito 7 · Ranking e integración API. |
 | Sprint 7 · Cierre | 14–15 | Hito 8 · PWA, pruebas, documentación y entrega. |
 
-**[Abrir el Gantt interactivo de 15 semanas](./docs/diagramas-interactivos/gantt-pei.html)** · [Consultar la planeación y los hitos](#29-planeación-edt-y-entregables-por-hito)
+**[Abrir el Gantt interactivo de 15 semanas](https://angel-saul.github.io/Taltech_PEI/gantt-pei.html)** · [Consultar la planeación y los hitos](#29-planeación-edt-y-entregables-por-hito)
+
+<div align="center">
+
+[![Vista previa del diagrama de Gantt de PEI](./docs/imagenes/gantt-pei.svg)](https://angel-saul.github.io/Taltech_PEI/gantt-pei.html)
+
+</div>
 
 El diagrama traduce las ventanas semanales del plan a una escala proporcional y muestra el trabajo documental en paralelo. La documentación no fija fechas de calendario ni un registro semanal de avance; por eso el diagrama representa la **línea base planeada**, no el progreso real.
 
@@ -511,9 +530,9 @@ antes de una implementación productiva.
 
 <div align="center">
 
-[![Vista previa del diagrama de roles de PEI](./docs/imagenes/roles-usuario-pei.png)](./docs/diagramas-interactivos/roles-usuario-pei.html)
+[![Vista previa del diagrama de roles de PEI](./docs/imagenes/roles-usuario-pei.png)](https://angel-saul.github.io/Taltech_PEI/roles-usuario-pei.html)
 
-**[🎭 Explorar el diagrama interactivo de roles](./docs/diagramas-interactivos/roles-usuario-pei.html)**
+**[🎭 Explorar el diagrama interactivo de roles](https://angel-saul.github.io/Taltech_PEI/roles-usuario-pei.html)**
 
 </div>
 
@@ -537,28 +556,36 @@ El diagrama general presenta la comunidad usuaria, la PWA, la API, los módulos 
 
 <div align="center">
 
-[![Vista previa del diagrama general funcional de PEI](./docs/imagenes/diagrama-general-pei.png)](./docs/diagramas-interactivos/diagrama-general-pei.html)
+[![Vista previa del diagrama general funcional de PEI](./docs/imagenes/diagrama-general-pei.png)](https://angel-saul.github.io/Taltech_PEI/diagrama-general-pei.html)
 
-**[🧭 Abrir el Diagrama General Interactivo](./docs/diagramas-interactivos/diagrama-general-pei.html)**
+**[🧭 Abrir el Diagrama General Interactivo](https://angel-saul.github.io/Taltech_PEI/diagrama-general-pei.html)**
 
 </div>
 
-También puedes explorar los diagramas interactivos complementarios:
+También puedes explorar los diagramas interactivos complementarios: [abrir la galería completa](https://angel-saul.github.io/Taltech_PEI/).
 
-- [Arquitectura actual de PEI](./docs/diagramas-interactivos/arquitectura-pei.html): Vue/PWA, API Go, MySQL, Outbox, MongoDB y almacenamiento local de evidencias.
-- [Flujo académico de evaluación](./docs/diagramas-interactivos/flujo-evaluacion-pei.html): convocatoria, registro, preselección, asignación, evaluación y resultados.
-- [Workflow Scrum del equipo](./docs/diagramas-interactivos/workflow-scrum-pei.html): del backlog a la revisión del incremento.
-- [Gantt de planeación](./docs/diagramas-interactivos/gantt-pei.html): tareas y ventanas de la línea base de 15 semanas.
+- [Arquitectura actual de PEI](https://angel-saul.github.io/Taltech_PEI/arquitectura-pei.html): Vue/PWA, API Go, MySQL, Outbox, MongoDB y almacenamiento local de evidencias.
+- [Flujo académico de evaluación](https://angel-saul.github.io/Taltech_PEI/flujo-evaluacion-pei.html): convocatoria, registro, preselección, asignación, evaluación y resultados.
+- [Workflow Scrum del equipo](https://angel-saul.github.io/Taltech_PEI/workflow-scrum-pei.html): del backlog a la revisión del incremento.
+- [Gantt de planeación](https://angel-saul.github.io/Taltech_PEI/gantt-pei.html): tareas y ventanas de la línea base de 15 semanas.
 
 La arquitectura también está descrita en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 ---
 
-<a id="142-sketches"></a>
+<a id="142-mockups"></a>
 
-### ✏️ 14.2 Sketches
+### 🖥️ 14.2 Mockups
 
-El archivo de Figma contiene sketches de inicio de sesión, panel principal, proyectos, preselección, evaluación, resultados y administración. [Abrir la página de sketches en Figma](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0).
+El archivo de Figma contiene sketches de inicio de sesión, panel principal, proyectos, preselección, evaluación, resultados y administración.
+
+<div align="center">
+
+[![Vista previa de los mockups de PEI](./docs/imagenes/Mockups.png)](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
+
+[Abrir los sketches en Figma](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
+
+</div>
 
 ---
 
@@ -578,10 +605,18 @@ El diseño de la plataforma se encuentra documentado en el archivo de Figma del 
 
 - **Archivo de diseño:** [PEI — Plataforma de Evaluación de Integradores](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=gcQcroyH1Prr0ut8-0)
 - **Herramienta:** Figma.
-- **Página revisada:** `PEI · Sketches`, con pantallas de acceso, panel, proyectos, preselección, evaluaciones, resultados, convocatorias y rúbricas.
+- **Página revisada:** `PEI · Mockups`, con pantallas de acceso, panel, proyectos, preselección, evaluaciones, resultados, convocatorias y rúbricas.
 - **Uso dentro del proyecto:** referencia de navegación, jerarquía de información y organización visual para el desarrollo.
 
 Los nombres, cantidades y puntajes que aparecen dentro de los sketches son datos de muestra y no representan cifras reales de la UTXJ.
+
+<div align="center">
+
+[![Vista previa de wireframes de PEI](./docs/imagenes/Wireframes.png)](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
+
+[Abrir los wireframes en Figma](https://www.figma.com/design/dYZJLrSisN2Oy1lPB3KKYS/PEI-%E2%80%94-Plataforma-de-Evaluaci%C3%B3n-de-Integradores?node-id=68-1439&p=f&t=PyLtb6pfNu3ojbWI-0)
+
+</div>
 
 El repositorio también contiene lineamientos de marca y sistema visual en `frontend/BRAND_GUIDELINES.md` y `frontend/DESIGN_SYSTEM.md`.
 
@@ -614,9 +649,9 @@ fuentes presupuestales deberán confirmarse.
 
 <div align="center">
 
-[![Vista previa del Business Model Canvas de PEI](./docs/imagenes/business-model-canvas-pei.svg)](./docs/diagramas-interactivos/business-model-canvas-pei.html)
+[![Vista previa del Business Model Canvas de PEI](./docs/imagenes/business-model-canvas-pei.svg)](https://angel-saul.github.io/Taltech_PEI/business-model-canvas-pei.html)
 
-**[💼 Explorar el Business Model Canvas interactivo](./docs/diagramas-interactivos/business-model-canvas-pei.html)**
+**[💼 Explorar el Business Model Canvas interactivo](https://angel-saul.github.io/Taltech_PEI/business-model-canvas-pei.html)**
 
 </div>
 
@@ -749,7 +784,13 @@ En el repositorio se encuentra versionada una solución compuesta por frontend V
 | <img src="./docs/imagenes/Carlos%20Rene.jpeg" alt="Foto de Carlos René Morales Santos" width="76" height="76"> | **Carlos René Morales Santos** | Back-end |
 | **EP** | **Erick Uriel Pérez Valenzuela** | Tester · QA |
 
-**[🤝 Abrir la lámina del equipo TALTECH](./docs/diagramas-interactivos/integrantes-taltech.html)**
+<div align="center">
+
+[![Vista previa del equipo TALTECH](./docs/imagenes/integrantes-taltech.svg)](https://angel-saul.github.io/Taltech_PEI/integrantes-taltech.html)
+
+**[🤝 Abrir la lámina interactiva del equipo TALTECH](https://angel-saul.github.io/Taltech_PEI/integrantes-taltech.html)**
+
+</div>
 
 Falta agregar el retrato de Erick en `docs/imagenes/Erick Uriel.jpeg`; mientras tanto, la lámina muestra sus iniciales.
 
