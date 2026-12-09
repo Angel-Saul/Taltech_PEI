@@ -48,3 +48,14 @@ coverage.*
 Thumbs.db
 desktop.ini
 ~$*
+
+# Certificados y llaves de HTTPS (docs/seguridad/CIFRADO.md)
+certs/
+*.pem
+*.key
+*.pfx
+
+# Respaldos (backend/scripts/respaldo.ps1)
+PEI_respaldos/
+*.archive.gz
+*.7z
