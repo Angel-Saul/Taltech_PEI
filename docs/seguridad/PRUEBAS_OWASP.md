@@ -26,7 +26,7 @@ Rúbrica: **Unidad III · Hacking ético y vulnerabilidades**. Cubre:
 | Identificadores numéricos | `internal/httpx/params.go` → `PathID`, `QueryInt64` | `/proyectos/1 OR 1=1` no es un número y se rechaza antes de llegar a SQL |
 | Una sentencia por llamada | `internal/platform/mysqldb/mysqldb.go` (`MultiStatements = false`) | `'; DROP TABLE …` no se puede apilar |
 | Sin detalles del error | `internal/apperr`, `internal/httpx/respond.go` | Un error de MySQL nunca llega al cliente: se traduce a un código genérico y la causa solo va al log |
-| Mínimo privilegio | `db/mysql/usuario_app_opcional.sql` | El usuario `sei_app` solo tiene SELECT, INSERT, UPDATE y DELETE. ⚠️ Pendiente: el `.env` del equipo de desarrollo usa `root` (riesgo R04) |
+| Mínimo privilegio | `db/mysql/usuario_app_opcional.sql` | La API usa `sei_app`, que solo tiene SELECT, INSERT, UPDATE y DELETE (desde el 2026-12-08; `TestMySQLMinimoPrivilegio`). Aunque hubiera una inyección, no podría borrar tablas, crear usuarios ni leer archivos del servidor |
 
 ### 1.2 XSS (A03)
 
@@ -167,6 +167,7 @@ Ver `REGISTRO_ACCESOS_Y_FUERZA_BRUTA.md`, sección 2.2, o ejecutar el script con
 |---|---|---|---|---|
 | 2026-12-08 20:35 · **antes:** API compilada sin la CSP de esta unidad | 23 | **3** (#11 XSS almacenado, #13 CSP de Swagger y #14 cabeceras: falta `Content-Security-Policy`) | 1 | `reportes/PENTEST_20261208_2035.md` |
 | 2026-12-08 20:37 · **después:** API reiniciada con `APICSP` y `DocsCSP` | **26** | **0** | 1 (fuerza bruta: se ejecuta con `-FuerzaBruta`) | `reportes/PENTEST_20261208_2037.md` |
+| 2026-12-08 20:57 · completo con `-FuerzaBruta` (API con `sei_app`) | **27** | **0** | 0 | `reportes/PENTEST_20261208_2057.md` |
 
 | Prueba manual | Resultado | Evidencia |
 |---|---|---|
