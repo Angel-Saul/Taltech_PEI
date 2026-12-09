@@ -18,6 +18,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"sync"
 	"syscall"
 	"time"
@@ -82,7 +83,20 @@ func run(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	log := newLogger(cfg, out)
+	logOut := out
+	if cfg.LogFile != "" {
+		// El log va a la consola y, además, a un archivo que se conserva entre reinicios.
+		if err := os.MkdirAll(filepath.Dir(cfg.LogFile), 0o750); err != nil {
+			return fmt.Errorf("crear la carpeta de SEI_LOG_FILE: %w", err)
+		}
+		f, err := os.OpenFile(cfg.LogFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o640)
+		if err != nil {
+			return fmt.Errorf("abrir SEI_LOG_FILE: %w", err)
+		}
+		defer f.Close()
+		logOut = io.MultiWriter(out, f)
+	}
+	log := newLogger(cfg, logOut)
 	if loaded {
 		log.Info("variables cargadas desde archivo", "archivo", *envFile)
 	}

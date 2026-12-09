@@ -32,7 +32,10 @@ type Config struct {
 	CORSOrigins     []string
 	LogLevel        slog.Level
 	LogFormat       string // "text" o "json"
-	HealthTimeout   time.Duration
+	// LogFile, si no está vacío, recibe también el log (además de la consola) para
+	// revisarlo después o vigilarlo con scripts/monitor.ps1. Se recomienda SEI_LOG_FORMAT=json.
+	LogFile       string
+	HealthTimeout time.Duration
 	// OutboxAlertThreshold: número de eventos de auditoría pendientes a partir del
 	// cual /health marca la cola como problema (MongoDB lleva tiempo caído).
 	OutboxAlertThreshold int64
@@ -169,6 +172,7 @@ func Load(getenv func(string) string) (Config, error) {
 		CORSOrigins:          r.list("SEI_CORS_ORIGINS", []string{"http://localhost:5173"}),
 		LogLevel:             r.level("SEI_LOG_LEVEL", slog.LevelInfo),
 		LogFormat:            strings.ToLower(r.str("SEI_LOG_FORMAT", "text")),
+		LogFile:              r.str("SEI_LOG_FILE", ""),
 		HealthTimeout:        r.duration("SEI_HEALTH_TIMEOUT", 3*time.Second),
 		OutboxAlertThreshold: int64(r.integer("SEI_OUTBOX_ALERT_THRESHOLD", 1000)),
 		MySQL: MySQLConfig{
@@ -353,6 +357,7 @@ func (c Config) LogValue() slog.Value {
 		slog.String("jwt", fmt.Sprintf("HS256 acceso=%s refresh=%s", c.Auth.AccessTTL, c.Auth.RefreshTTL)),
 		slog.String("correo", c.mailSummary()),
 		slog.String("https", c.tlsSummary()),
+		slog.String("archivo_log", map[bool]string{true: c.LogFile, false: "(solo consola)"}[c.LogFile != ""]),
 	)
 }
 
