@@ -305,7 +305,7 @@ try {
         if ($versiones -contains '0004_v4') {
             Write-Ok 'pei_db ya existe con el esquema 0004_v4: no se modifica.'
         } else {
-            throw 'pei_db existe pero no tiene la versión 0004_v4. No se modifica. Consulta la recuperación de una instalación interrumpida en INSTALACION.md.'
+            throw 'pei_db existe pero no tiene la versión 0004_v4. No se modifica. Consulta la recuperación de una instalación interrumpida en Recursos\INSTALACION.md.'
         }
     } else {
         Write-Host '    Se creará pei_db con los scripts 0003 y 0004 (incluyen datos de demostración).'

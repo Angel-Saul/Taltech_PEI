@@ -1,0 +1,93 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Flujo de evaluación de proyectos integradores",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "Docs/diagramas-interactivos/flujo-evaluacion-pei.html",
+    "repository": {
+      "url": "https://github.com/Angel-Saul/Taltech_PEI.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "0148b9e87c4850069a7ccb0cd583a8dc90f0a8a6"
+    }
+  },
+  "lanes": [
+    { "id": "convocatoria", "label": "Coordinación académica" },
+    { "id": "proponente", "label": "Registro del proyecto" },
+    { "id": "evaluacion", "label": "Evaluación" },
+    { "id": "resultado", "label": "Publicación y consulta" },
+    { "id": "excepcion", "label": "Fuera de evaluación", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "registro", "label": "Convocar y registrar", "fromCol": 0, "toCol": 2 },
+    { "id": "evaluar", "label": "Preseleccionar y evaluar", "fromCol": 3, "toCol": 4, "variant": "emphasis" },
+    { "id": "resultados", "label": "Publicar resultados", "fromCol": 5, "toCol": 5 }
+  ],
+  "mainPath": ["publish_call", "register_project", "preselect", "assign", "complete_eval", "publish_results", "consult_results"],
+  "nodes": [
+    {
+      "id": "publish_call", "lane": "convocatoria", "col": 0, "type": "backend",
+      "label": "Publicar convocatoria", "sublabel": "evento vigente · bases disponibles",
+      "sources": [{ "path": "backend/internal/eventos/handler.go", "line": 32, "end_line": 50 }]
+    },
+    {
+      "id": "register_project", "lane": "proponente", "col": 1, "type": "frontend",
+      "label": "Registrar proyecto", "sublabel": "datos · integrantes · ODS · evidencias",
+      "sources": [
+        { "path": "backend/internal/proyectos/handler.go", "line": 38, "end_line": 61 },
+        { "path": "backend/internal/proyectos/storage.go", "line": 59, "end_line": 93 }
+      ]
+    },
+    {
+      "id": "preselect", "lane": "convocatoria", "col": 2, "type": "backend",
+      "label": "Aplicar preselección", "sublabel": "requisitos mínimos · RN-02",
+      "sources": [
+        { "path": "backend/internal/proyectos/handler.go", "line": 257, "end_line": 270 },
+        { "path": "backend/internal/proyectos/service.go", "line": 778, "end_line": 820 }
+      ]
+    },
+    {
+      "id": "assign", "lane": "convocatoria", "col": 3, "type": "security",
+      "label": "Asignar evaluador", "sublabel": "solo rol con permiso de asignación",
+      "sources": [{ "path": "backend/internal/evaluaciones/handler.go", "line": 36, "end_line": 50 }]
+    },
+    {
+      "id": "complete_eval", "lane": "evaluacion", "col": 4, "type": "backend",
+      "label": "Completar evaluación", "sublabel": "proyecto asignado · criterios requeridos",
+      "sources": [
+        { "path": "backend/internal/evaluaciones/handler.go", "line": 50, "end_line": 56 },
+        { "path": "backend/internal/evaluaciones/service.go", "line": 591, "end_line": 624 }
+      ]
+    },
+    {
+      "id": "publish_results", "lane": "resultado", "col": 5, "type": "security",
+      "label": "Generar y publicar resultados", "sublabel": "acción autorizada de coordinación",
+      "sources": [{ "path": "backend/internal/resultados/handler.go", "line": 29, "end_line": 45 }]
+    },
+    {
+      "id": "consult_results", "lane": "proponente", "col": 5, "type": "frontend",
+      "label": "Consultar resultados", "sublabel": "resultados publicados visibles",
+      "sources": [{ "path": "backend/internal/resultados/handler.go", "line": 26, "end_line": 44 }]
+    },
+    {
+      "id": "not_eligible", "lane": "excepcion", "col": 3, "type": "security",
+      "label": "No preseleccionado", "sublabel": "registrado · descartado · requiere seguimiento",
+      "sources": [{ "path": "backend/internal/proyectos/requisitos.go", "line": 55, "end_line": 68 }]
+    }
+  ],
+  "edges": [
+    { "id": "call-register", "from": "publish_call", "to": "register_project", "label": "periodo abierto" },
+    { "id": "register-preselect", "from": "register_project", "to": "preselect", "label": "expediente capturado" },
+    { "id": "preselect-assign", "from": "preselect", "to": "assign", "label": "elegible", "variant": "emphasis" },
+    { "id": "preselect-out", "from": "preselect", "to": "not_eligible", "label": "no cumple requisitos", "variant": "security", "role": "error" },
+    { "id": "assign-evaluate", "from": "assign", "to": "complete_eval", "label": "asignación vigente" },
+    { "id": "evaluate-results", "from": "complete_eval", "to": "publish_results", "label": "calificación final" },
+    { "id": "results-consult", "from": "publish_results", "to": "consult_results", "label": "publicación habilitada", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Permisos", "items": ["El backend aplica permisos en registro, preselección, asignación y publicación.", "Los resultados publicados tienen una ruta de consulta pública."] },
+    { "dot": "amber", "title": "Alcance del flujo", "items": ["Representa las rutas y reglas disponibles en el código actual.", "La institución debe validar los criterios académicos y el procedimiento de seguimiento."] }
+  ]
+}

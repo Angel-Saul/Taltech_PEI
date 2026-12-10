@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "4a8785fd-ab83-4257-a3cd-3bae3c08f1c4",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\lin_e\\Taltech_PEI\\.archify\\workflow-pei-academico-20261209-0853\\candidate.json",
+  "output": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\flujo-evaluacion-pei.html",
+  "specification": {
+    "sha256": "ff4dec26ce889fb5bb9d6eb0d4adc259f8cf2b8452e385ea3dad9d22590dd876",
+    "bytes": 5187
+  },
+  "artifact": {
+    "sha256": "719765e7268a7ed03cbbf88de5fc738ac67db8ff2b4ce7a057d801af78aff1e7",
+    "bytes": 829264
+  }
+}

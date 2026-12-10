@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arquitectura de PEI",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "Docs/diagramas-interactivos/arquitectura-pei.html",
+    "repository": {
+      "url": "https://github.com/Angel-Saul/Taltech_PEI.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "0148b9e87c4850069a7ccb0cd583a8dc90f0a8a6"
+    }
+  },
+  "components": [
+    {
+      "id": "usuarios",
+      "type": "external",
+      "label": "Comunidad UTXJ",
+      "sublabel": "estudiantes · docentes · coordinación",
+      "pos": [35, 150],
+      "size": [142, 74],
+      "sources": [{ "path": "frontend/src/App.vue", "line": 41, "end_line": 61 }]
+    },
+    {
+      "id": "pwa",
+      "type": "frontend",
+      "label": "PEI Web · PWA",
+      "sublabel": "Vue 3 · Vite · Fetch API",
+      "pos": [220, 150],
+      "size": [170, 86],
+      "sources": [
+        { "path": "frontend/src/main.js", "line": 1, "end_line": 14 },
+        { "path": "frontend/src/api.js", "line": 49, "end_line": 78 }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API REST sei-api",
+      "sublabel": "Go · net/http · JWT · RBAC",
+      "pos": [460, 150],
+      "size": [190, 92],
+      "sources": [
+        { "path": "backend/cmd/sei-api/main.go", "line": 155, "end_line": 215 },
+        { "path": "backend/internal/server/router.go", "line": 25, "end_line": 53 }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL · pei_db",
+      "sublabel": "datos de negocio · bitácora · Outbox",
+      "pos": [735, 55],
+      "size": [178, 92],
+      "sources": [
+        { "path": "backend/internal/platform/mysqldb/mysqldb.go", "line": 44, "end_line": 75 },
+        { "path": "backend/internal/audit/mysql.go", "line": 64, "end_line": 105 }
+      ]
+    },
+    {
+      "id": "publisher",
+      "type": "messagebus",
+      "label": "Publicador Outbox",
+      "sublabel": "lotes · reintentos · publicación asíncrona",
+      "pos": [735, 280],
+      "size": [178, 96],
+      "sources": [
+        { "path": "backend/cmd/sei-api/main.go", "line": 155, "end_line": 215 },
+        { "path": "backend/internal/audit/publisher.go", "line": 74, "end_line": 150 }
+      ]
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "MongoDB · pei_docs",
+      "sublabel": "audit_events · destino de auditoría",
+      "pos": [985, 280],
+      "size": [185, 92],
+      "sources": [
+        { "path": "backend/internal/platform/mongodb/mongodb.go", "line": 18, "end_line": 55 },
+        { "path": "backend/internal/platform/mongodb/audit.go", "line": 17, "end_line": 38 }
+      ]
+    },
+    {
+      "id": "evidencias",
+      "type": "database",
+      "label": "Filesystem local",
+      "sublabel": "evidencias por proyecto · rutas en MySQL",
+      "pos": [460, 420],
+      "size": [190, 88],
+      "sources": [{ "path": "backend/internal/proyectos/storage.go", "line": 59, "end_line": 119 }]
+    }
+  ],
+  "connections": [
+    { "id": "user-pwa", "from": "usuarios", "to": "pwa" },
+    { "id": "pwa-api", "from": "pwa", "to": "api", "label": "HTTP · JSON", "variant": "emphasis" },
+    { "id": "api-mysql", "from": "api", "to": "mysql", "label": "SQL", "variant": "default" },
+    { "id": "mysql-outbox", "from": "mysql", "to": "publisher", "label": "leer Outbox", "variant": "dashed", "fromSide": "bottom", "toSide": "top" },
+    { "id": "publisher-mongo", "from": "publisher", "to": "mongo", "label": "Upsert · audit_events", "variant": "dashed" },
+    { "id": "api-files", "from": "api", "to": "evidencias", "label": "guardar / leer", "fromSide": "bottom", "toSide": "top" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Sesión y acceso", "items": ["El frontend envía Bearer JWT cuando hay sesión.", "La API vuelve a validar permisos en cada operación."] },
+    { "dot": "emerald", "title": "Datos y auditoría", "items": ["MySQL conserva el estado de negocio y la bitácora Outbox.", "MongoDB recibe eventos de auditoría de forma eventual; no hay transacción ACID distribuida."] }
+  ]
+}

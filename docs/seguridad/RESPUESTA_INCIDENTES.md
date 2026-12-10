@@ -166,7 +166,7 @@ Antes de cada evento:
 - **Pasos:**
   1. Aislar el equipo de la red.
   2. Preservar evidencia: no pagar, no borrar.
-  3. En un equipo limpio, instalar PEI (`INSTALACION.md`) y restaurar desde la **copia cifrada de OneDrive** o desde la USB, con `restaurar.ps1`. Se verifican los SHA-256.
+  3. En un equipo limpio, instalar PEI (`Recursos/INSTALACION.md`) y restaurar desde la **copia cifrada de OneDrive** o desde la USB, con `restaurar.ps1`. Se verifican los SHA-256.
   4. Comparar los conteos y la última fecha de la bitácora restaurada para conocer la pérdida (RPO: 24 h).
   5. Reconstruir MongoDB con `audit replay`.
   6. Reformatear el equipo afectado antes de reutilizarlo.

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Diagrama general funcional de PEI",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "Docs/diagramas-interactivos/diagrama-general-pei.html",
+    "repository": {
+      "url": "https://github.com/Angel-Saul/Taltech_PEI.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "0148b9e87c4850069a7ccb0cd583a8dc90f0a8a6"
+    }
+  },
+  "components": [
+    { "id": "comunidad", "type": "external", "label": "Comunidad UTXJ", "sublabel": "estudiantes · docentes · coordinación", "pos": [35, 220], "size": [180, 78], "sources": [{ "path": "frontend/src/App.vue", "line": 17, "end_line": 18 }, { "path": "frontend/src/App.vue", "line": 57, "end_line": 61 }] },
+    { "id": "pei", "type": "frontend", "label": "PEI Web · PWA", "sublabel": "sitio público y espacio de trabajo", "pos": [340, 215], "size": [205, 88], "sources": [{ "path": "frontend/src/App.vue", "line": 21, "end_line": 61 }, { "path": "frontend/src/main.js", "line": 1, "end_line": 14 }] },
+    { "id": "api", "type": "backend", "label": "API REST · sei-api", "sublabel": "Go · sesión · autorización", "pos": [650, 215], "size": [210, 88], "sources": [{ "path": "backend/cmd/sei-api/main.go", "line": 182, "end_line": 205 }, { "path": "backend/internal/server/router.go", "line": 29, "end_line": 53 }] },
+    { "id": "eventos", "type": "backend", "label": "Eventos y convocatorias", "sublabel": "consulta · gestión · publicación", "pos": [1275, 40], "size": [210, 82], "sources": [{ "path": "backend/internal/eventos/handler.go", "line": 32, "end_line": 48 }] },
+    { "id": "proyectos", "type": "backend", "label": "Proyectos integradores", "sublabel": "registro · equipos · ODS · evidencias", "pos": [970, 155], "size": [225, 88], "sources": [{ "path": "backend/internal/proyectos/handler.go", "line": 38, "end_line": 61 }] },
+    { "id": "evaluaciones", "type": "backend", "label": "Rúbricas y evaluaciones", "sublabel": "asignación · captura · cálculo", "pos": [970, 285], "size": [225, 88], "sources": [{ "path": "backend/internal/rubricas/handler.go", "line": 30, "end_line": 44 }, { "path": "backend/internal/evaluaciones/handler.go", "line": 29, "end_line": 43 }] },
+    { "id": "resultados", "type": "backend", "label": "Resultados y reportes", "sublabel": "ranking · estadísticas · publicación", "pos": [970, 415], "size": [225, 88], "sources": [{ "path": "backend/internal/resultados/handler.go", "line": 29, "end_line": 46 }] },
+    { "id": "admin", "type": "security", "label": "Usuarios y permisos", "sublabel": "roles · grants · control de acceso", "pos": [970, 545], "size": [225, 88], "sources": [{ "path": "backend/internal/usuarios/handler.go", "line": 34, "end_line": 67 }, { "path": "backend/internal/auth/permissions.go", "line": 15, "end_line": 47 }] },
+    { "id": "mysql", "type": "database", "label": "MySQL · pei_db", "sublabel": "persistencia de datos del sistema", "pos": [1280, 260], "size": [200, 88], "sources": [{ "path": "backend/cmd/sei-api/main.go", "line": 182, "end_line": 205 }] }
+  ],
+  "connections": [
+    { "id": "community-pei", "from": "comunidad", "to": "pei", "label": "usa según su perfil" },
+    { "id": "pei-api", "from": "pei", "to": "api", "label": "HTTP · JSON", "variant": "emphasis" },
+    { "id": "api-eventos", "from": "api", "to": "eventos", "label": "gestiona" },
+    { "id": "api-projects", "from": "api", "to": "proyectos", "label": "registra y consulta" },
+    { "id": "api-evaluations", "from": "api", "to": "evaluaciones", "label": "asigna y evalúa" },
+    { "id": "api-results", "from": "api", "to": "resultados", "label": "calcula y publica" },
+    { "id": "api-admin", "from": "api", "to": "admin", "label": "autoriza", "variant": "security" },
+    { "id": "eventos-mysql", "from": "eventos", "to": "mysql", "label": "consulta / guarda" },
+    { "id": "proyectos-mysql", "from": "proyectos", "to": "mysql", "label": "consulta / guarda" },
+    { "id": "evaluations-mysql", "from": "evaluaciones", "to": "mysql", "label": "consulta / guarda" },
+    { "id": "results-mysql", "from": "resultados", "to": "mysql", "label": "consulta / guarda" },
+    { "id": "admin-mysql", "from": "admin", "to": "mysql", "label": "usuarios / permisos" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Recorrido principal", "items": ["La comunidad usa una PWA para consultar o gestionar el ciclo de proyectos.", "La API centraliza reglas, permisos y acceso a los datos."] },
+    { "dot": "emerald", "title": "Vista funcional", "items": ["Este mapa resume los módulos del producto.", "Para detalle de auditoría, almacenamiento y conexiones técnicas, consulta Arquitectura del sistema."] }
+  ]
+}

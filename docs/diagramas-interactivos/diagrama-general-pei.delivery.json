@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "13ce33b4-2b3a-4337-8038-1eb92472e5eb",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\lin_e\\Taltech_PEI\\.archify\\general-pei-20261209\\candidate.json",
+  "output": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\diagrama-general-pei.html",
+  "specification": {
+    "sha256": "64add45d237e141a8e2a99cf58b6c5f752907af6652a29d6060a2771eb60b4a4",
+    "bytes": 4758
+  },
+  "artifact": {
+    "sha256": "07561225a4b3a0b19f356107c4ad7acf305b816744a336f0a747791adc968bd9",
+    "bytes": 835323
+  }
+}

@@ -156,12 +156,12 @@ Con las dos terminales anteriores todavía abiertas:
 La instalación anterior es la mínima. Para trabajar como en el evento, aplica también:
 
 1. **Usuario de MySQL con privilegios mínimos.** Abre `backend/db/mysql/usuario_app_opcional.sql`, cambia `CAMBIA_ESTA_CONTRASEÑA`, ejecútalo como `root` y pon `MYSQL_USER=sei_app` y su contraseña en `backend/.env`. La API deja de usar `root` y solo puede leer y escribir datos (sin `DROP`, `ALTER` ni `GRANT`).
-2. **HTTPS local con mkcert.** Sigue [docs/seguridad/CIFRADO.md](docs/seguridad/CIFRADO.md): `winget install FiloSottile.mkcert`, abre una terminal nueva, crea el certificado en `backend/certs/` (Git lo ignora) y agrega `SEI_TLS_CERT` y `SEI_TLS_KEY` a `backend/.env`. Con HTTPS:
+2. **HTTPS local con mkcert.** Sigue [docs/seguridad/CIFRADO.md](../docs/seguridad/CIFRADO.md): `winget install FiloSottile.mkcert`, abre una terminal nueva, crea el certificado en `backend/certs/` (Git lo ignora) y agrega `SEI_TLS_CERT` y `SEI_TLS_KEY` a `backend/.env`. Con HTTPS:
    - la API ya no responde por `http://` (400);
    - en `frontend/.env.development.local` deja `VITE_API_URL` vacío y agrega `SEI_API_PROXY=https://localhost:8080`;
    - antes de `npm run dev`, en la misma terminal: `$env:NODE_EXTRA_CA_CERTS = "$(mkcert -CAROOT)\rootCA.pem"`;
    - abre la interfaz en `http://127.0.0.1:5173` (ver HSTS en Problemas comunes).
-3. **Respaldos 3-2-1.** Ver [docs/seguridad/RESPALDOS_3-2-1.md](docs/seguridad/RESPALDOS_3-2-1.md); usan el usuario de solo lectura de `backend/db/mysql/usuario_respaldo_opcional.sql`.
+3. **Respaldos 3-2-1.** Ver [docs/seguridad/RESPALDOS_3-2-1.md](../docs/seguridad/RESPALDOS_3-2-1.md); usan el usuario de solo lectura de `backend/db/mysql/usuario_respaldo_opcional.sql`.
 
 ## Linux y macOS
 
@@ -232,4 +232,4 @@ Abre `http://localhost:5173`.
 | Vite muestra `self-signed certificate` o `unable to verify` al reenviar a la API | Falta `NODE_EXTRA_CA_CERTS` en la terminal de la interfaz (ver paso 8). |
 | Tras abrir `https://localhost:8080`, `http://localhost:5173` ya no carga | El navegador aplica HSTS a `localhost` y fuerza HTTPS. Abre la interfaz en `http://127.0.0.1:5173`. |
 
-Más información sobre rutas y permisos está en [backend/README.md](backend/README.md); el contrato se puede consultar en `http://localhost:8080/docs`.
+Más información sobre rutas y permisos está en [backend/README.md](../backend/README.md); el contrato se puede consultar en `http://localhost:8080/docs`.

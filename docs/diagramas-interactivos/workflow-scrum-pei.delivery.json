@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "27940758-71a2-4491-b184-c0b3c60fbc4b",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\lin_e\\Taltech_PEI\\.archify\\workflow-pei-dev-20261209-0853\\candidate.json",
+  "output": "C:\\Users\\lin_e\\Taltech_PEI\\Docs\\diagramas-interactivos\\workflow-scrum-pei.html",
+  "specification": {
+    "sha256": "600197d2d4342eeaf3c0091d7234c28cef921fab20cb32eb9d237da5008efc89",
+    "bytes": 3556
+  },
+  "artifact": {
+    "sha256": "ab7be0259138e55656d32e6d77876cb19f303e21015338b2c80d3859b7b6e2c4",
+    "bytes": 827032
+  }
+}

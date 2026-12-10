@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "Gantt de planeación PEI · 15 semanas",
+    "subtitle": "Línea base relativa: 1 semana de preparación, 7 sprints y 8 hitos. No representa avance medido ni fechas calendario.",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "Docs/diagramas-interactivos/gantt-pei.html",
+    "evidence": "illustrative",
+    "unit": "s"
+  },
+  "spans": [
+    { "id": "baseline", "name": "Línea base académica · Semana 1 a 15", "service": "Plan de referencia", "start": 0, "duration": 9072000, "detail": "Duración total documentada: 15 semanas y 600 horas-persona. El eje usa segundos para conservar la escala proporcional; las ventanas están rotuladas por semana." },
+    { "id": "a1", "name": "A1 · Repositorio, arquitectura, backlog y DoD · S1", "service": "Planeación", "parent": "baseline", "start": 0, "duration": 604800, "detail": "Hito 1: acta y repositorio base." },
+    { "id": "a2", "name": "A2 · API simulada / contratos · S2", "service": "Integración", "parent": "baseline", "start": 604800, "duration": 604800, "detail": "Mock API planeada como apoyo de desarrollo." },
+    { "id": "a3", "name": "A3 · Diseño responsivo y vistas públicas · S2", "service": "Diseño y frontend", "parent": "baseline", "start": 604800, "duration": 604800, "detail": "Sprint 1: diseño de interfaz y base de navegación." },
+    { "id": "a4", "name": "A4 · Autenticación y RBAC · S3", "service": "Acceso", "parent": "baseline", "start": 1209600, "duration": 604800, "detail": "Hito 2: acceso para los cuatro perfiles previstos." },
+    { "id": "a5", "name": "A5 · Administración y CRUD de usuarios · S4–S5", "service": "Gestión académica", "parent": "baseline", "start": 1814400, "duration": 1209600, "detail": "Hito 3: administración de usuarios." },
+    { "id": "a6", "name": "A6 · Eventos, convocatorias y rúbricas · S6–S7", "service": "Gestión académica", "parent": "baseline", "start": 3024000, "duration": 1209600, "detail": "Hito 4: rúbricas con ponderación total de 100%." },
+    { "id": "a7", "name": "A7 · Registro y preselección · S8–S9", "service": "Proyectos", "parent": "baseline", "start": 4233600, "duration": 1209600, "detail": "Hito 5: filtro de proyectos incompletos/no elegibles." },
+    { "id": "a8", "name": "A8 · Evaluación táctil y cálculo automático · S10–S11", "service": "Evaluación", "parent": "baseline", "start": 5443200, "duration": 1209600, "detail": "Hito 6: cálculo de calificaciones durante la captura." },
+    { "id": "a9", "name": "A9 · Dashboard, ranking e integración API · S12–S13", "service": "Resultados", "parent": "baseline", "start": 6652800, "duration": 1209600, "detail": "Hito 7: resultados y servicios conectados." },
+    { "id": "a10", "name": "A10 · PWA, Service Worker y build · S14", "service": "Cierre", "parent": "baseline", "start": 7862400, "duration": 604800, "detail": "Estabilización e instalabilidad previstas." },
+    { "id": "a11", "name": "A11 · Pruebas RF/RNF y Lighthouse · S15", "service": "Calidad", "parent": "baseline", "start": 8467200, "duration": 604800, "detail": "Hito 8: verificaciones y aceptación final previstas; las métricas no son resultados comprobados." },
+    { "id": "a12", "name": "A12 · Manuales y documentación · S14–S15", "service": "Documentación", "parent": "baseline", "start": 7862400, "duration": 1209600, "detail": "Trabajo transversal en paralelo con estabilización y cierre." }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Cómo leer este Gantt", "items": ["1 semana = 604 800 segundos en el eje proporcional.", "Las tareas se ubican según el plan de 15 semanas y pueden solaparse.", "No hay fechas escolares ni avance semanal confirmado en los documentos consultados."] },
+    { "dot": "amber", "title": "Evolución del alcance", "items": ["La planeación académica inicial se enfocó en la PWA frontend y una API simulada.", "El repositorio actual también contiene una API Go, MySQL y la canalización Outbox hacia MongoDB."] }
+  ]
+}
