@@ -85,7 +85,11 @@ GROUP BY accion, ip ORDER BY n DESC;
 
 | accion | ip | n |
 |---|---|---|
-| _(pegar el resultado; se esperan, aproximadamente, `login` (×6), `login_fallido` (×6, de las inyecciones en el login) y `actualizar_perfil` (×4) desde `127.0.0.1`)_ | | |
+| `login` | `::1` | 6 |
+| `login_fallido` | `::1` | 6 |
+| `actualizar_perfil` | `::1` | 4 |
+
+Resultado de la consulta ejecutada el 2026-12-10 contra `pei_db`. Las 6 `login_fallido` son las inyecciones SQL en el login, que no abrieron sesión. `::1` es `localhost` en IPv6: el ataque se lanzó desde el mismo equipo.
 
 ### 5. Impacto
 
@@ -114,7 +118,7 @@ GROUP BY accion, ip ORDER BY n DESC;
 
 | Elaboró | Revisó | Fecha |
 |---|---|---|
-| Luis Felipe Cázarez Márquez | _(nombre)_ | 2026-12-08 |
+| Luis Felipe Cázarez Márquez | Por definir | 2026-12-08 |
 
 ---
 

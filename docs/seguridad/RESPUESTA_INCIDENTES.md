@@ -19,17 +19,18 @@ Ejemplos: una alerta ALTA o CRÍTICA de `monitor.ps1`, un `refresh_reutilizado`,
 
 | Rol | Responsable | Funciones |
 |---|---|---|
-| **Coordinador del incidente** | _(nombre)_ | Declara el incidente, asigna tareas, decide la contención y lleva la línea de tiempo |
+| **Coordinador del incidente** | Por definir | Declara el incidente, asigna tareas, decide la contención y lleva la línea de tiempo |
 | **Responsable técnico (backend y BD)** | Luis Felipe Cázarez Márquez | Analiza la bitácora y los logs, aplica la contención técnica, restaura respaldos y corrige el código |
-| **Responsable de frontend** | _(nombre)_ | Revisa la interfaz y los flujos afectados y publica avisos en la app |
-| **Enlace institucional** | _(docente o coordinador de la UTXJ)_ | Comunica a los organizadores del evento, a los estudiantes y a los evaluadores; decide si se pausa la evaluación |
-| **Escriba** | _(nombre)_ | Registra cada acción con hora en el reporte (`REPORTE_POST_INCIDENTE.md`) |
+| **Responsable de frontend** | Por definir | Revisa la interfaz y los flujos afectados y publica avisos en la app |
+| **Enlace institucional** | Por definir (docente o coordinador de la UTXJ) | Comunica a los organizadores del evento, a los estudiantes y a los evaluadores; decide si se pausa la evaluación |
+| **Escriba** | Por definir | Registra cada acción con hora en el reporte (`REPORTE_POST_INCIDENTE.md`) |
 
 | Contacto | Medio |
 |---|---|
-| Equipo | _(grupo de WhatsApp o Teams)_ |
-| Organizador del evento | _(correo o teléfono)_ |
-| Soporte de TI de la UTXJ | _(correo o teléfono)_ |
+| Equipo | Por definir (grupo de WhatsApp o Teams) |
+| Administrador · Luis Felipe Cázarez Márquez | 240343@utxicotepec.edu.mx |
+| Organizador del evento | Por definir |
+| Soporte de TI de la UTXJ | Por definir |
 
 ## 3. Clasificación y tiempos
 
