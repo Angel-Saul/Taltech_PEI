@@ -4,6 +4,31 @@ Esta guía instala la API Go y la interfaz web Vue para desarrollo local. Los co
 
 > La instalación requiere tener Git, Go, Node.js con npm y MySQL instalados. MongoDB es opcional para iniciar la aplicación; se necesita para consultar y almacenar la auditoría. Esta guía no es una instalación de producción.
 
+## Instalación automática en Windows
+
+En la carpeta del repositorio, da doble clic en **`instalar.cmd`**. Hace lo mismo que los pasos 1 a 8 de esta guía, preguntando en cada punto:
+
+La carpeta del proyecto puede estar en otra unidad o contener espacios: los scripts obtienen su ubicación a partir de sus propios archivos. Si MySQL está instalado en una ubicación no habitual y no está en `PATH`, el instalador solicita la ruta completa de `mysql.exe`. Go, Node.js y npm deben estar disponibles en el `PATH` del equipo; el instalador ofrece instalar Go y Node.js con `winget` si no los encuentra.
+
+1. Revisa Go 1.26+, Node.js 20+ y MySQL, y ofrece instalar con `winget` lo que falte. MySQL Server se instala a mano (MySQL Installer, opción *Server only*), porque pide una contraseña de `root` y un puerto.
+2. Crea `pei_db` con los scripts 0003 y 0004 **solo si no existe**.
+3. Inicializa MongoDB si está instalado (opcional).
+4. Crea `backend/.env` con un secreto JWT aleatorio y, si aceptas, el usuario `sei_app` con privilegios mínimos y una contraseña aleatoria.
+5. Activa HTTPS local con mkcert (opcional, recomendado).
+6. Descarga las dependencias, compila la API y corre las pruebas del frontend.
+
+No borra datos: si `pei_db` ya existe, comprueba su versión; conserva `backend/.env` y puede agregarle las variables TLS si activas HTTPS. Se puede volver a ejecutar; lo que ya está hecho se omite. Las contraseñas se piden ocultas y se pasan a `mysql` por un archivo temporal que se borra al terminar.
+
+Después, para usar la aplicación, da doble clic en **`iniciar.cmd`**: abre la API y la interfaz en dos ventanas y el navegador en `http://127.0.0.1:5173`. Para detenerla, cierra esas dos ventanas.
+
+Los scripts están en `scripts/instalar.ps1` y `scripts/iniciar.ps1`; los `.cmd` solo los abren con `-ExecutionPolicy Bypass` para ese proceso. Si prefieres hacerlo a mano, sigue los pasos de abajo.
+
+### Recuperar una instalación de base de datos interrumpida
+
+Si un script SQL falla después de crear `pei_db`, el instalador se detiene al volver a ejecutarse para proteger los datos existentes. Revisa primero el error de MySQL y corrige su causa. Si la base contiene información que necesitas conservar, haz un respaldo y revisa su estado antes de continuar; no ejecutes de nuevo las migraciones a ciegas, pues pueden haber quedado parcialmente aplicadas.
+
+Si confirmas que `pei_db` fue creada únicamente por la instalación fallida y no contiene datos que quieras conservar, elimínala manualmente con un administrador de MySQL (`DROP DATABASE pei_db;`) y vuelve a ejecutar `instalar.cmd`. Esta operación elimina todos los datos de esa base.
+
 ## 1. Requisitos
 
 | Programa | Versión | Uso |
