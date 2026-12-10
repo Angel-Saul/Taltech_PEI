@@ -1,0 +1,93 @@
+Capturas del documento «Proyecto Integrador · Seguridad Informática» (v5), en el mismo orden y con el mismo número de figura que en el Word.
+Formato del nombre: Figura NN - identificador - descripción. El identificador es la clave de la guía (E-xx, C-x) o el tipo de captura (Código, Interfaz, Documento, GitHub).
+
+Figura 1. Código · backend/internal/config/config.go
+Figura 2. Código · backend/.env.example (plantilla sin secretos)
+Figura 3. Código · backend/.gitignore
+Figura 4. E-12 · Log con "protocolo":"https", HSTS, TLS 1.1 rechazado y HTTP sin cifrar con 400
+Figura 5. C-3a · Configuración TLS
+Figura 6. C-3b · Servicio HTTPS
+Figura 7. Código · backend/internal/auth/jwt.go
+Figura 8. Código · backend/internal/rubricas/service.go
+Figura 9. E-11 · Contraseña débil rechazada al cambiarla
+Figura 10. E-09 · Contraseñas guardadas con bcrypt ($2a$12$, 60 caracteres): ninguna en texto plano
+Figura 11. C-1a · Constantes de la política y weakFragments (password.go)
+Figura 12. C-1b · ValidatePassword completa
+Figura 13. C-2 · TestValidatePassword: contraseñas débiles rechazadas
+Figura 14. Código · frontend/public/sw.js (Service Worker)
+Figura 15. E-14 · Respaldo (10/12/2026): copia 1 local y copia 3 cifrada en OneDrive; sin segundo disco disponible para la copia 2
+Figura 16. E-16 · Restauración de prueba: integridad SHA-256 verificada y conteos iguales a la base original
+Figura 17. C-4a · Encabezado de respaldo.ps1: regla 3-2-1
+Figura 18. C-4b · Copias 1 y 2, verificadas con SHA-256
+Figura 19. C-4c · Copia 3 fuera del sitio, cifrada con 7-Zip
+Figura 20. Código · backend/internal/auth/permissions.go
+Figura 21. Código · backend/internal/auth/middleware.go
+Figura 22. Código · backend/internal/auth/service.go (opciones)
+Figura 23. Código · backend/internal/auth/service.go
+Figura 24. Código · backend/internal/enlaces/service.go
+Figura 25. E-18 · Matriz de permisos: openapi.yaml y la matriz coinciden (93 operaciones)
+Figura 26. Código · backend/internal/auth/jwt.go
+Figura 27. Código · backend/internal/auth/password.go
+Figura 28. Código · backend/internal/config/config.go
+Figura 29. Código · backend/db/mysql/0003_v3_base.sql
+Figura 30. Código · frontend/src/api.js
+Figura 31. Código · frontend/src/App.vue
+Figura 32. Código · frontend/src/App.vue
+Figura 33. Código · backend/internal/recuperacion/service.go
+Figura 34. E-21 · Esquema 0004_v4 (28 tablas, 19 triggers) y mínimo privilegio de sei_app
+Figura 35. E-20a · Matriz de riesgos (vista parcial)
+Figura 36. E-20b · Mapa de riesgo residual
+Figura 37. Código · backend/internal/httpx/middleware.go
+Figura 38. Código · backend/internal/auditapi/handler.go
+Figura 39. Código · backend/db/mongo/init.js
+Figura 40. E-22 · Registro de accesos: fecha, acción, usuario e IP (bitácora)
+Figura 41. Código · backend/internal/auth/service_test.go
+Figura 42. Código · backend/internal/httpx/ratelimit.go
+Figura 43. Código · backend/internal/auth/service.go
+Figura 44. Código · backend/internal/integration/auth_integration_test.go
+Figura 45. E-36 · El monitor detecta la fuerza bruta y la cuenta bloqueada
+Figura 46. Código · backend/go.mod antes del parche (x/crypto v0.54.0)
+Figura 47. Código · backend/go.sum
+Figura 48. Código · frontend/package.json
+Figura 49. Código · frontend/package-lock.json
+Figura 50. E-25a · Reporte previo: avisos del módulo SSH
+Figura 51. E-25b · Reporte posterior de dependencias
+Figura 52. E-26 · Después del parche: x/crypto v0.54.0 → v0.60.0 (commit 2b4f87d)
+Figura 53. Código · backend/db/mysql/0004_v4.sql
+Figura 54. Código · backend/api/openapi.yaml
+Figura 55. Documento · frontend/AUDITORIA_FRONTEND.md
+Figura 56. Interfaz · pantalla de inicio de sesión (24/11/2026)
+Figura 57. GitHub · repositorio Taltech_PEI
+Figura 58. Código · backend/api/openapi.yaml (servidores)
+Figura 59. E-08 · Documentación Swagger local
+Figura 60. Código · backend/internal/httpx/middleware.go (RequestID)
+Figura 61. Código · backend/internal/validate/validate.go
+Figura 62. Código · backend/internal/apperr/apperr.go
+Figura 63. Código · backend/internal/server/rbac_test.go
+Figura 64. E-31 · Cabeceras de seguridad de la API (CSP, HSTS, nosniff, X-Frame-Options, Referrer-Policy)
+Figura 65. C-5 · CSP y cabeceras de seguridad
+Figura 66. Código · backend/internal/auth/jwt_test.go
+Figura 67. Código · backend/internal/auth/handler_test.go
+Figura 68. Código · backend/internal/server/rbac_test.go
+Figura 69. Código · frontend/src/api.js
+Figura 70. E-30 · La CSP del frontend bloquea el script en línea y la conexión a otro sitio
+Figura 71. C-6 · Política CSP del frontend
+Figura 72. E-27 · Reporte previo: 23 mitigados, 3 vulnerables, 1 omitido
+Figura 73. E-28 · Pentest por HTTPS después de la mitigación (10/12/2026): 27 mitigados, 0 vulnerables
+Figura 74. Código · backend/internal/health/health.go
+Figura 75. Código · backend/internal/health/health_test.go
+Figura 76. E-36 · Alertas ALTA por fuerza bruta
+Figura 77. E-37 · CRÍTICA api_caida al detener la API y salud=ok al reiniciarla
+Figura 78. C-7 · Acciones vigiladas por el monitor
+Figura 79. E-39a · Plan de respuesta: equipo de respuesta y contactos (nombres por definir)
+Figura 80. E-39b · Plan de respuesta: clasificación por severidad y tiempos de atención
+Figura 81. E-40a · Consulta de la bitácora del incidente INC-2026-001
+Figura 82. E-40b · Reporte post-incidente con el resultado de la consulta
+Figura 83. Interfaz · diálogo de confirmación al eliminar un evento
+Figura 84. E-01a · Inicio de sesión como evaluador1 (contraseña oculta)
+Figura 85. E-01b · Perfil y permisos del evaluador
+Figura 86. E-02a · Menú de administrador
+Figura 87. E-02b · Menú de estudiante
+Figura 88. E-05a · Evaluación con los criterios de la rúbrica y el puntaje en vivo (84/100)
+Figura 89. E-05b · Evaluación completada sin quedar en blanco
+Figura 90. E-05c · Ranking del evento Demo Seguridad 2026 en Resultados y reportes
