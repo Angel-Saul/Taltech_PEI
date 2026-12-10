@@ -23,7 +23,8 @@
   </form>
 
   <script>
-    const API = 'http://localhost:8080';
+    // ?api=https://localhost:8080 cuando la API corre con HTTPS (por defecto, HTTP).
+    const API = (new URLSearchParams(location.search).get('api') || 'http://localhost:8080').replace(/\/+$/, '');
     document.getElementById('api').textContent = API;
     const log = (m) => { document.getElementById('log').textContent += '\n' + m };
     document.getElementById('log').textContent = 'Origen de esta página: ' + location.origin;
