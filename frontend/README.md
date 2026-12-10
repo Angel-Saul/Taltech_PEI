@@ -4,7 +4,7 @@ SPA con Vue 3 y Vite 6, JavaScript. Consume la API separada en ../backend/ por H
 
 ## Ejecución
 
-Requiere Node/npm según package.json. Inicia backend con ../INSTALACION.md; copia .env.example a .env y configura VITE_API_URL (por defecto http://localhost:8080). Desde frontend: npm install y npm run dev; abre http://localhost:5173. Para compilar: npm run build; para servir el resultado: npm run preview. Para las pruebas del cliente HTTP: npm test (node --test, sin dependencias). En el corte del 2026-11-24, `npm run build` no se ejecutó con Vite (estaba bloqueado en el entorno de Claude); la compilación se verificó con @vue/compiler-sfc y esbuild. Ver AUDITORIA_FRONTEND.md.
+Requiere Node/npm según package.json. Inicia backend con ../Recursos/INSTALACION.md; copia .env.example a .env y configura VITE_API_URL (por defecto http://localhost:8080). Desde frontend: npm install y npm run dev; abre http://localhost:5173. Para compilar: npm run build; para servir el resultado: npm run preview. Para las pruebas del cliente HTTP: npm test (node --test, sin dependencias). En el corte del 2026-11-24, `npm run build` no se ejecutó con Vite (estaba bloqueado en el entorno de Claude); la compilación se verificó con @vue/compiler-sfc y esbuild. Ver AUDITORIA_FRONTEND.md.
 
 ## Arquitectura activa
 

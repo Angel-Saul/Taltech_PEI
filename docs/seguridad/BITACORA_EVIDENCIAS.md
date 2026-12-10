@@ -22,7 +22,7 @@ Rúbrica: **Unidad 4 y Proyecto Integrador**. Cubre el criterio 6 (bitácora con
 
 | Subpunto | Implementación en PEI | Documento |
 |---|---|---|
-| Sistema completo y conectado a su base de datos | API Go `sei-api` (93 operaciones) → MySQL 9.5 `pei_db` (28 tablas, 19 triggers) + MongoDB `pei_docs`; frontend Vue 3. Salud en `GET /health` (`internal/health`) | `INSTALACION.md`, `docs/ARQUITECTURA.md` |
+| Sistema completo y conectado a su base de datos | API Go `sei-api` (93 operaciones) → MySQL 9.5 `pei_db` (28 tablas, 19 triggers) + MongoDB `pei_docs`; frontend Vue 3. Salud en `GET /health` (`internal/health`) | `Recursos/INSTALACION.md`, `docs/ARQUITECTURA.md` |
 | Login, gestión de roles y CRUD | Login JWT (`internal/auth`); 4 roles con permisos por bits y permisos extra por usuario (`internal/usuarios`); CRUD de eventos, convocatorias, proyectos, evidencias, rúbricas, evaluaciones y resultados (`internal/*`) | `backend/README.md`, Swagger `/docs` |
 | Pruebas | Unitarias (`go test ./...`), 25 de integración contra MySQL y MongoDB reales (`internal/integration`), matriz de permisos de 93 operaciones (`server/rbac_test.go`), frontend (`npm test`) | — |
 | Corrección 2026-12-08 | La vista de evaluación quedaba en blanco al guardar o completar (`resetDraft` borraba `draft.levels`); corregido en `frontend/src/App.vue` | `BITACORA_PARCHES.md` |
