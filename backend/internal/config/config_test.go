@@ -253,3 +253,61 @@ func TestMailConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestTLSConfig(t *testing.T) {
+	dir := t.TempDir()
+	cert, key := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "key.pem")
+	for _, f := range []string{cert, key} {
+		if err := os.WriteFile(f, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	cfg, err := Load(env(map[string]string{"MYSQL_USER": "u"}))
+	if err != nil || cfg.TLS.Enabled() || cfg.TLS.Secure() {
+		t.Fatalf("por defecto HTTPS debe estar desactivado en desarrollo: %+v %v", cfg.TLS, err)
+	}
+	cfg, err = Load(env(map[string]string{"MYSQL_USER": "u", "SEI_TLS_CERT": cert, "SEI_TLS_KEY": key}))
+	if err != nil || !cfg.TLS.Enabled() || !cfg.TLS.Secure() {
+		t.Fatalf("HTTPS configurado: %+v %v", cfg.TLS, err)
+	}
+	if out := fmt.Sprint(cfg.LogValue().Resolve()); !strings.Contains(out, "TLS 1.2+") {
+		t.Errorf("el log no indica HTTPS: %s", out)
+	}
+	cfg, err = Load(env(map[string]string{"MYSQL_USER": "u", "SEI_ENV": "production",
+		"SEI_FRONTEND_URL": "https://pei.utxj.edu.mx", "SEI_TLS_PROXY": "true"}))
+	if err != nil || cfg.TLS.Enabled() || !cfg.TLS.Secure() {
+		t.Fatalf("producción detrás de proxy: %+v %v", cfg.TLS, err)
+	}
+
+	cases := []struct {
+		vars map[string]string
+		want string
+	}{
+		{map[string]string{"SEI_TLS_CERT": cert}, "SEI_TLS_CERT y SEI_TLS_KEY"},
+		{map[string]string{"SEI_TLS_KEY": key}, "SEI_TLS_CERT y SEI_TLS_KEY"},
+		{map[string]string{"SEI_TLS_CERT": cert, "SEI_TLS_KEY": filepath.Join(dir, "no.pem")}, "SEI_TLS_KEY"},
+		{map[string]string{"SEI_TLS_CERT": dir, "SEI_TLS_KEY": key}, "SEI_TLS_CERT"},
+		{map[string]string{"SEI_ENV": "production", "SEI_FRONTEND_URL": "https://pei.utxj.edu.mx"}, "se exige HTTPS"},
+	}
+	for _, c := range cases {
+		c.vars["MYSQL_USER"] = "u"
+		if _, err := Load(env(c.vars)); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%v: se esperaba error con %q, se obtuvo %v", c.vars, c.want, err)
+		}
+	}
+}
+
+func TestLogFile(t *testing.T) {
+	cfg, err := Load(env(map[string]string{"MYSQL_USER": "u"}))
+	if err != nil || cfg.LogFile != "" {
+		t.Fatalf("por defecto el log va solo a la consola: %q %v", cfg.LogFile, err)
+	}
+	cfg, err = Load(env(map[string]string{"MYSQL_USER": "u", "SEI_LOG_FILE": "logs/sei-api.log"}))
+	if err != nil || cfg.LogFile != "logs/sei-api.log" {
+		t.Fatalf("SEI_LOG_FILE: %q %v", cfg.LogFile, err)
+	}
+	if out := fmt.Sprint(cfg.LogValue().Resolve()); !strings.Contains(out, "logs/sei-api.log") {
+		t.Errorf("el log de arranque no indica el archivo: %s", out)
+	}
+}

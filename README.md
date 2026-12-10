@@ -837,12 +837,14 @@ El repositorio incluye documentación técnica y académica. Los siguientes enla
 
 La guía completa, incluidos los scripts SQL y la configuración de variables de entorno, se encuentra en [INSTALACION.md](Recursos/INSTALACION.md). A continuación se resumen los comandos principales.
 
+En Windows también puedes ejecutar `instalar.cmd` y después `iniciar.cmd` desde la carpeta del proyecto. Consulta la guía para conocer los requisitos y opciones.
+
 ### Requisitos
 
 | Herramienta | Versión mínima documentada | Necesidad |
 |---|---|---|
 | Git | 2 o superior | Obtener el repositorio. |
-| Go | 1.25 o superior | Ejecutar la API. |
+| Go | 1.26 o superior | Ejecutar la API. |
 | Node.js y npm | Node.js 20 LTS o superior | Ejecutar el frontend. |
 | MySQL Server | 8.0.19 o superior | Persistencia principal. |
 | MongoDB y `mongosh` | MongoDB 7 o superior | Opcional para iniciar; necesario para auditoría completa. |

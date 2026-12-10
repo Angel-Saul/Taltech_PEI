@@ -1,0 +1,2 @@
+# Los .cmd de Windows deben tener fin de línea CRLF aunque se clonen en Linux o macOS.
+*.cmd text eol=crlf

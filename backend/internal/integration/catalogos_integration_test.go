@@ -174,7 +174,7 @@ func TestCatalogosFlow(t *testing.T) {
 	// 6. Evaluador externo + permiso extra
 	code, body = call(t, srv, "POST", "/api/v1/evaluadores", admin, map[string]any{
 		"nombre": "Pat", "apellido": "Externa", "email": "pat" + sfx + "@empresa.test",
-		"tipo": "externo", "institucion": "Cámara de prueba", "password_temporal": "Evaluadora2026"})
+		"tipo": "externo", "institucion": "Cámara de prueba", "password_temporal": "Evaluadora2026!"})
 	if code != http.StatusCreated {
 		t.Fatalf("crear evaluador: %d %v", code, body)
 	}
@@ -188,7 +188,7 @@ func TestCatalogosFlow(t *testing.T) {
 	if code != 200 || fmt.Sprint(body["permisos_extra"]) != "[reportes.ver]" {
 		t.Errorf("permisos extra: %d %v", code, body)
 	}
-	_, evProfile := loginAs(t, srv, "pat"+sfx+"@empresa.test", "Evaluadora2026")
+	_, evProfile := loginAs(t, srv, "pat"+sfx+"@empresa.test", "Evaluadora2026!")
 	if fmt.Sprint(evProfile["permisos"]) != "[evaluaciones.capturar reportes.ver]" {
 		t.Errorf("los permisos efectivos deben sumar rol + extra: %v", evProfile["permisos"])
 	}

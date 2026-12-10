@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strings"
 	"unicode"
 
 	"golang.org/x/crypto/bcrypt"
@@ -44,33 +45,94 @@ func (h BcryptHasher) Compare(hash, password string) error {
 	return err
 }
 
-// Política de contraseñas.
+// Política de contraseñas (docs/seguridad/POLITICA_CONTRASENAS.md). Se aplica al crear
+// una cuenta con contraseña temporal, al cambiarla y al restablecerla; las contraseñas
+// ya guardadas siguen sirviendo para iniciar sesión.
 const (
-	MinPasswordLen = 8
+	MinPasswordLen = 10
 	MaxPasswordLen = 72 // límite de bcrypt en bytes
+	// maxRepeat es el máximo de caracteres iguales seguidos ("aaaa" no se acepta).
+	maxRepeat = 3
 )
 
+// PasswordRule describe la política para mostrarla al usuario.
+const PasswordRule = "De 10 a 72 caracteres, con al menos una mayúscula, una minúscula, un número y un símbolo."
+
+// weakFragments son palabras y secuencias de las listas de contraseñas más filtradas y
+// términos obvios de esta institución; una contraseña que las contiene se adivina pronto.
+var weakFragments = []string{
+	"password", "passw0rd", "contraseña", "contrasena", "qwerty", "asdfgh", "zxcvbn",
+	"123456", "654321", "abc123", "abcdef", "admin", "iloveyou", "welcome", "bienvenido",
+	"letmein", "utxj", "utxicotepec", "taltech",
+}
+
 // ValidatePassword devuelve "" si la contraseña es aceptable o un mensaje para el usuario.
-func ValidatePassword(p string) string {
+// personal son datos de la cuenta (correo, nombre) que no deben aparecer en la contraseña.
+func ValidatePassword(p string, personal ...string) string {
 	if len(p) < MinPasswordLen {
 		return fmt.Sprintf("Debe tener al menos %d caracteres.", MinPasswordLen)
 	}
 	if len(p) > MaxPasswordLen {
 		return fmt.Sprintf("No puede tener más de %d bytes.", MaxPasswordLen)
 	}
-	var letter, digit bool
+	var upper, lower, digit, symbol bool
+	var prev rune
+	run := 0
 	for _, r := range p {
 		switch {
-		case unicode.IsLetter(r):
-			letter = true
+		case unicode.IsUpper(r):
+			upper = true
+		case unicode.IsLower(r):
+			lower = true
 		case unicode.IsDigit(r):
 			digit = true
+		case unicode.IsControl(r):
+			return "No puede contener caracteres de control."
+		case !unicode.IsSpace(r):
+			symbol = true
+		}
+		if r == prev {
+			run++
+		} else {
+			prev, run = r, 1
+		}
+		if run > maxRepeat {
+			return fmt.Sprintf("No puede repetir el mismo carácter más de %d veces seguidas.", maxRepeat)
 		}
 	}
-	if !letter || !digit {
-		return "Debe incluir al menos una letra y un número."
+	if !upper || !lower || !digit || !symbol {
+		return "Debe incluir al menos una mayúscula, una minúscula, un número y un símbolo (por ejemplo ! # $ % * ?)."
+	}
+	low := strings.ToLower(p)
+	for _, w := range weakFragments {
+		if strings.Contains(low, w) {
+			return "Es demasiado fácil de adivinar: evita palabras y secuencias comunes como «password», «qwerty» o «123456»."
+		}
+	}
+	for _, data := range personal {
+		for _, part := range personalParts(data) {
+			if strings.Contains(low, part) {
+				return "No puede contener tu nombre ni tu correo."
+			}
+		}
 	}
 	return ""
+}
+
+// personalParts separa un correo o nombre en fragmentos de 4 o más letras
+// ("ana.lopez@utxj.edu.mx" → "lopez"; los dominios se ignoran).
+func personalParts(s string) []string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	if i := strings.IndexByte(s, '@'); i >= 0 {
+		s = s[:i]
+	}
+	var out []string
+	for _, f := range strings.FieldsFunc(s, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }) {
+		if len([]rune(f)) >= 4 {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 // randomToken devuelve n bytes aleatorios en base64url (sin relleno).

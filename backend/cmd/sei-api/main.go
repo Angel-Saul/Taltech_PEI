@@ -18,6 +18,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"sync"
 	"syscall"
 	"time"
@@ -82,7 +83,20 @@ func run(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	log := newLogger(cfg, out)
+	logOut := out
+	if cfg.LogFile != "" {
+		// El log va a la consola y, además, a un archivo que se conserva entre reinicios.
+		if err := os.MkdirAll(filepath.Dir(cfg.LogFile), 0o750); err != nil {
+			return fmt.Errorf("crear la carpeta de SEI_LOG_FILE: %w", err)
+		}
+		f, err := os.OpenFile(cfg.LogFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o640)
+		if err != nil {
+			return fmt.Errorf("abrir SEI_LOG_FILE: %w", err)
+		}
+		defer f.Close()
+		logOut = io.MultiWriter(out, f)
+	}
+	log := newLogger(cfg, logOut)
 	if loaded {
 		log.Info("variables cargadas desde archivo", "archivo", *envFile)
 	}
@@ -202,6 +216,15 @@ func serve(ctx context.Context, cfg config.Config, db *sql.DB, mongo *mongodb.Cl
 	}
 	handler := server.NewRouter(server.Deps{Config: cfg, Log: log, Health: hs, Modules: modules})
 	srv := server.New(cfg, handler, log)
+	if cfg.TLS.Enabled() {
+		tlsCfg, err := server.LoadTLS(cfg.TLS.CertFile, cfg.TLS.KeyFile)
+		if err != nil {
+			return err
+		}
+		srv.TLSConfig = tlsCfg
+	} else if !cfg.TLS.BehindProxy {
+		log.Warn("HTTPS desactivado: las contraseñas y los tokens viajan sin cifrar; usa SEI_TLS_CERT y SEI_TLS_KEY fuera de desarrollo")
+	}
 
 	// El publicador corre mientras el servidor esté activo y se detiene con la misma señal.
 	var wg sync.WaitGroup

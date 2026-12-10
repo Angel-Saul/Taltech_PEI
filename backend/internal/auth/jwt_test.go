@@ -118,17 +118,39 @@ func TestGrants(t *testing.T) {
 
 func TestValidatePassword(t *testing.T) {
 	cases := map[string]bool{
-		"Demo2026!":              true,
-		"corta1":                 false,
-		"sololetras":             false,
-		"12345678":               false,
-		"contraseña2026":         true,
-		strings.Repeat("a1", 37): false, // 74 bytes > 72
+		"Expo#Integra2026":         true,
+		"Évaluación-2026":          true,  // acentos y guion como símbolo
+		"Demo2026!":                false, // 9 caracteres: las cuentas demo entran, pero no se puede elegir de nuevo
+		"corta1A!":                 false,
+		"sinsimbolo2026A":          false,
+		"SIN#MINUSCULA2026":        false,
+		"sin#mayuscula2026":        false,
+		"SinNumeros#Aqui":          false,
+		"Password#2026":            false, // palabra común
+		"Qwerty#2026xy":            false,
+		"Clave#123456x":            false, // secuencia común
+		"Utxj#Proyecto26":          false, // nombre de la institución
+		"Claveeee#2026":            false, // 4 caracteres iguales seguidos
+		"Clave\t#2026x":            false, // carácter de control
+		strings.Repeat("aA1!", 19): false, // 76 bytes > 72
 	}
 	for p, ok := range cases {
 		if got := ValidatePassword(p) == ""; got != ok {
-			t.Errorf("ValidatePassword(%q) válida=%v, se esperaba %v", p, got, ok)
+			t.Errorf("ValidatePassword(%q) válida=%v, se esperaba %v (%s)", p, got, ok, ValidatePassword(p))
 		}
+	}
+	// Datos personales: parte local del correo y nombre (4 letras o más).
+	if ValidatePassword("Ana.Lopez#2026", "ana.lopez@utxj.edu.mx") == "" {
+		t.Error("debe rechazar una contraseña con el correo")
+	}
+	if ValidatePassword("Rodriguez#2026x", "x@y.mx", "María", "Rodríguez") != "" {
+		t.Error("se esperaba aceptar: el apellido con acento no coincide letra por letra")
+	}
+	if ValidatePassword("Martinez#2026x", "x@y.mx", "Luis", "Martinez") == "" {
+		t.Error("debe rechazar una contraseña con el apellido")
+	}
+	if ValidatePassword("Expo#Integra2026", "ana@utxj.edu.mx", "Ana") != "" {
+		t.Error("los fragmentos de menos de 4 letras no deben bloquear")
 	}
 }
 

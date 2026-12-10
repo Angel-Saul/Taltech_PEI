@@ -7,6 +7,8 @@ import (
 	"math/big"
 	"regexp"
 	"time"
+
+	"sei-api/internal/auth"
 )
 
 // Usuario es la vista de un usuario para la administración. Nunca incluye el hash.
@@ -93,11 +95,14 @@ var usuarioDup = map[string][2]string{
 }
 
 // TempPassword genera una contraseña temporal de 12 caracteres que cumple la política
-// (letras y números). Se omiten caracteres confundibles: 0/O, 1/l/I.
+// (mayúscula, minúscula, número y símbolo).
 func TempPassword() (string, error) {
-	const letters = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
+	// Sin caracteres que se confunden al dictarlos o copiarlos (0/O, 1/l/I).
+	const lower = "abcdefghjkmnpqrstuvwxyz"
+	const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ"
 	const digits = "23456789"
-	const all = letters + digits
+	const symbols = "!#$%*?+=-_"
+	const all = lower + upper + digits + symbols
 	pick := func(set string) (byte, error) {
 		n, err := rand.Int(rand.Reader, big.NewInt(int64(len(set))))
 		if err != nil {
@@ -105,20 +110,30 @@ func TempPassword() (string, error) {
 		}
 		return set[n.Int64()], nil
 	}
-	b := make([]byte, 12)
-	for i := range b {
-		set := all
-		switch i {
-		case 0, 5:
-			set = letters
-		case 3, 8:
-			set = digits
+	// Las posiciones fijas garantizan cada tipo de carácter que exige la política; si al
+	// azar sale una secuencia débil (p. ej. "utxj") se genera otra.
+	for {
+		b := make([]byte, 12)
+		for i := range b {
+			set := all
+			switch i {
+			case 0:
+				set = lower
+			case 5:
+				set = upper
+			case 3, 8:
+				set = digits
+			case 10:
+				set = symbols
+			}
+			c, err := pick(set)
+			if err != nil {
+				return "", err
+			}
+			b[i] = c
 		}
-		c, err := pick(set)
-		if err != nil {
-			return "", err
+		if p := string(b); auth.ValidatePassword(p) == "" {
+			return p, nil
 		}
-		b[i] = c
 	}
-	return string(b), nil
 }

@@ -357,7 +357,7 @@ func (s *Service) ChangePassword(ctx context.Context, p Principal, current, next
 	if current == "" {
 		fields["password_actual"] = "Es obligatoria."
 	}
-	if msg := ValidatePassword(next); msg != "" {
+	if msg := ValidatePassword(next, p.Email); msg != "" {
 		fields["password_nueva"] = msg
 	} else if next == current {
 		fields["password_nueva"] = "Debe ser distinta de la actual."

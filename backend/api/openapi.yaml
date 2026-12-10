@@ -185,7 +185,9 @@ paths:
       summary: Cambiar la contraseña
       description: |
         Cierra las demás sesiones y devuelve una sesión nueva para este dispositivo.
-        La nueva contraseña debe tener 8 a 72 caracteres, con al menos una letra y un número.
+        La nueva contraseña debe tener 10 a 72 caracteres, con al menos una mayúscula, una minúscula,
+        un número y un símbolo; sin palabras comunes, sin 4 caracteres iguales seguidos y sin el correo
+        del usuario (docs/seguridad/POLITICA_CONTRASENAS.md).
       security: [{ bearer: [] }]
       requestBody:
         required: true
@@ -196,7 +198,7 @@ paths:
               required: [password_actual, password_nueva]
               properties:
                 password_actual: { type: string, format: password }
-                password_nueva: { type: string, format: password }
+                password_nueva: { type: string, format: password, minLength: 10, maxLength: 72 }
       responses:
         "200": { $ref: "#/components/responses/Session" }
         "422": { $ref: "#/components/responses/Error" }
@@ -1300,7 +1302,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [token, password], properties: { token: { type: string }, password: { type: string, minLength: 8 } } }
+            schema: { type: object, required: [token, password], properties: { token: { type: string }, password: { type: string, format: password, minLength: 10, maxLength: 72 } } }
       responses:
         "204": { description: Contraseña cambiada }
         "4XX": { $ref: "#/components/responses/Error" }
@@ -1637,7 +1639,7 @@ components:
         apellido: { type: string }
         email: { type: string, format: email }
         rol: { type: string, enum: [administrador, coordinador, docente] }
-        password_temporal: { type: string, description: "Opcional; si falta se genera" }
+        password_temporal: { type: string, minLength: 10, maxLength: 72, description: "Opcional; si falta se genera. Debe cumplir la política de contraseñas" }
     UsuarioUpdate:
       type: object
       properties:
